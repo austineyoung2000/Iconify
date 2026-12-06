@@ -28,6 +28,15 @@ final class NubiaClockReflow {
         }
         return null;
     }
+    static boolean canExpandNative(ViewGroup item, View nativeClock) {
+        if (!(item instanceof LinearLayout column) || nativeClock.getParent() != item) return false;
+        if (column.getOrientation() == LinearLayout.VERTICAL) return true;
+        for (int i = 0; i < item.getChildCount(); i++) {
+            View child = item.getChildAt(i);
+            if (child != nativeClock && child.getVisibility() != View.GONE) return false;
+        }
+        return true;
+    }
     private static View directChild(ViewGroup parent, View child) {
         View current = child;
         for (int i = 0; i < 24 && current != null; i++) {

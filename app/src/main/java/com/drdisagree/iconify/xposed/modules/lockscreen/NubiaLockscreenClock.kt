@@ -6,7 +6,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.widget.ImageView
-import android.widget.LinearLayout
 import android.os.SystemClock
 import android.widget.TextView
 import de.robv.android.xposed.XC_MethodHook
@@ -135,8 +134,7 @@ internal class NubiaLockscreenClock(
         // Shift the first verified vertical branch that follows all clock parts.
         val branch = widget?.let { NubiaClockReflow.widgetBranch(it, all, item) }
         val useTop = branch != null
-        val owner = branch ?: if (widget == null && native.parent === item &&
-            item is LinearLayout && item.orientation == LinearLayout.VERTICAL) native else null
+        val owner = branch ?: if (widget == null && NubiaClockReflow.canExpandNative(item, native)) native else null
         if (marginOwner.get() !== owner || marginOnTop != useTop) {
             restoreMargin()
             if (owner != null) {
