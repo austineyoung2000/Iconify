@@ -29,6 +29,7 @@ class QSTransparency(context: Context) : ModPack(context) {
     private var alpha = 60f
     private var blurEnabled = false
     private var blurRadius = 23
+    private var nubiaBlurPercent = 0f
     private var quickSettingsController: Any? = null
     private var nubiaShade: NubiaQsTransparency? = null
 
@@ -40,6 +41,7 @@ class QSTransparency(context: Context) : ModPack(context) {
             alpha = getFloat(XposedKey.QUICK_SETTINGS_ALPHA_LEVEL) / 100f
             blurEnabled = getBoolean(XposedKey.QUICK_SETTINGS_BLUR)
             blurRadius = getInt(XposedKey.QUICK_SETTINGS_BLUR_RADIUS)
+            nubiaBlurPercent = getFloat(XposedKey.NUBIA_QS_BLUR_PERCENT)
         }
 
         nubiaShade?.refresh()
@@ -57,8 +59,7 @@ class QSTransparency(context: Context) : ModPack(context) {
                 qs = qsTransparencyActive,
                 notificationsOnly = onlyNotifTransparencyActive,
                 opacity = alpha,
-                blur = blurEnabled,
-                blurRadius = blurRadius
+                blurPercent = nubiaBlurPercent
             )
         }.takeIf { it.install(loadPackageParam.classLoader) }
         setQsTransparency()

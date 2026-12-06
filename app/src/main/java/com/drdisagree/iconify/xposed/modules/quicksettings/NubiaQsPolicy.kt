@@ -13,6 +13,13 @@ internal object NubiaQsPolicy {
     fun scaleAlpha(alpha: Int, opacity: Float): Int =
         (alpha.coerceIn(0, 255) * opacity.coerceIn(0f, 1f)).roundToInt().coerceIn(0, 255)
 
-    fun scaleBlur(nativeRadius: Int, intensity: Int): Int =
-        (nativeRadius.coerceAtLeast(0) * intensity.coerceIn(0, 15) / 15f).roundToInt()
+    fun qsBlur(nativeRadius: Int, percent: Float, panelFraction: Float): Int {
+        val amount = percent.coerceIn(0f, 100f)
+        if (amount == 0f) return 0
+        // Some vendor themes request zero despite an open shade. Use the panel's
+        // expansion as a fallback, so closing the shade also removes the blur.
+        val fallback = (150f * panelFraction.coerceIn(0f, 1f)).roundToInt()
+        val base = maxOf(nativeRadius.coerceAtLeast(0), fallback)
+        return (base * amount / 100f).roundToInt()
+    }
 }

@@ -28,8 +28,7 @@ internal class NubiaQsTransparency(
         val qs: Boolean,
         val notificationsOnly: Boolean,
         val opacity: Float,
-        val blur: Boolean,
-        val blurRadius: Int
+        val blurPercent: Float
     )
 
     private val main = Handler(Looper.getMainLooper())
@@ -43,6 +42,7 @@ internal class NubiaQsTransparency(
     private var blurRoot = WeakReference<Any>(null)
     private var originalRadius = 0
     private var originalOpaque = false
+    private var panelFraction = 0f
     private lateinit var applyBlur: Method
 
     fun install(loader: ClassLoader): Boolean {
@@ -84,6 +84,12 @@ internal class NubiaQsTransparency(
                         val state = fragmentState.get(param.thisObject) ?: return
                         qsContainer = WeakReference(view)
                         stateController = WeakReference(state)
+                        if (param.method == onExpansion) {
+                            val fraction = param.args[1] as? Float ?: 0f
+                            panelFraction = if (fraction.isFinite()) fraction.coerceIn(0f, 1f) else 0f
+                        } else if (param.args.firstOrNull() != 0) {
+                            panelFraction = 0f
+                        }
                     } catch (_: Throwable) {
                         // An unrecognized vendor layout must keep stock behavior.
                     }
@@ -105,13 +111,11 @@ internal class NubiaQsTransparency(
                     if (!unlockedShade()) return
                     val settings = prefs()
                     inShade.set(true)
-                    if (settings.blur) {
-                        // Preserve the vendor's shade animation, scaling its own radius.
-                        param.args[1] = NubiaQsPolicy.scaleBlur(radius, settings.blurRadius)
-                    } else if (shouldClearNativeBlur(showQs, settings)) {
-                        // A transparent QS panel should be clear when blur is switched off.
-                        clearNativeBlur.set(true)
-                        param.args[1] = 0
+                    if (shouldControlQsBlur(showQs, settings)) {
+                        val adjusted = NubiaQsPolicy.qsBlur(radius, settings.blurPercent, panelFraction)
+                        clearNativeBlur.set(adjusted == 0)
+                        param.args[1] = adjusted
+                        if (adjusted > 0) param.args[2] = false
                     }
                 }
 
@@ -212,13 +216,10 @@ internal class NubiaQsTransparency(
         }
     }
 
-    private fun shouldClearNativeBlur(showQs: Method, settings: Settings): Boolean {
+    private fun shouldControlQsBlur(showQs: Method, settings: Settings): Boolean {
         val container = qsContainer.get() ?: return false
         return try {
-            val qsVisible = showQs.invoke(container) as? Boolean ?: return false
-            NubiaQsPolicy.shouldClearNativeBlur(
-                settings.qs, settings.notificationsOnly, settings.blur, qsVisible
-            )
+            settings.qs && !settings.notificationsOnly && showQs.invoke(container) == true
         } catch (_: Throwable) {
             false
         }

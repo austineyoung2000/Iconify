@@ -32,11 +32,14 @@ class NubiaQsPolicyTest {
     }
 
     @Test
-    fun blurScalesNativeAnimationAndClampsIntensity() {
-        assertEquals(0, NubiaQsPolicy.scaleBlur(150, 0))
-        assertEquals(80, NubiaQsPolicy.scaleBlur(150, 8))
-        assertEquals(150, NubiaQsPolicy.scaleBlur(150, 15))
-        assertEquals(150, NubiaQsPolicy.scaleBlur(150, 30))
-        assertEquals(0, NubiaQsPolicy.scaleBlur(0, 15))
+    fun blurUsesPercentAndPanelExpansionWhenVendorRequestsZero() {
+        assertEquals(0, NubiaQsPolicy.qsBlur(150, 0f, 1f))
+        assertEquals(8, NubiaQsPolicy.qsBlur(150, 5f, 1f))
+        assertEquals(75, NubiaQsPolicy.qsBlur(150, 50f, 1f))
+        assertEquals(150, NubiaQsPolicy.qsBlur(150, 100f, 1f))
+        assertEquals(8, NubiaQsPolicy.qsBlur(0, 5f, 1f))
+        assertEquals(0, NubiaQsPolicy.qsBlur(0, 100f, 0f))
+        assertEquals(75, NubiaQsPolicy.qsBlur(0, 100f, 0.5f))
+        assertEquals(150, NubiaQsPolicy.qsBlur(150, 200f, 1f))
     }
 }

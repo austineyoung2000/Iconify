@@ -1,5 +1,6 @@
 package com.drdisagree.iconify.features.xposed.quicksettings.transparency.screens
 
+import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
@@ -19,6 +20,9 @@ import com.drdisagree.iconify.data.keys.XposedKey
 import com.drdisagree.iconify.features.common.viewmodels.SystemActionViewModel
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+
+private val isNubiaDevice = sequenceOf(Build.MANUFACTURER, Build.BRAND, Build.DEVICE)
+    .any { it.contains("nubia", ignoreCase = true) || it.startsWith("NX", ignoreCase = true) }
 
 val qsTransparencyPreferences = preferenceScreen {
     category(title = stringRes(R.string.section_title_transparency)) {
@@ -54,6 +58,15 @@ val qsTransparencyPreferences = preferenceScreen {
                 pref.getBoolean(XposedKey.QUICK_SETTINGS_TRANSPARENCY) ||
                         pref.getBoolean(XposedKey.NOTIFICATION_TRANSPARENCY)
             }
+        )
+        slider(
+            key = XposedKey.NUBIA_QS_BLUR_PERCENT,
+            title = stringRes(R.string.qs_background_blur_title),
+            min = 0f,
+            max = 100f,
+            valueLabel = { "${it.roundToInt()}%" },
+            isVisible = { pref -> isNubiaDevice && pref.getBoolean(XposedKey.QUICK_SETTINGS_TRANSPARENCY) &&
+                    !pref.getBoolean(XposedKey.NOTIFICATION_TRANSPARENCY) }
         )
     }
 

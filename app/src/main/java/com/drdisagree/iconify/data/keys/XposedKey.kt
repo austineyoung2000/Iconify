@@ -115,6 +115,7 @@ enum class XposedKey(override val default: Any?) : Key {
     NOTIFICATION_TRANSPARENCY(false),
     LOCKSCREEN_SHADE(false),
     QUICK_SETTINGS_ALPHA_LEVEL(60f),
+    NUBIA_QS_BLUR_PERCENT(0f),
     QUICK_SETTINGS_BLUR(false),
     QUICK_SETTINGS_AGGRESSIVE_BLUR(false),
     QUICK_SETTINGS_BLUR_RADIUS(23),
