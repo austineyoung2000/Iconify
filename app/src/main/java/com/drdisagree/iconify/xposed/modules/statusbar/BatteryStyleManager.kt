@@ -5,12 +5,16 @@ import android.content.Context
 import android.graphics.Color
 import android.graphics.PorterDuff
 import android.graphics.drawable.Drawable
+import android.os.Handler
+import android.os.Looper
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import java.util.WeakHashMap
 import androidx.annotation.DrawableRes
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.ColorUtils
@@ -258,6 +262,15 @@ class BatteryStyleManager(context: Context) : ModPack(context) {
                 refreshBatteryData()
             }
         }
+        if (key.isEmpty() || key.firstOrNull() in setOf(
+                XposedKey.CUSTOM_BATTERY_STYLE.name,
+                XposedKey.HIDE_DEFAULT_BATTERY_VIEW.name
+            )
+        ) {
+            Handler(Looper.getMainLooper()).post {
+                nubiaBatteryRoots.values.toList().forEach { it.update() }
+            }
+        }
     }
 
     override fun handleLoadPackage(loadPackageParam: LoadPackageParam) {
@@ -350,7 +363,9 @@ class BatteryStyleManager(context: Context) : ModPack(context) {
 
                 refreshBatteryData()
 
-                mView.hideStockBatteryIcon()
+                if (!manageNubiaBattery(mView, ICONIFY_SB_BATTERY_ICON_TAG)) {
+                    mView.hideStockBatteryIcon()
+                }
             }
 
         phoneStatusBarViewControllerClass
@@ -361,6 +376,7 @@ class BatteryStyleManager(context: Context) : ModPack(context) {
                 mView.findViewWithTag<ViewGroup?>(ICONIFY_SB_BATTERY_ICON_TAG)?.let {
                     batteryViews.remove(it)
                 }
+                removeNubiaBatteryRoot(mView)
             }
 
         keyguardStatusBarViewControllerClass
@@ -880,6 +896,92 @@ class BatteryStyleManager(context: Context) : ModPack(context) {
             mCustomPowerSaveFillColor,
             mChargingIconEnabled
         )
+    }
+
+    // RedMagic OS draws the battery in a vendor-owned view, separate from AOSP's
+    // battery and Compose views. Only manage a verified owner inside this surface.
+    private inner class NubiaBatteryRoot(
+        private val root: View,
+        private val replacementTag: String
+    ) {
+        private val hiddenOwners = WeakHashMap<View, Int>()
+        private val listener = ViewTreeObserver.OnGlobalLayoutListener { update() }
+
+        fun start() {
+            root.viewTreeObserver.addOnGlobalLayoutListener(listener)
+            update()
+        }
+
+        fun update() {
+            if (!root.isAttachedToWindow) return
+            val replacement = root.findViewWithTag<ViewGroup?>(replacementTag)
+            val replacementReady = replacement?.isAttachedToWindow == true &&
+                replacement.visibility == View.VISIBLE &&
+                replacement.getBatteryView().batteryIcon.drawable is BatteryDrawable
+            val shouldHide = (customBatteryEnabled && replacementReady) || hideDefaultBattery
+            if (!shouldHide) {
+                restore()
+                return
+            }
+            findNubiaBatteryOwners(root).forEach { owner ->
+                if (owner.visibility == View.VISIBLE) {
+                    if (!hiddenOwners.containsKey(owner)) hiddenOwners[owner] = owner.visibility
+                    owner.visibility = View.GONE
+                }
+            }
+        }
+
+        fun stop() {
+            if (root.viewTreeObserver.isAlive) {
+                root.viewTreeObserver.removeOnGlobalLayoutListener(listener)
+            }
+            restore()
+        }
+
+        private fun restore() {
+            hiddenOwners.toMap().forEach { (owner, originalVisibility) ->
+                if (owner.visibility == View.GONE) owner.visibility = originalVisibility
+            }
+            hiddenOwners.clear()
+        }
+    }
+
+    private val nubiaBatteryRoots = WeakHashMap<View, NubiaBatteryRoot>()
+
+    private fun findNubiaBatteryOwners(root: View): List<ViewGroup> {
+        val owners = mutableListOf<ViewGroup>()
+        val pending = ArrayDeque<View>()
+        pending.add(root)
+        while (pending.isNotEmpty()) {
+            val view = pending.removeFirst()
+            if (view is ViewGroup &&
+                view.javaClass.name == "com.zte.mifavor.views.MFVBatteryViewLayout"
+            ) {
+                val container = view.getFieldSilently("mBatteryContainer") as? ViewGroup
+                val icon = view.getFieldSilently("mBatteryIconView") as? View
+                if (container?.parent === view && icon != null && icon.parent === container &&
+                    icon.javaClass.name == "com.zte.mifavor.views.MFVBatteryMeterView"
+                ) {
+                    owners.add(view)
+                }
+                continue
+            }
+            if (view is ViewGroup) {
+                for (i in 0 until view.childCount) pending.add(view.getChildAt(i))
+            }
+        }
+        return owners
+    }
+
+    private fun manageNubiaBattery(root: View, replacementTag: String): Boolean {
+        if (findNubiaBatteryOwners(root).isEmpty()) return false
+        removeNubiaBatteryRoot(root)
+        nubiaBatteryRoots[root] = NubiaBatteryRoot(root, replacementTag).also { it.start() }
+        return true
+    }
+
+    private fun removeNubiaBatteryRoot(root: View) {
+        nubiaBatteryRoots.remove(root)?.stop()
     }
 
     private fun View.hideStockBatteryIcon(onQS: Boolean = false) {
