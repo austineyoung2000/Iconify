@@ -1,0 +1,176 @@
+package com.drdisagree.iconify.xposed.modules.quicksettings
+
+import android.graphics.Canvas
+import android.view.View
+import android.view.ViewGroup
+import android.view.ViewTreeObserver
+import android.widget.TextView
+import com.drdisagree.iconify.xposed.modules.extras.utils.toolkit.log
+import de.robv.android.xposed.XC_MethodHook
+import de.robv.android.xposed.XposedBridge
+import de.robv.android.xposed.XposedHelpers
+import java.lang.ref.WeakReference
+import java.util.ArrayDeque
+import java.util.Locale
+
+/** Places the custom clock over the clock in RedMagic's own QS header. */
+internal class NubiaHeaderClock(private val enabled: () -> Boolean) {
+    private var container = WeakReference<View>(null)
+    private var target = WeakReference<TextView>(null)
+    private var root = WeakReference<ViewGroup>(null)
+    private var stateController = WeakReference<Any>(null)
+    private var custom: View? = null
+    private var listener: ViewTreeObserver.OnPreDrawListener? = null
+    private val hooks = mutableListOf<XC_MethodHook.Unhook>()
+
+    fun install(loader: ClassLoader): Boolean {
+        try {
+            val fragment = XposedHelpers.findClassIfExists("com.zte.mifavor.qs.MfvQSFragment", loader)
+                ?: return false
+            val vendorContainer = XposedHelpers.findClass("com.zte.mifavor.qs.MfvQSContainerImpl", loader)
+            val qsField = fragment.getDeclaredField("qsContainer").apply { isAccessible = true }
+            val stateField = fragment.getDeclaredField("statusBarStateController").apply { isAccessible = true }
+            val headerField = XposedHelpers.findField(vendorContainer, "mHeader")
+            val expansion = fragment.getDeclaredMethod(
+                "setQsExpansion", Float::class.javaPrimitiveType, Float::class.javaPrimitiveType,
+                Float::class.javaPrimitiveType, Float::class.javaPrimitiveType
+            )
+            val state = fragment.getDeclaredMethod("onStateChanged", Int::class.javaPrimitiveType)
+            val observe = object : XC_MethodHook() {
+                override fun afterHookedMethod(param: MethodHookParam) {
+                    if (param.hasThrowable()) return
+                    try {
+                        val qs = qsField.get(param.thisObject) as? View ?: return
+                        if (!vendorContainer.isInstance(qs)) return
+                        val header = headerField.get(qs) as? View ?: return
+                        stateController = WeakReference(stateField.get(param.thisObject))
+                        bind(qs, header)
+                    } catch (error: Throwable) {
+                        log(this@NubiaHeaderClock, error)
+                    }
+                }
+            }
+            hooks += XposedBridge.hookMethod(expansion, observe)
+            hooks += XposedBridge.hookMethod(state, observe)
+            hooks += XposedBridge.hookMethod(
+                TextView::class.java.getDeclaredMethod("onDraw", Canvas::class.java),
+                object : XC_MethodHook() {
+                    override fun beforeHookedMethod(param: MethodHookParam) {
+                        if (enabled() && custom?.visibility == View.VISIBLE && param.thisObject === target.get()) {
+                            param.result = null
+                        }
+                    }
+                }
+            )
+            return true
+        } catch (error: Throwable) {
+            hooks.forEach { runCatching { it.unhook() } }
+            hooks.clear()
+            log(this, error)
+            return false
+        }
+    }
+
+    fun setClock(view: View?) {
+        custom?.let { root.get()?.overlay?.remove(it) }
+        custom = view
+        if (view != null) root.get()?.overlay?.add(view)
+        refresh()
+    }
+
+    fun refresh() {
+        root.get()?.invalidate()
+        target.get()?.invalidate()
+    }
+
+    private fun bind(qs: View, header: View) {
+        if (!qs.isAttachedToWindow) return
+        val shadeRoot = qs.rootView as? ViewGroup ?: return
+        if (root.get() !== shadeRoot) {
+            val oldRoot = root.get()
+            listener?.let { if (oldRoot?.viewTreeObserver?.isAlive == true) oldRoot.viewTreeObserver.removeOnPreDrawListener(it) }
+            custom?.let { oldRoot?.overlay?.remove(it) }
+            root = WeakReference(shadeRoot)
+            custom?.let { shadeRoot.overlay.add(it) }
+            val newListener = ViewTreeObserver.OnPreDrawListener {
+                try {
+                    positionClock()
+                } catch (error: Throwable) {
+                    custom?.visibility = View.GONE
+                    target.get()?.invalidate()
+                    log(this, error)
+                }
+                true
+            }
+            listener = newListener
+            shadeRoot.viewTreeObserver.addOnPreDrawListener(newListener)
+        }
+        container = WeakReference(qs)
+        val existing = target.get()
+        if (existing == null || !existing.isAttachedToWindow || !isDescendant(existing, header)) {
+            target = WeakReference(findClock(header))
+        }
+    }
+
+    private fun positionClock() {
+        val view = custom ?: return
+        val clock = target.get()
+        val shadeRoot = root.get()
+        val qs = container.get()
+        val state = stateController.get()
+        val unlocked = try {
+            state != null && XposedHelpers.callMethod(state, "getState") == 0 &&
+                XposedHelpers.callMethod(state, "isDozing") == false
+        } catch (_: Throwable) { false }
+        if (!enabled() || !unlocked || clock == null || shadeRoot == null || qs == null ||
+            !clock.isShown || !qs.isShown || clock.width <= 0 || clock.height <= 0
+        ) {
+            view.visibility = View.GONE
+            return
+        }
+        val at = IntArray(2)
+        val rootAt = IntArray(2)
+        clock.getLocationOnScreen(at)
+        shadeRoot.getLocationOnScreen(rootAt)
+        val left = at[0] - rootAt[0]
+        val top = at[1] - rootAt[1]
+        val available = (shadeRoot.width - left).coerceAtLeast(1)
+        view.measure(
+            View.MeasureSpec.makeMeasureSpec(available, View.MeasureSpec.AT_MOST),
+            View.MeasureSpec.makeMeasureSpec(shadeRoot.height.coerceAtLeast(1), View.MeasureSpec.AT_MOST)
+        )
+        view.layout(left, top, left + view.measuredWidth, top + view.measuredHeight)
+        view.alpha = clock.alpha
+        view.visibility = View.VISIBLE
+    }
+
+    private fun findClock(header: View): TextView? {
+        val queue = ArrayDeque<View>()
+        queue.add(header)
+        var best: TextView? = null
+        var count = 0
+        while (queue.isNotEmpty() && count++ < 256) {
+            val view = queue.removeFirst()
+            val name = view.javaClass.simpleName.lowercase(Locale.ROOT)
+            val id = try { view.resources.getResourceEntryName(view.id).lowercase(Locale.ROOT) } catch (_: Exception) { "" }
+            val status = id in setOf("statusicons", "status_icons", "system_icons", "battery") ||
+                name.contains("statusicon") || name.contains("battery") || name.contains("signalcluster")
+            if (status) continue
+            if (view is TextView && !id.contains("date") && !name.contains("date") &&
+                (id.contains("clock") || id.contains("time") || name.contains("clock")) &&
+                (best == null || view.textSize > best.textSize)
+            ) best = view
+            if (view is ViewGroup) for (i in 0 until view.childCount) queue.add(view.getChildAt(i))
+        }
+        return best
+    }
+
+    private fun isDescendant(view: View, ancestor: View): Boolean {
+        var current: View? = view
+        repeat(24) {
+            if (current === ancestor) return true
+            current = current?.parent as? View
+        }
+        return false
+    }
+}

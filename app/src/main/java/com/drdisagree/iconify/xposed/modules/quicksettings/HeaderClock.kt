@@ -85,6 +85,7 @@ import java.util.Locale
 @SuppressLint("DiscouragedApi")
 class HeaderClock(context: Context) : ModPack(context) {
 
+    private var nubiaHeaderClock: NubiaHeaderClock? = null
     private var showHeaderClock = false
     private var clockStyle = 0
     private var customColorEnabled = false
@@ -211,6 +212,14 @@ class HeaderClock(context: Context) : ModPack(context) {
         }
 
         initResources(mContext)
+
+        val nubia = NubiaHeaderClock { showHeaderClock }
+        if (nubia.install(loadPackageParam.classLoader)) {
+            nubiaHeaderClock = nubia
+            updateClockView()
+            BootCallback.registerBootListener { updateClockView() }
+            return
+        }
 
         val shadeHeaderControllerClass = findClass(
             "$SYSTEMUI_PACKAGE.shade.LargeScreenShadeHeaderController",
@@ -518,6 +527,22 @@ class HeaderClock(context: Context) : ModPack(context) {
     }
 
     private fun updateClockView() {
+        nubiaHeaderClock?.let { nubia ->
+            if (!showHeaderClock) {
+                nubia.setClock(null)
+                return
+            }
+            val replacement = clockView ?: return
+            replacement.tag = ICONIFY_HEADER_CLOCK_TAG
+            replacement.layoutParams = FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+            TextUtils.convertTextViewsToTitleCase(replacement)
+            modifyClockView(replacement)
+            setOnClickListener(replacement)
+            nubia.setClock(replacement)
+            return
+        }
         if (!showHeaderClock) return
 
         val isClockAdded =
