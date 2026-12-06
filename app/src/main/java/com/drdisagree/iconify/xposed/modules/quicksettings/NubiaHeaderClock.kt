@@ -32,6 +32,9 @@ internal class NubiaHeaderClock(private val context: Context, private val enable
     private var lastOpenSample = "No open-shade sample observed yet"
     private var lastCandidates = "Not scanned"
     private var lastError = "None"
+    private var initializationStatus = "Not initialized"
+    private var preDrawCount = 0L
+    private var lastPreDraw = "No pre-draw callback observed"
 
     fun install(loader: ClassLoader): Boolean {
         try {
@@ -41,6 +44,8 @@ internal class NubiaHeaderClock(private val context: Context, private val enable
             val qsField = fragment.getDeclaredField("qsContainer").apply { isAccessible = true }
             val stateField = fragment.getDeclaredField("statusBarStateController").apply { isAccessible = true }
             val headerField = XposedHelpers.findField(vendorContainer, "mHeader")
+            val vendorHeader = XposedHelpers.findClass("com.zte.controlcenter.widget.CCHeaderView", loader)
+            val nativeClockField = XposedHelpers.findField(vendorHeader, "mClockView")
             val expansion = fragment.getDeclaredMethod(
                 "setQsExpansion", Float::class.javaPrimitiveType, Float::class.javaPrimitiveType,
                 Float::class.javaPrimitiveType, Float::class.javaPrimitiveType
@@ -53,8 +58,10 @@ internal class NubiaHeaderClock(private val context: Context, private val enable
                         val qs = qsField.get(param.thisObject) as? View ?: return
                         if (!vendorContainer.isInstance(qs)) return
                         val header = headerField.get(qs) as? View ?: return
+                        if (!vendorHeader.isInstance(header)) return
+                        val nativeClock = nativeClockField.get(header) as? TextView
                         stateController = WeakReference(stateField.get(param.thisObject))
-                        bind(qs, header)
+                        bind(qs, header, nativeClock)
                     } catch (error: Throwable) {
                         lastError = "Observation: ${error.javaClass.simpleName}"
                         log(this@NubiaHeaderClock, error)
@@ -90,12 +97,16 @@ internal class NubiaHeaderClock(private val context: Context, private val enable
         refresh()
     }
 
+    fun setInitializationStatus(status: String) {
+        initializationStatus = status
+    }
+
     fun refresh() {
         root.get()?.invalidate()
         target.get()?.invalidate()
     }
 
-    private fun bind(qs: View, header: View) {
+    private fun bind(qs: View, header: View, nativeClock: TextView?) {
         if (!qs.isAttachedToWindow) return
         val shadeRoot = qs.rootView as? ViewGroup ?: return
         if (root.get() !== shadeRoot) {
@@ -120,8 +131,9 @@ internal class NubiaHeaderClock(private val context: Context, private val enable
         }
         container = WeakReference(qs)
         val existing = target.get()
-        if (existing == null || !existing.isAttachedToWindow || !isDescendant(existing, qs)) {
-            val found = findClock(header) ?: findClock(qs)
+        if (existing == null || !existing.isAttachedToWindow || !isDescendant(existing, qs) ||
+            (nativeClock != null && existing !== nativeClock)) {
+            val found = nativeClock ?: findClock(header) ?: findClock(qs)
             lastCandidates = describeTextViews(qs)
             target = WeakReference(found)
             if (found != null) {
@@ -135,6 +147,13 @@ internal class NubiaHeaderClock(private val context: Context, private val enable
     }
 
     private fun positionClock() {
+        preDrawCount++
+        val currentRoot = root.get()
+        val currentContainer = container.get()
+        val currentTarget = target.get()
+        lastPreDraw = "enabled=${enabled()}; containerShown=${currentContainer?.isShown}; " +
+            "rootAttached=${currentRoot?.isAttachedToWindow}; target=${currentTarget?.let { viewLabel(it) } ?: "none"}; " +
+            "targetShown=${currentTarget?.isShown}; replacementPresent=${custom != null}"
         val view = custom ?: return
         val clock = target.get()
         val shadeRoot = root.get()
@@ -202,6 +221,8 @@ internal class NubiaHeaderClock(private val context: Context, private val enable
             override fun onReceive(context: Context, intent: Intent) {
                 val nonce = intent.getStringExtra("nonce") ?: return
                 val report = "RedMagic clock hook: installed\n" +
+                    "Clock initialization: $initializationStatus\n" +
+                    "Pre-draw callbacks: $preDrawCount; last: $lastPreDraw\n" +
                     "Last open-shade sample: $lastOpenSample\n" +
                     "Last QS text view identifiers: $lastCandidates\n" +
                     "Last hook error: $lastError"

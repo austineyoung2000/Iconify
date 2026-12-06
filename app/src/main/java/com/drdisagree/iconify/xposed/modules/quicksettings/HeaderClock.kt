@@ -528,19 +528,41 @@ class HeaderClock(context: Context) : ModPack(context) {
 
     private fun updateClockView() {
         nubiaHeaderClock?.let { nubia ->
-            if (!showHeaderClock) {
-                nubia.setClock(null)
-                return
+            Handler(Looper.getMainLooper()).post {
+                try {
+                    if (!showHeaderClock) {
+                        nubia.setClock(null)
+                        nubia.setInitializationStatus("Disabled")
+                        return@post
+                    }
+                    val replacement = clockView
+                    if (replacement == null) {
+                        nubia.setInitializationStatus("Clock layout unavailable; preferences not initialized")
+                        return@post
+                    }
+                    replacement.tag = ICONIFY_HEADER_CLOCK_TAG
+                    replacement.layoutParams = FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                    )
+                    TextUtils.convertTextViewsToTitleCase(replacement)
+                    var stylingStatus = "ready"
+                    try {
+                        modifyClockView(replacement)
+                    } catch (error: Throwable) {
+                        // Vendor themes may omit AOSP color resources. Keep the layout's
+                        // own colors and continue instead of abandoning the clock.
+                        stylingStatus = "default colors; ${error.javaClass.simpleName}"
+                        log(this@HeaderClock, error)
+                    }
+                    setOnClickListener(replacement)
+                    nubia.setClock(replacement)
+                    nubia.setInitializationStatus("Layout $clockStyle created; styling=$stylingStatus")
+                } catch (error: Throwable) {
+                    nubia.setClock(null)
+                    nubia.setInitializationStatus("Clock initialization failed: ${error.javaClass.simpleName}")
+                    log(this@HeaderClock, error)
+                }
             }
-            val replacement = clockView ?: return
-            replacement.tag = ICONIFY_HEADER_CLOCK_TAG
-            replacement.layoutParams = FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-            TextUtils.convertTextViewsToTitleCase(replacement)
-            modifyClockView(replacement)
-            setOnClickListener(replacement)
-            nubia.setClock(replacement)
             return
         }
         if (!showHeaderClock) return
@@ -663,14 +685,13 @@ class HeaderClock(context: Context) : ModPack(context) {
                 SYSTEMUI_PACKAGE
             )
         )
-        val textInverse = if (customColorEnabled) mTextColor2
-        else mContext.getColor(
-            mContext.resources.getIdentifier(
-                "shade_header_text_color_bg",
-                "color",
-                SYSTEMUI_PACKAGE
+        val textInverse = if (customColorEnabled) mTextColor2 else {
+            val colorId = mContext.resources.getIdentifier(
+                "shade_header_text_color_bg", "color", SYSTEMUI_PACKAGE
             )
-        )
+            if (colorId != 0) mContext.getColor(colorId)
+            else if (Color.luminance(textPrimary) > 0.5f) Color.BLACK else Color.WHITE
+        }
 
         val typeface: Typeface? = if (customFontEnabled && HEADER_CLOCK_FONT_FILE.exists()) {
             Typeface.createFromFile(HEADER_CLOCK_FONT_FILE)
