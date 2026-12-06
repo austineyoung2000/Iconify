@@ -33,8 +33,8 @@
         <shape android:shape="rectangle">
             <gradient
                 android:angle="0.0"
-                android:endColor="#ff0099cc"
-                android:startColor="#ff33b5e5" />
+                android:endColor="@android:color/holo_blue_dark"
+                android:startColor="@android:color/holo_blue_light" />
             <corners android:radius="20dp" />
             <size
                 android:width="70dp"
@@ -47,8 +47,8 @@
         <shape android:shape="rectangle">
             <gradient
                 android:angle="0.0"
-                android:endColor="#ff0099cc"
-                android:startColor="#ff33b5e5" />
+                android:endColor="@android:color/holo_blue_dark"
+                android:startColor="@android:color/holo_blue_light" />
             <corners android:radius="20dp" />
             <size
                 android:width="70dp"

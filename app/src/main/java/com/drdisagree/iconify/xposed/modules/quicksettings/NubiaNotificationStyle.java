@@ -2,7 +2,6 @@ package com.drdisagree.iconify.xposed.modules.quicksettings;
 
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.os.Looper;
 import android.view.View;
@@ -34,21 +33,29 @@ public final class NubiaNotificationStyle {
             Class<?> row = XposedHelpers.findClass(ROW, loader);
             if (!base.isAssignableFrom(row) || base.getDeclaredField("mBackgroundNormal").getType() != bg || bg.getDeclaredField("mBackground").getType() != Drawable.class) throw new IllegalStateException("unsupported notification hierarchy");
             XposedBridge.hookMethod(bg.getDeclaredMethod("draw", Canvas.class, Drawable.class), new XC_MethodHook() {
-                @Override protected void afterHookedMethod(MethodHookParam p) {
-                    if (p.hasThrowable() || Looper.myLooper() != Looper.getMainLooper() || !(p.thisObject instanceof View view)) return;
+                @Override protected void beforeHookedMethod(MethodHookParam p) {
+                    if (Looper.myLooper() != Looper.getMainLooper() || !(p.thisObject instanceof View view)) return;
                     try {
                         if (!eligible(view) || p.args[1] == null || XposedHelpers.getObjectField(view, "mBackground") != p.args[1]) return;
                         observed.put(view, true);
                         if (style == 0) return;
                         Drawable nativeBg = (Drawable) p.args[1];
-                        Rect bounds = nativeBg.getBounds(); if (bounds.isEmpty()) return;
                         int mode = view.getResources().getConfiguration().uiMode;
                         if (lastMode != mode) { lastMode = mode; artwork.clear(); }
                         if (resourceId == 0) resourceId = app.getResources().getIdentifier("nubia_notification_" + style, "drawable", BuildConfig.APPLICATION_ID);
                         if (resourceId == 0) { error = "missing artwork"; return; }
                         Drawable art = artwork.get(view);
                         if (art == null) { art = app.getDrawable(resourceId).mutate(); artwork.put(view, art); }
-                        art.setBounds(bounds); art.draw((Canvas) p.args[0]); draws++;
+                        // Keep SystemUI's own bounds, expansion and clipping logic,
+                        // but let it draw the selected background in place of the
+                        // stock rectangular fill. Other drawables (including blur)
+                        // continue through the native method unchanged.
+                        art.setState(nativeBg.getState());
+                        art.setLevel(nativeBg.getLevel());
+                        art.setAlpha(nativeBg.getAlpha());
+                        art.setLayoutDirection(nativeBg.getLayoutDirection());
+                        p.args[1] = art;
+                        draws++;
                     } catch (Throwable e) { error = e.getClass().getSimpleName(); }
                 }
             });
