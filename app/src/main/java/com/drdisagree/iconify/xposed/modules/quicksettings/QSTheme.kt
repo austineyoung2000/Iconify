@@ -5,6 +5,7 @@ import android.os.Handler
 import android.os.Looper
 import com.drdisagree.iconify.data.common.Const.SYSTEMUI_PACKAGE
 import com.drdisagree.iconify.data.keys.XposedKey
+import com.drdisagree.iconify.data.keys.CustomizationKey
 import com.drdisagree.iconify.xposed.ModPack
 import com.drdisagree.iconify.xposed.modules.extras.GraphicsColorKt
 import com.drdisagree.iconify.xposed.modules.extras.utils.toolkit.XposedHook.Companion.findClass
@@ -40,7 +41,11 @@ class QSTheme(context: Context) : ModPack(context) {
 
     private var nubia = false
     private var nubiaIconPack = 0
+    private var nubiaWifiStyle = 0
+    private var nubiaNotificationStyle = 0
     @Volatile private var lastIconPack = -1
+    @Volatile private var lastWifiStyle = -1
+    @Volatile private var lastNotificationStyle = -1
     private val iconWorker = java.util.concurrent.Executors.newSingleThreadExecutor()
 
     override fun updatePrefs(vararg key: String) {
@@ -49,6 +54,8 @@ class QSTheme(context: Context) : ModPack(context) {
             // This preference is written as an Int by the Home picker. The Key
             // overload reads Float-backed slider values, so use the typed API.
             nubiaIconPack = getInt(XposedKey.NUBIA_HOME_ICON_PACK.name, 0)
+            nubiaWifiStyle = getString(CustomizationKey.WIFI_ICON_STYLE).toIntOrNull() ?: 0
+            nubiaNotificationStyle = getString(CustomizationKey.NOTIFICATION_STYLE).toIntOrNull() ?: 0
 
             activeBgColor = getString(XposedKey.ACTIVE_QS_TILE_BACKGROUND_COLOR)
             activeIconColor = getString(XposedKey.ACTIVE_QS_TILE_ICON_COLOR)
@@ -70,23 +77,32 @@ class QSTheme(context: Context) : ModPack(context) {
             unavailableSecondaryLabelColor =
                 getString(XposedKey.UNAVAILABLE_QS_TILE_SECONDARY_LABEL_COLOR)
         }
-        if (nubia) { updateNubia(); updateNubiaIcons() }
+        if (nubia) { updateNubia(); updateNubiaIcons(); updateNubiaNotification() }
+    }
+
+    private fun updateNubiaNotification() {
+        val selected = nubiaNotificationStyle.coerceIn(0, 20)
+        if (selected == lastNotificationStyle) return
+        lastNotificationStyle = selected
+        Handler(Looper.getMainLooper()).post { if (lastNotificationStyle == selected) NubiaNotificationStyle.update(selected) }
     }
 
     private fun updateNubiaIcons() {
         val selected = nubiaIconPack.coerceIn(0, 14)
-        if (selected == lastIconPack) return
+        val wifi = nubiaWifiStyle.coerceIn(0, 16)
+        if (selected == lastIconPack && wifi == lastWifiStyle) return
         lastIconPack = selected
+        lastWifiStyle = wifi
         iconWorker.execute {
-            if (lastIconPack != selected) return@execute
+            if (lastIconPack != selected || lastWifiStyle != wifi) return@execute
             val available = selected == 0 || NubiaIconArt.preload(selected)
             Handler(Looper.getMainLooper()).post {
-                if (lastIconPack != selected) return@post
+                if (lastIconPack != selected || lastWifiStyle != wifi) return@post
                 if (!available) {
                     NubiaSystemIcons.reportError("artwork unavailable")
                     return@post
                 }
-                runCatching { NubiaSystemIcons.begin(selected); NubiaConnectivityIcons.begin(selected) }
+                runCatching { NubiaSystemIcons.begin(selected); NubiaConnectivityIcons.begin(selected, wifi) }
                     .onFailure { NubiaSystemIcons.reportError(it.javaClass.simpleName) }
             }
         }
@@ -107,8 +123,10 @@ class QSTheme(context: Context) : ModPack(context) {
             NubiaIconArt.initialize(mContext)
             NubiaSystemIcons.install(loadPackageParam.classLoader)
             NubiaConnectivityIcons.install(loadPackageParam.classLoader)
+            NubiaNotificationStyle.install(mContext, loadPackageParam.classLoader)
             updateNubia()
             updateNubiaIcons()
+            updateNubiaNotification()
             return
         }
         val tileDefaultsClass =

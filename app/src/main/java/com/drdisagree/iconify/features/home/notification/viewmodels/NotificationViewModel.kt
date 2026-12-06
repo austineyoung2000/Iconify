@@ -1,6 +1,7 @@
 package com.drdisagree.iconify.features.home.notification.viewmodels
 
 import android.util.Log
+import android.os.Build
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.drdisagree.iconify.core.preferences.PreferenceController
@@ -55,6 +56,16 @@ class NotificationViewModel @Inject constructor(
             if (_isLoading.value) return@launch
 
             _isLoading.value = true
+
+            if (Build.DEVICE.equals("NX809J", true) || Build.MODEL.equals("NX809J", true)) {
+                val selected = if (_notificationStyle.value == packId) prefDefaultValue else packId
+                OverlayUtils.disableOverlay("IconifyComponent$category.overlay")
+                RPrefs.putString(prefKey, selected)
+                _notificationStyle.value = selected
+                _isLoading.value = false
+                _uiEvent.emit(if (selected == prefDefaultValue) ToastUiEvent.Disabled else ToastUiEvent.Applied)
+                return@launch
+            }
 
             if (_notificationStyle.value == packId) {
                 prefController.setBoolean(XposedKey.FIX_NOTIFICATION_COLOR, false)

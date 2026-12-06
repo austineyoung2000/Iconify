@@ -24,7 +24,7 @@ public final class NubiaConnectivityIcons {
     private static final Map<ImageView, Boolean> observed = new WeakHashMap<>();
     private static XC_MethodHook.Unhook draw;
     private static boolean ready, active;
-    private static int pack, count;
+    private static int pack, wifiStyle, count;
     private static String error = "none";
     private NubiaConnectivityIcons() { }
     private static boolean main() { return Looper.myLooper() == Looper.getMainLooper(); }
@@ -80,16 +80,17 @@ public final class NubiaConnectivityIcons {
             if (level >= 0) sources.put(image, new Source(image.getDrawable(), level));
         } catch (Throwable ignored) { }
     }
-    public static void begin(int selected) {
+    public static void begin(int selected) { begin(selected, 0); }
+    public static void begin(int selected, int wifiSelected) {
         if (!main() || !NubiaIconArt.valid(selected)) throw new IllegalArgumentException();
         active = false; if (draw != null) { draw.unhook(); draw = null; }
-        pack = selected; count = 0; artwork.clear();
-        if (selected != 0 && ready) {
+        pack = selected; wifiStyle = Math.max(0, Math.min(16, wifiSelected)); count = 0; artwork.clear();
+        if ((selected != 0 || wifiStyle != 0) && ready) {
             try {
                 draw = XposedBridge.hookMethod(ImageView.class.getDeclaredMethod("onDraw", Canvas.class), new XC_MethodHook() {
                     @Override protected void beforeHookedMethod(MethodHookParam p) {
                         if (!active || !main() || !(p.thisObject instanceof ImageView v) || !v.isAttachedToWindow()) return;
-                        int kind = category(v); if (kind == 0) return;
+                        int kind = category(v); if (kind == 0 || (kind == 2 && pack == 0)) return;
                         Drawable nativeIcon = v.getDrawable(); if (nativeIcon == null) return;
                         try {
                             int level; Integer color = null;
@@ -106,7 +107,10 @@ public final class NubiaConnectivityIcons {
                             }
                             Art a = artwork.get(v);
                             if (a == null || a.pack() != pack || a.wifi() != (kind == 1) || a.level() != level) {
-                                Drawable d = NubiaIconArt.artwork(pack, (kind == 1 ? "wifi_" : "signal_") + level); if (d == null) return;
+                                Drawable d = kind == 1 && wifiStyle != 0
+                                    ? NubiaIconArt.wifiArtwork(wifiStyle, level)
+                                    : NubiaIconArt.artwork(pack, (kind == 1 ? "wifi_" : "signal_") + level);
+                                if (d == null) return;
                                 a = new Art(pack, kind == 1, level, d); artwork.put(v, a);
                             }
                             Drawable art = a.drawable();
@@ -128,5 +132,5 @@ public final class NubiaConnectivityIcons {
         }
         for (ImageView image : new ArrayList<>(observed.keySet())) image.invalidate();
     }
-    public static String status() { return "RedMagic icon-pack connectivity: ready=" + ready + "; pack=" + pack + "; draws=" + count + "; error=" + error + "."; }
+    public static String status() { return "RedMagic icon-pack connectivity: ready=" + ready + "; pack=" + pack + "; wifi style=" + wifiStyle + "; draws=" + count + "; error=" + error + "."; }
 }

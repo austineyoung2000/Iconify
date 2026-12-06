@@ -1,6 +1,7 @@
 package com.drdisagree.iconify.features.home.wifiicons.viewmodels
 
 import android.util.Log
+import android.os.Build
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.drdisagree.iconify.core.utils.overlay.OverlayUtils
@@ -53,6 +54,16 @@ class WifiIconViewModel @Inject constructor(
             if (_isLoading.value) return@launch
 
             _isLoading.value = true
+
+            if (Build.DEVICE.equals("NX809J", true) || Build.MODEL.equals("NX809J", true)) {
+                val selected = if (_wifiIconStyle.value == packId) prefDefaultValue else packId
+                OverlayUtils.disableOverlay("IconifyComponent$category.overlay")
+                RPrefs.putString(prefKey, selected)
+                _wifiIconStyle.value = selected
+                _isLoading.value = false
+                _uiEvent.emit(if (selected == prefDefaultValue) ToastUiEvent.Disabled else ToastUiEvent.Applied)
+                return@launch
+            }
 
             if (_wifiIconStyle.value == packId) {
                 OverlayUtils.disableOverlay("IconifyComponent$category.overlay")

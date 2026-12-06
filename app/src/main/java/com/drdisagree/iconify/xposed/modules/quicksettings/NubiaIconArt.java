@@ -35,4 +35,11 @@ final class NubiaIconArt {
             return resId == 0 ? null : app.getDrawable(resId).mutate();
         } catch (Throwable ignored) { return null; }
     }
+    static synchronized Drawable wifiArtwork(int style, int level) {
+        if (app == null || style < 1 || style > 16 || level < 0 || level > 4) return null;
+        try {
+            int id = app.getResources().getIdentifier("nubia_wifi_" + style + "_" + level, "drawable", BuildConfig.APPLICATION_ID);
+            return id == 0 ? null : app.getDrawable(id).mutate();
+        } catch (Throwable ignored) { return null; }
+    }
 }

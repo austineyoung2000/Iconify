@@ -1,0 +1,73 @@
+package com.drdisagree.iconify.xposed.modules.quicksettings;
+
+import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.Rect;
+import android.graphics.drawable.Drawable;
+import android.os.Looper;
+import android.view.View;
+import android.view.ViewParent;
+import com.drdisagree.iconify.BuildConfig;
+import java.util.ArrayList;
+import java.util.Map;
+import java.util.WeakHashMap;
+import de.robv.android.xposed.XC_MethodHook;
+import de.robv.android.xposed.XposedBridge;
+import de.robv.android.xposed.XposedHelpers;
+
+/** Renders Iconify's card artwork in the verified native notification background pass. */
+public final class NubiaNotificationStyle {
+    private static final String BACKGROUND = "com.android.systemui.statusbar.notification.row.NotificationBackgroundView";
+    private static final String ROW = "com.android.systemui.statusbar.notification.row.ExpandableNotificationRow";
+    private static final Map<View, Boolean> observed = new WeakHashMap<>();
+    private static final Map<View, Drawable> artwork = new WeakHashMap<>();
+    private static Context app;
+    private static boolean ready;
+    private static int style, draws, lastMode = -1, resourceId;
+    private static String error = "none";
+    private NubiaNotificationStyle() { }
+    public static void install(Context context, ClassLoader loader) {
+        try {
+            app = context.createPackageContext(BuildConfig.APPLICATION_ID, Context.CONTEXT_IGNORE_SECURITY);
+            Class<?> bg = XposedHelpers.findClass(BACKGROUND, loader);
+            Class<?> base = XposedHelpers.findClass("com.android.systemui.statusbar.notification.row.ActivatableNotificationView", loader);
+            Class<?> row = XposedHelpers.findClass(ROW, loader);
+            if (!base.isAssignableFrom(row) || base.getDeclaredField("mBackgroundNormal").getType() != bg || bg.getDeclaredField("mBackground").getType() != Drawable.class) throw new IllegalStateException("unsupported notification hierarchy");
+            XposedBridge.hookMethod(bg.getDeclaredMethod("draw", Canvas.class, Drawable.class), new XC_MethodHook() {
+                @Override protected void afterHookedMethod(MethodHookParam p) {
+                    if (p.hasThrowable() || Looper.myLooper() != Looper.getMainLooper() || !(p.thisObject instanceof View view)) return;
+                    try {
+                        if (!eligible(view) || p.args[1] == null || XposedHelpers.getObjectField(view, "mBackground") != p.args[1]) return;
+                        observed.put(view, true);
+                        if (style == 0) return;
+                        Drawable nativeBg = (Drawable) p.args[1];
+                        Rect bounds = nativeBg.getBounds(); if (bounds.isEmpty()) return;
+                        int mode = view.getResources().getConfiguration().uiMode;
+                        if (lastMode != mode) { lastMode = mode; artwork.clear(); }
+                        if (resourceId == 0) resourceId = app.getResources().getIdentifier("nubia_notification_" + style, "drawable", BuildConfig.APPLICATION_ID);
+                        if (resourceId == 0) { error = "missing artwork"; return; }
+                        Drawable art = artwork.get(view);
+                        if (art == null) { art = app.getDrawable(resourceId).mutate(); artwork.put(view, art); }
+                        art.setBounds(bounds); art.draw((Canvas) p.args[0]); draws++;
+                    } catch (Throwable e) { error = e.getClass().getSimpleName(); }
+                }
+            });
+            ready = true;
+        } catch (Throwable e) { error = e.getClass().getSimpleName(); }
+    }
+    private static boolean eligible(View view) {
+        if (!view.isAttachedToWindow()) return false;
+        ViewParent parent = view.getParent();
+        for (int i = 0; i < 12 && parent instanceof View; i++, parent = parent.getParent()) {
+            View owner = (View) parent;
+            if (owner.getClass().getName().equals(ROW)) return XposedHelpers.getObjectField(owner, "mBackgroundNormal") == view;
+        }
+        return false;
+    }
+    public static void update(int selected) {
+        if (Looper.myLooper() != Looper.getMainLooper()) return;
+        style = Math.max(0, Math.min(20, selected)); draws = 0; resourceId = 0; artwork.clear();
+        for (View view : new ArrayList<>(observed.keySet())) view.invalidate();
+    }
+    public static String status() { return "RedMagic notification style: ready=" + ready + "; style=" + style + "; draws=" + draws + "; error=" + error + "."; }
+}
