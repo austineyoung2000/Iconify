@@ -22,6 +22,7 @@ internal class NubiaHeaderClock(private val enabled: () -> Boolean) {
     private var custom: View? = null
     private var listener: ViewTreeObserver.OnPreDrawListener? = null
     private val hooks = mutableListOf<XC_MethodHook.Unhook>()
+    private var reportedMissing = false
 
     fun install(loader: ClassLoader): Boolean {
         try {
@@ -107,8 +108,16 @@ internal class NubiaHeaderClock(private val enabled: () -> Boolean) {
         }
         container = WeakReference(qs)
         val existing = target.get()
-        if (existing == null || !existing.isAttachedToWindow || !isDescendant(existing, header)) {
-            target = WeakReference(findClock(header))
+        if (existing == null || !existing.isAttachedToWindow || !isDescendant(existing, qs)) {
+            val found = findClock(header) ?: findClock(qs)
+            target = WeakReference(found)
+            if (found != null) {
+                reportedMissing = false
+                log(this, "QS clock target: ${viewLabel(found)}")
+            } else if (!reportedMissing && enabled()) {
+                reportedMissing = true
+                log(this, "No QS clock target; QS text views: ${describeTextViews(qs)}")
+            }
         }
     }
 
@@ -163,6 +172,25 @@ internal class NubiaHeaderClock(private val enabled: () -> Boolean) {
             if (view is ViewGroup) for (i in 0 until view.childCount) queue.add(view.getChildAt(i))
         }
         return best
+    }
+
+    // Report identifiers and classes only, never the content of text views.
+    private fun viewLabel(view: View): String {
+        val id = try { view.resources.getResourceEntryName(view.id) } catch (_: Exception) { "no-id" }
+        return "${view.javaClass.name}/$id"
+    }
+
+    private fun describeTextViews(root: View): String {
+        val queue = ArrayDeque<View>()
+        val labels = mutableListOf<String>()
+        queue.add(root)
+        var count = 0
+        while (queue.isNotEmpty() && count++ < 256 && labels.size < 40) {
+            val view = queue.removeFirst()
+            if (view is TextView) labels.add(viewLabel(view))
+            if (view is ViewGroup) for (i in 0 until view.childCount) queue.add(view.getChildAt(i))
+        }
+        return labels.joinToString(", ")
     }
 
     private fun isDescendant(view: View, ancestor: View): Boolean {
