@@ -15,6 +15,15 @@ class NubiaQsPolicyTest {
     }
 
     @Test
+    fun clearBlurOnlyForVisibleTransparentQsWithBlurDisabled() {
+        assertTrue(NubiaQsPolicy.shouldClearNativeBlur(true, false, false, true))
+        assertFalse(NubiaQsPolicy.shouldClearNativeBlur(false, false, false, true))
+        assertFalse(NubiaQsPolicy.shouldClearNativeBlur(true, true, false, true))
+        assertFalse(NubiaQsPolicy.shouldClearNativeBlur(true, false, true, true))
+        assertFalse(NubiaQsPolicy.shouldClearNativeBlur(true, false, false, false))
+    }
+
+    @Test
     fun opacityScalesVendorAlphaWithoutReplacingIt() {
         assertEquals(0, NubiaQsPolicy.scaleAlpha(200, 0f))
         assertEquals(100, NubiaQsPolicy.scaleAlpha(200, 0.5f))

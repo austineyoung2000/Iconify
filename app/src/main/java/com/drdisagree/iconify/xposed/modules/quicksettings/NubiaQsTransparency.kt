@@ -34,6 +34,7 @@ internal class NubiaQsTransparency(
 
     private val main = Handler(Looper.getMainLooper())
     private val inShade = ThreadLocal<Boolean>()
+    private val clearNativeBlur = ThreadLocal<Boolean>()
     private val masks = Collections.newSetFromMap(WeakHashMap<View, Boolean>())
     private val hooks = mutableListOf<XC_MethodHook.Unhook>()
     private var stateController = WeakReference<Any>(null)
@@ -93,6 +94,7 @@ internal class NubiaQsTransparency(
             hooks += XposedBridge.hookMethod(applyBlur, object : XC_MethodHook() {
                 override fun beforeHookedMethod(param: MethodHookParam) {
                     inShade.remove()
+                    clearNativeBlur.remove()
                     if (!onMain() || !isShadeRoot(param.args.getOrNull(0))) return
                     val radius = param.args.getOrNull(1) as? Int ?: return
                     val opaque = param.args.getOrNull(2) as? Boolean ?: return
@@ -106,11 +108,16 @@ internal class NubiaQsTransparency(
                     if (settings.blur) {
                         // Preserve the vendor's shade animation, scaling its own radius.
                         param.args[1] = NubiaQsPolicy.scaleBlur(radius, settings.blurRadius)
+                    } else if (shouldClearNativeBlur(showQs, settings)) {
+                        // A transparent QS panel should be clear when blur is switched off.
+                        clearNativeBlur.set(true)
+                        param.args[1] = 0
                     }
                 }
 
                 override fun afterHookedMethod(param: MethodHookParam) {
                     inShade.remove()
+                    clearNativeBlur.remove()
                 }
             })
             hooks += XposedBridge.hookMethod(tintMethod, object : XC_MethodHook() {
@@ -147,6 +154,27 @@ internal class NubiaQsTransparency(
                     (param.args[0] as Canvas).restoreToCount(save)
                 }
             })
+            // Some RedMagic builds also send a gradient blur through this builder.
+            // It is optional, and is changed only inside the matching shade transaction.
+            try {
+                val builder = XposedHelpers.findClassIfExists(
+                    "android.view.SyncRtSurfaceTransactionApplier\$SurfaceParams\$Builder", loader
+                )
+                val gradient = builder?.getDeclaredMethod("withBackgroundBlur", Int::class.javaPrimitiveType)
+                if (gradient != null) {
+                    hooks += XposedBridge.hookMethod(gradient, object : XC_MethodHook() {
+                        override fun beforeHookedMethod(param: MethodHookParam) {
+                            if (inShade.get() == true && clearNativeBlur.get() == true &&
+                                param.args.getOrNull(0) is Int
+                            ) {
+                                param.args[0] = 0
+                            }
+                        }
+                    })
+                }
+            } catch (error: Throwable) {
+                log(this, error)
+            }
             return true
         } catch (error: Throwable) {
             hooks.forEach { runCatching { it.unhook() } }
@@ -179,6 +207,18 @@ internal class NubiaQsTransparency(
         return try {
             XposedHelpers.callMethod(state, "getState") == 0 &&
                 XposedHelpers.callMethod(state, "isDozing") == false
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
+    private fun shouldClearNativeBlur(showQs: Method, settings: Settings): Boolean {
+        val container = qsContainer.get() ?: return false
+        return try {
+            val qsVisible = showQs.invoke(container) as? Boolean ?: return false
+            NubiaQsPolicy.shouldClearNativeBlur(
+                settings.qs, settings.notificationsOnly, settings.blur, qsVisible
+            )
         } catch (_: Throwable) {
             false
         }
