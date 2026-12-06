@@ -91,7 +91,6 @@ object EntryList {
         DepthWallpaper::class.java,
         LockscreenClock::class.java,
         LockscreenWeather::class.java,
-        LockscreenWidgets::class.java,
         QSTheme::class.java
     )
 
