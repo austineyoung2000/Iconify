@@ -26,6 +26,13 @@ internal class NubiaLockscreenClock(
     private var observedTree: ViewTreeObserver? = null
     private val targets = Collections.newSetFromMap(IdentityHashMap<View, Boolean>())
     private var suppressNative = false
+    // Keep the last successfully displayed clock suppressed until its host is
+    // actually detached, even if SystemUI changes visibility during unlock.
+    private val hiddenDates = IdentityHashMap<View, Int>()
+    private var changingDateVisibility = false
+    private var dateCandidates = "none"
+    private var lastDateScan = 0L
+    private var dateClock = WeakReference<View>(null)
     private var marginOwner = WeakReference<View>(null)
     private var baseMargin = 0
     private var extraMargin = 0
@@ -60,6 +67,16 @@ internal class NubiaLockscreenClock(
             }
             hooks += XposedBridge.hookMethod(TextView::class.java.getDeclaredMethod("onDraw", Canvas::class.java), hide)
             hooks += XposedBridge.hookMethod(ImageView::class.java.getDeclaredMethod("onDraw", Canvas::class.java), hide)
+            hooks += XposedBridge.hookMethod(View::class.java.getDeclaredMethod("setVisibility", Int::class.javaPrimitiveType),
+                object : XC_MethodHook() {
+                    override fun beforeHookedMethod(param: MethodHookParam) {
+                        val date = param.thisObject as? View ?: return
+                        if (!changingDateVisibility && hiddenDates.containsKey(date)) {
+                            hiddenDates[date] = param.args[0] as Int
+                            param.args[0] = View.GONE
+                        }
+                    }
+                })
             statusText = "installed; waiting for live lockscreen"
             return true
         } catch (error: Throwable) {
@@ -76,6 +93,8 @@ internal class NubiaLockscreenClock(
         if (host.get() === view && observedTree === view.viewTreeObserver && observedTree?.isAlive == true) return
         val old = host.get()
         listener?.let { if (observedTree?.isAlive == true) observedTree?.removeOnPreDrawListener(it) }
+        clearVisual()
+        restoreDates()
         restoreMargin()
         old?.overlay?.remove(replacement)
         host = WeakReference(view)
@@ -95,10 +114,16 @@ internal class NubiaLockscreenClock(
                          innerField: java.lang.reflect.Field, sceneField: java.lang.reflect.Field) {
         val item = clockField.get(view) as? ViewGroup
         val native = item?.let { innerField.get(it) as? View }
-        if (!enabled() || !view.isAttachedToWindow || !view.isShown || darkField.getFloat(view) != 0f ||
-            item == null || native == null || sceneField.getInt(item) != 1 || replacement.childCount == 0 ||
-            view.width <= 0 || view.height <= 0 || !native.isShown) {
+        if (!enabled() || !view.isAttachedToWindow || darkField.getFloat(view) != 0f ||
+            item == null || native == null || sceneField.getInt(item) != 1 || replacement.childCount == 0) {
             clear()
+            return
+        }
+        // During dismissal the vendor temporarily hides or resizes the host and
+        // then draws it again. Retain the previous suppression for that frame;
+        // the overlay follows the host's own visibility and animation.
+        if (!view.isShown || view.width <= 0 || view.height <= 0 || !native.isShown) {
+            if (!suppressNative) clear()
             return
         }
         val nativeParts = mutableListOf<View>()
@@ -163,12 +188,14 @@ internal class NubiaLockscreenClock(
             if (useTop) lp.topMargin = baseMargin + desiredExtra else lp.bottomMargin = baseMargin + desiredExtra
             owner.layoutParams = lp
             owner.requestLayout(); item.requestLayout(); view.requestLayout()
-            clearVisual()
+            // Keep a previously successful replacement visible while the
+            // vendor applies its new layout, avoiding a native-clock flash.
             statusText = "reflow requested; branch=${owner.javaClass.simpleName}; extra=$desiredExtra"
             return
         }
         if (clockBottom > view.height || (widgetPosition != null && clockBottom + gap > widgetPosition)) {
-            clearVisual(); statusText = "waiting: native layout to fit clock"; return
+            if (!suppressNative) clearVisual()
+            statusText = "waiting: native layout to fit clock"; return
         }
         replacement.pivotX = 0f; replacement.pivotY = 0f
         replacement.scaleX = 1f; replacement.scaleY = 1f
@@ -176,9 +203,59 @@ internal class NubiaLockscreenClock(
         replacement.visibility = View.VISIBLE
         targets.clear(); targets.addAll(all)
         suppressNative = true
+        hideStockDates(view, native)
         statusText = "active; native=${native.javaClass.simpleName}; clockParts=${nativeParts.size}; " +
             "widgetTop=${widgetPosition ?: -1}; fingerTop=${fingerTop ?: -1}; extra=$extraMargin; " +
-            "replacement=${replacement.measuredWidth}x${replacement.measuredHeight}"
+            "replacement=${replacement.measuredWidth}x${replacement.measuredHeight}; dates=$dateCandidates"
+    }
+
+    /** Only date views belonging to known keyguard clock containers are touched. */
+    private fun hideStockDates(host: ViewGroup, native: View) {
+        val now = SystemClock.uptimeMillis()
+        if (dateClock.get() === native && now - lastDateScan < 1000) return
+        dateClock = WeakReference(native)
+        lastDateScan = now
+        val found = Collections.newSetFromMap(IdentityHashMap<View, Boolean>())
+        fieldView(native, "mDateView")?.let { if (it is TextView) found.add(it) }
+        var visited = 0
+        fun scan(view: View, inClock: Boolean, depth: Int) {
+            if (depth > 40 || ++visited > 5000) return
+            val name = view.javaClass.name
+            val clock = inClock || name == "com.android.keyguard.KeyguardClockSwitch" ||
+                name == "cn.nubia.lockscreen.NubiaKeyguardStatusView"
+            if (name == "cn.nubia.lockscreen.NubiaKeyguardStatusView") {
+                fieldView(view, "mDateView")?.let { if (it is TextView) found.add(it) }
+            }
+            val id = runCatching { view.resources.getResourceEntryName(view.id) }.getOrNull()
+            if (clock && view is TextView && id == "date_view") found.add(view)
+            if (view is ViewGroup) for (i in 0 until view.childCount) scan(view.getChildAt(i), clock, depth + 1)
+        }
+        scan(host.rootView, false, 0)
+        dateCandidates = found.joinToString(",") { view ->
+            val id = runCatching { view.resources.getResourceEntryName(view.id) }.getOrDefault("unknown")
+            "${view.javaClass.simpleName}/$id"
+        }.ifEmpty { "none" }
+        // Restore obsolete views if the vendor changes clock styles while active.
+        hiddenDates.keys.toList().filter { !found.contains(it) }.forEach { restoreDate(it) }
+        for (date in found) {
+            if (!hiddenDates.containsKey(date)) hiddenDates[date] = date.visibility
+            if (date.visibility != View.GONE) {
+                changingDateVisibility = true
+                try { date.visibility = View.GONE } finally { changingDateVisibility = false }
+            }
+        }
+    }
+
+    private fun restoreDate(date: View) {
+        val visibility = hiddenDates.remove(date) ?: return
+        changingDateVisibility = true
+        try { date.visibility = visibility } finally { changingDateVisibility = false }
+    }
+
+    private fun restoreDates() {
+        hiddenDates.keys.toList().forEach { restoreDate(it) }
+        dateClock = WeakReference(null)
+        lastDateScan = 0L
     }
 
     private fun fieldView(owner: Any, name: String): View? = try {
@@ -235,7 +312,7 @@ internal class NubiaLockscreenClock(
         targets.clear()
         replacement.visibility = View.GONE
     }
-    private fun clear() { clearVisual(); restoreMargin() }
+    private fun clear() { clearVisual(); restoreDates(); restoreMargin() }
     companion object {
         @Volatile private var statusText = "not installed"
         fun status() = "RedMagic lockscreen clock: $statusText."
