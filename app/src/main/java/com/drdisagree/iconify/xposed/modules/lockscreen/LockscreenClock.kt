@@ -128,6 +128,11 @@ class LockscreenClock(context: Context) : ModPack(context) {
     private var customImageEnabled = false
     private var currentClockView: View? = null
     private var nubiaClock: NubiaLockscreenClock? = null
+    private var nubiaWidgets = false
+    private var lockscreenWidgetsMaster = false
+    private var nubiaWeather = false
+    private var nubiaAlarm = false
+    private var nubiaBattery = false
 
     private val coroutineScope = CoroutineScope(Dispatchers.Main + Job())
     private var aodBurnInProtection: AodBurnInProtection? = null
@@ -172,6 +177,10 @@ class LockscreenClock(context: Context) : ModPack(context) {
 
         Xprefs.apply {
             showLockscreenClock = getBoolean(XposedKey.CUSTOM_LOCKSCREEN_CLOCK)
+            lockscreenWidgetsMaster = getBoolean(XposedKey.LOCKSCREEN_WIDGETS)
+            nubiaWeather = getBoolean(XposedKey.NUBIA_LS_WIDGET_WEATHER)
+            nubiaAlarm = getBoolean(XposedKey.NUBIA_LS_WIDGET_ALARM)
+            nubiaBattery = getBoolean(XposedKey.NUBIA_LS_WIDGET_BATTERY)
             clockStyle =
                 getInt(XposedKey.LSCLOCK_STYLE.name, XposedKey.LSCLOCK_STYLE.default as Int)
             topMargin = getInt(XposedKey.LSCLOCK_TOP_MARGIN)
@@ -189,6 +198,7 @@ class LockscreenClock(context: Context) : ModPack(context) {
 
         if (nubiaClock == null) resetStockClock()
         nubiaClock?.refresh()
+        if (nubiaWidgets) NubiaLockscreenWidgets.update(lockscreenWidgetsMaster, nubiaWeather, nubiaAlarm, nubiaBattery)
 
         when (key.firstOrNull()) {
             in setOf(
@@ -235,6 +245,9 @@ class LockscreenClock(context: Context) : ModPack(context) {
                 "com.zte.mifavor.keyguard.KeyguardStatusView", loadPackageParam.classLoader
             ) != null
         ) {
+            NubiaLockscreenWidgets.install(loadPackageParam.classLoader)
+            nubiaWidgets = true
+            NubiaLockscreenWidgets.update(lockscreenWidgetsMaster, nubiaWeather, nubiaAlarm, nubiaBattery)
             val container = LinearLayout(mContext).apply { orientation = LinearLayout.VERTICAL }
             val backend = NubiaLockscreenClock(container, { showLockscreenClock }, { topMargin - 100 })
             if (backend.install(loadPackageParam.classLoader)) {

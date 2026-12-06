@@ -1,0 +1,133 @@
+package com.drdisagree.iconify.xposed.modules.lockscreen;
+
+import android.os.Handler;
+import android.os.Looper;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
+import java.lang.ref.WeakReference;
+import java.util.ArrayList;
+import java.util.Map;
+import java.util.WeakHashMap;
+import de.robv.android.xposed.XC_MethodHook;
+import de.robv.android.xposed.XposedBridge;
+import de.robv.android.xposed.XposedHelpers;
+
+/** Controls the native widget row in the live RedMagic lock screen only. */
+public final class NubiaLockscreenWidgets {
+    private static final Handler main = new Handler(Looper.getMainLooper());
+    private static final Map<View,Integer> stock = new WeakHashMap<>();
+    private static final Map<View,Integer> roles = new WeakHashMap<>();
+    private static WeakReference<ViewGroup> host = new WeakReference<>(null);
+    private static ViewTreeObserver tree;
+    private static ViewTreeObserver.OnPreDrawListener listener;
+    private static boolean ready, attempted, master, weather, alarm, battery, writing;
+    private static String status = "not installed";
+    private NubiaLockscreenWidgets() {}
+
+    static void install(ClassLoader loader) {
+        if (attempted) return;
+        attempted = true;
+        ArrayList<XC_MethodHook.Unhook> hooks = new ArrayList<>();
+        try {
+            Class<?> live = XposedHelpers.findClass("com.zte.mifavor.keyguard.KeyguardStatusView", loader);
+            Class<?> item = XposedHelpers.findClass("com.zte.mifavor.keyguard.settings.LockScreenClockStyleItem", loader);
+            live.getDeclaredField("mClockLayout"); item.getDeclaredField("mScene");
+            XC_MethodHook observe = new XC_MethodHook() {
+                @Override protected void afterHookedMethod(MethodHookParam p) {
+                    if (p.hasThrowable() || !onMain() || !(p.thisObject instanceof ViewGroup)) return;
+                    bind((ViewGroup) p.thisObject);
+                }
+            };
+            hooks.add(XposedBridge.hookMethod(live.getDeclaredMethod("onAttachedToWindow"), observe));
+            hooks.add(XposedBridge.hookMethod(live.getDeclaredMethod("updateClockView", int.class), observe));
+            hooks.add(XposedHelpers.findAndHookMethod(View.class, "setVisibility", int.class, new XC_MethodHook() {
+                @Override protected void beforeHookedMethod(MethodHookParam p) {
+                    if (!onMain() || writing || !(p.thisObject instanceof View)) return;
+                    View v = (View) p.thisObject;
+                    if (!stock.containsKey(v)) return;
+                    stock.put(v, (Integer) p.args[0]);
+                    Integer role = roles.get(v);
+                    if (role != null && hidden(role)) p.args[0] = View.GONE;
+                }
+            }));
+            ready = true;
+            status = "installed";
+        } catch (Throwable e) {
+            for (XC_MethodHook.Unhook hook : hooks) try { hook.unhook(); } catch (Throwable ignored) { }
+            status = "install:" + e.getClass().getSimpleName();
+        }
+    }
+    static void update(boolean enabled, boolean showWeather, boolean showAlarm, boolean showBattery) {
+        main.post(() -> {
+            if (master == enabled && weather == showWeather && alarm == showAlarm && battery == showBattery) return;
+            master = enabled; weather = showWeather; alarm = showAlarm; battery = showBattery;
+            for (View v : new ArrayList<>(stock.keySet())) apply(v);
+            View h = host.get(); if (h != null) { h.requestLayout(); h.invalidate(); }
+        });
+    }
+    private static boolean onMain() { return Looper.myLooper() == Looper.getMainLooper(); }
+    private static void bind(ViewGroup view) {
+        if (!view.isAttachedToWindow()) return;
+        if (host.get() == view && tree == view.getViewTreeObserver() && tree.isAlive()) return;
+        if (tree != null && tree.isAlive() && listener != null) tree.removeOnPreDrawListener(listener);
+        for (View v : new ArrayList<>(stock.keySet())) restore(v);
+        stock.clear(); roles.clear(); host = new WeakReference<>(view);
+        tree = view.getViewTreeObserver();
+        listener = () -> { observe(view); return true; };
+        tree.addOnPreDrawListener(listener);
+    }
+    private static void observe(ViewGroup view) {
+        if (!ready || !onMain()) return;
+        try {
+            Object item = XposedHelpers.getObjectField(view, "mClockLayout");
+            if (!(item instanceof ViewGroup) || XposedHelpers.getIntField(item, "mScene") != 1) return;
+            scan((View) item, 0);
+            status = "installed; tracked views=" + stock.size();
+        } catch (Throwable e) { status = "observe:" + e.getClass().getSimpleName(); }
+    }
+    private static int role(View view) {
+        String name = view.getClass().getName();
+        if (name.equals("com.zte.feature.keyguardwidget.KeyguardWidgetContainer")) return 0;
+        if (name.equals("com.zte.feature.keyguardwidget.WeatherWidgetViewTypeOne") ||
+                name.equals("com.zte.feature.keyguardwidget.WeatherWidgetViewTypeTwo") ||
+                name.equals("com.zte.feature.keyguardwidget.WeatherWidgetViewTypeThree")) return 1;
+        if (name.equals("com.zte.feature.keyguardwidget.AlarmWidgetViewTypeOne") ||
+                name.equals("com.zte.feature.keyguardwidget.AlarmWidgetViewTypeTwo")) return 2;
+        if (name.equals("com.zte.feature.keyguardwidget.BatteryWidgetView") ||
+                name.equals("com.zte.feature.keyguardwidget.BatteryWidgetViewTypeTwo")) return 3;
+        return -1;
+    }
+    private static boolean hidden(int role) {
+        if (!master) return true;
+        return switch (role) {
+            case 0 -> !weather && !alarm && !battery;
+            case 1 -> !weather;
+            case 2 -> !alarm;
+            case 3 -> !battery;
+            default -> false;
+        };
+    }
+    private static void scan(View view, int depth) {
+        if (depth > 20) return;
+        int role = role(view);
+        if (role >= 0) {
+            if (!stock.containsKey(view)) stock.put(view, view.getVisibility());
+            roles.put(view, role);
+            apply(view);
+        }
+        if (view instanceof ViewGroup group) for (int i=0; i<group.getChildCount(); i++) scan(group.getChildAt(i), depth+1);
+    }
+    private static void apply(View v) {
+        Integer original = stock.get(v); if (original == null) return;
+        Integer role = roles.get(v); if (role == null) return;
+        int desired = hidden(role) ? View.GONE : original;
+        if (v.getVisibility() == desired) return;
+        writing = true; try { v.setVisibility(desired); } finally { writing = false; }
+    }
+    private static void restore(View v) {
+        Integer original = stock.get(v); if (original == null) return;
+        writing = true; try { v.setVisibility(original); } finally { writing = false; }
+    }
+    public static String status() { return "RedMagic lockscreen widgets: " + status + "; master=" + master + "; weather/alarm/battery=" + weather + "/" + alarm + "/" + battery + "."; }
+}

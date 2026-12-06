@@ -28,8 +28,9 @@ internal class NubiaLockscreenClock(
     private val targets = Collections.newSetFromMap(IdentityHashMap<View, Boolean>())
     private var suppressNative = false
     private var marginOwner = WeakReference<View>(null)
-    private var baseBottomMargin = 0
-    private var extraBottomMargin = 0
+    private var baseMargin = 0
+    private var extraMargin = 0
+    private var marginOnTop = false
     private var feature = WeakReference<Any>(null)
     private var lastFeatureSearch = 0L
     private val hooks = mutableListOf<XC_MethodHook.Unhook>()
@@ -130,34 +131,42 @@ internal class NubiaLockscreenClock(
         if (fingerTop != null && clockBottom + gap > fingerTop) {
             clear(); statusText = "waiting: clock exceeds fingerprint boundary"; return
         }
-        // RedMagic appends KeyguardWidgetContainer after its native clock in this
-        // vertical item. A bottom margin on that clock grows the real parent,
-        // allowing native widget and notification layout to react to its height.
-        val clockView = native as? ViewGroup
-        if (clockView?.parent !== item || item !is LinearLayout || item.orientation != LinearLayout.VERTICAL ||
-            (widget != null && widget.parent !== item)) {
-            clear(); statusText = "waiting: unsupported widget hierarchy"; return
-        }
-        val lp = clockView.layoutParams as? ViewGroup.MarginLayoutParams
-        if (lp == null) { clear(); statusText = "waiting: clock margin unavailable"; return }
-        if (marginOwner.get() !== clockView) {
+        // A widget may be nested inside the vendor clock, or be a sibling.
+        // Shift the first verified vertical branch that follows all clock parts.
+        val branch = widget?.let { NubiaClockReflow.widgetBranch(it, all, item) }
+        val useTop = branch != null
+        val owner = branch ?: if (widget == null && native.parent === item &&
+            item is LinearLayout && item.orientation == LinearLayout.VERTICAL) native else null
+        if (marginOwner.get() !== owner || marginOnTop != useTop) {
             restoreMargin()
-            marginOwner = WeakReference(clockView)
-            baseBottomMargin = lp.bottomMargin
-            extraBottomMargin = 0
-        } else if (lp.bottomMargin != baseBottomMargin + extraBottomMargin) {
-            baseBottomMargin = lp.bottomMargin
-            extraBottomMargin = 0
+            if (owner != null) {
+                val initial = owner.layoutParams as? ViewGroup.MarginLayoutParams
+                if (initial != null) {
+                    marginOwner = WeakReference(owner)
+                    marginOnTop = useTop
+                    baseMargin = if (useTop) initial.topMargin else initial.bottomMargin
+                }
+            }
         }
-        val naturalBoundary = if (widgetPosition != null) widgetPosition - extraBottomMargin else nativeBottom
+        val lp = owner?.layoutParams as? ViewGroup.MarginLayoutParams
+        if (owner != null && lp != null) {
+            val actual = if (useTop) lp.topMargin else lp.bottomMargin
+            if (actual != baseMargin + extraMargin) { baseMargin = actual; extraMargin = 0 }
+        }
+        val naturalBoundary = if (widgetPosition != null) widgetPosition - extraMargin else nativeBottom
         val desiredExtra = NubiaClockBounds.extra(clockBottom, naturalBoundary, gap)
-        if (desiredExtra != extraBottomMargin) {
-            extraBottomMargin = desiredExtra
-            lp.bottomMargin = baseBottomMargin + desiredExtra
-            clockView.layoutParams = lp
-            clockView.requestLayout(); item.requestLayout(); view.requestLayout()
+        if (desiredExtra > 0 && (owner == null || lp == null)) {
+            clear(); statusText = "waiting: no vertical reflow branch; native=${native.javaClass.simpleName}; " +
+                "widget=${widget?.javaClass?.simpleName ?: "none"}; parent=${widget?.parent?.javaClass?.simpleName ?: "none"}"
+            return
+        }
+        if (owner != null && lp != null && desiredExtra != extraMargin) {
+            extraMargin = desiredExtra
+            if (useTop) lp.topMargin = baseMargin + desiredExtra else lp.bottomMargin = baseMargin + desiredExtra
+            owner.layoutParams = lp
+            owner.requestLayout(); item.requestLayout(); view.requestLayout()
             clearVisual()
-            statusText = "reflow requested; extra=$desiredExtra"
+            statusText = "reflow requested; branch=${owner.javaClass.simpleName}; extra=$desiredExtra"
             return
         }
         if (clockBottom > view.height || (widgetPosition != null && clockBottom + gap > widgetPosition)) {
@@ -170,7 +179,7 @@ internal class NubiaLockscreenClock(
         targets.clear(); targets.addAll(all)
         suppressNative = true
         statusText = "active; native=${native.javaClass.simpleName}; clockParts=${nativeParts.size}; " +
-            "widgetTop=${widgetPosition ?: -1}; fingerTop=${fingerTop ?: -1}; extra=$extraBottomMargin; " +
+            "widgetTop=${widgetPosition ?: -1}; fingerTop=${fingerTop ?: -1}; extra=$extraMargin; " +
             "replacement=${replacement.measuredWidth}x${replacement.measuredHeight}"
     }
 
@@ -211,13 +220,15 @@ internal class NubiaLockscreenClock(
     private fun restoreMargin() {
         val old = marginOwner.get()
         val lp = old?.layoutParams as? ViewGroup.MarginLayoutParams
-        if (old != null && lp != null && extraBottomMargin != 0 && lp.bottomMargin == baseBottomMargin + extraBottomMargin) {
-            lp.bottomMargin = baseBottomMargin
+        val actual = if (lp == null) 0 else if (marginOnTop) lp.topMargin else lp.bottomMargin
+        if (old != null && lp != null && extraMargin != 0 && actual == baseMargin + extraMargin) {
+            if (marginOnTop) lp.topMargin = baseMargin else lp.bottomMargin = baseMargin
             old.layoutParams = lp
             old.requestLayout()
         }
         marginOwner = WeakReference(null)
-        extraBottomMargin = 0
+        extraMargin = 0
+        marginOnTop = false
     }
     fun refresh() { host.get()?.invalidate() }
     private fun clearVisual() {

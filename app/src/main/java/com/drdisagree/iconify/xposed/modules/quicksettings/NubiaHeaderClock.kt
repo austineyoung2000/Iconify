@@ -17,6 +17,7 @@ import android.widget.TextClock
 import com.drdisagree.iconify.BuildConfig
 import com.drdisagree.iconify.xposed.modules.extras.utils.toolkit.log
 import com.drdisagree.iconify.xposed.modules.lockscreen.NubiaLockscreenClock
+import com.drdisagree.iconify.xposed.modules.lockscreen.NubiaLockscreenWidgets
 import de.robv.android.xposed.XC_MethodHook
 import de.robv.android.xposed.XposedBridge
 import de.robv.android.xposed.XposedHelpers
@@ -286,7 +287,7 @@ internal class NubiaHeaderClock(private val context: Context, private val enable
                     "Last QS text view identifiers: $lastCandidates\n" +
                     "Last hook error: $lastError\n" +
                     NubiaQsGrid.status() + "\n" + NubiaQsLayout.status() + "\n" + NubiaQsTheme.status() + "\n" + NubiaQsMargins.status() + "\n" +
-                    NubiaQsElements.status() + "\n" + NubiaQsMedia.status() + "\n" + NubiaLockscreenClock.status()
+                    NubiaQsElements.status() + "\n" + NubiaQsMedia.status() + "\n" + NubiaLockscreenClock.status() + "\n" + NubiaLockscreenWidgets.status()
                 context.sendBroadcast(Intent(response).setPackage(BuildConfig.APPLICATION_ID)
                     .putExtra("nonce", nonce).putExtra("report", report))
             }

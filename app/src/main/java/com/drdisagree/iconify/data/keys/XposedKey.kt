@@ -242,6 +242,9 @@ enum class XposedKey(override val default: Any?) : Key {
 
     // Lockscreen - Widgets
     LOCKSCREEN_WIDGETS(false),
+    NUBIA_LS_WIDGET_WEATHER(false),
+    NUBIA_LS_WIDGET_ALARM(false),
+    NUBIA_LS_WIDGET_BATTERY(false),
     LOCKSCREEN_WIDGETS_DEVICE_INFO_WIDGET(false),
     LOCKSCREEN_WIDGETS_DEVICE_INFO_WIDGET_STYLE("0"),
     LOCKSCREEN_WIDGETS_DEVICE_INFO_WIDGET_CUSTOM_COLORS(false),

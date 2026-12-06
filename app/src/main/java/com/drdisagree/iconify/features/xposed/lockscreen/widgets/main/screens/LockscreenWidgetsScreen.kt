@@ -1,6 +1,7 @@
 package com.drdisagree.iconify.features.xposed.lockscreen.widgets.main.screens
 
 import android.text.TextUtils
+import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,6 +37,31 @@ fun lsWidgetsPreferences(isWeatherSettingsVisible: Boolean = false) = preference
             isMasterSwitch = true,
             title = stringRes(R.string.lockscreen_widgets_enabled_title),
         )
+    }
+
+    if (sequenceOf(Build.MANUFACTURER, Build.BRAND, Build.DEVICE)
+            .any { it.contains("nubia", ignoreCase = true) || it.startsWith("NX", ignoreCase = true) }) {
+        category(title = stringRes(R.string.nubia_lockscreen_widgets_title)) {
+            switch(
+                key = XposedKey.NUBIA_LS_WIDGET_WEATHER,
+                title = stringRes(R.string.nubia_lockscreen_widget_weather),
+                isVisible = { it.getBoolean(XposedKey.LOCKSCREEN_WIDGETS) },
+                isEnabled = { it.getBoolean(XposedKey.LOCKSCREEN_WIDGETS) }
+            )
+            switch(
+                key = XposedKey.NUBIA_LS_WIDGET_ALARM,
+                title = stringRes(R.string.nubia_lockscreen_widget_alarm),
+                isVisible = { it.getBoolean(XposedKey.LOCKSCREEN_WIDGETS) },
+                isEnabled = { it.getBoolean(XposedKey.LOCKSCREEN_WIDGETS) }
+            )
+            switch(
+                key = XposedKey.NUBIA_LS_WIDGET_BATTERY,
+                title = stringRes(R.string.nubia_lockscreen_widget_battery),
+                isVisible = { it.getBoolean(XposedKey.LOCKSCREEN_WIDGETS) },
+                isEnabled = { it.getBoolean(XposedKey.LOCKSCREEN_WIDGETS) }
+            )
+            info(key = "nubia_native_widgets_info", text = stringRes(R.string.nubia_lockscreen_widgets_info))
+        }
     }
 
     category(title = stringRes(R.string.lockscreen_display_widgets_title)) {

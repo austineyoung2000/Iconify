@@ -528,6 +528,11 @@
     <string name="oneplus_qs_header_gap">Expanded Gap</string>
 
     <!-- Lockscreen Widgets -->
+    <string name="nubia_lockscreen_widgets_title">RedMagic widgets</string>
+    <string name="nubia_lockscreen_widget_weather">Weather widget</string>
+    <string name="nubia_lockscreen_widget_alarm">Alarm widget</string>
+    <string name="nubia_lockscreen_widget_battery">Battery widget</string>
+    <string name="nubia_lockscreen_widgets_info">Control the widgets provided by RedMagic. Each appears when available in the current system clock style.</string>
     <string name="lockscreen_widgets_title">Lockscreen Widgets</string>
     <string name="lockscreen_widgets_enabled_title">Enable Lockscreen Widgets</string>
     <string name="lockscreen_widgets_enabled_summary">Add widgets to lockscreen</string>
