@@ -277,7 +277,8 @@ internal class NubiaHeaderClock(private val context: Context, private val enable
                     "Pre-draw callbacks: $preDrawCount; last: $lastPreDraw\n" +
                     "Last open-shade sample: $lastOpenSample\n" +
                     "Last QS text view identifiers: $lastCandidates\n" +
-                    "Last hook error: $lastError"
+                    "Last hook error: $lastError\n" +
+                    NubiaQsGrid.status() + "\n" + NubiaQsLayout.status()
                 context.sendBroadcast(Intent(response).setPackage(BuildConfig.APPLICATION_ID)
                     .putExtra("nonce", nonce).putExtra("report", report))
             }

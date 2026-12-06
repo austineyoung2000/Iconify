@@ -1,5 +1,6 @@
 package com.drdisagree.iconify.features.xposed.quicksettings.grid.screens
 
+import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -14,6 +15,9 @@ import com.drdisagree.iconify.data.keys.XposedKey
 import com.drdisagree.iconify.features.common.viewmodels.SystemActionViewModel
 import kotlin.math.roundToInt
 
+private val isNubiaDevice = sequenceOf(Build.MANUFACTURER, Build.BRAND, Build.DEVICE)
+    .any { it.contains("nubia", ignoreCase = true) || it.startsWith("NX", ignoreCase = true) }
+
 val qsGridPreferences = preferenceScreen {
     category {
         switch(
@@ -23,75 +27,128 @@ val qsGridPreferences = preferenceScreen {
         )
     }
 
-    category(title = stringRes(R.string.section_title_portrait)) {
-        slider(
-            key = XposedKey.QQS_ROW_PORTRAIT,
-            title = stringRes(R.string.quick_qspanel_row_title),
-            min = 1f,
-            max = 4f,
-            steps = 2,
-            valueLabel = { "${it.roundToInt()}" },
-            isEnabled = { it.getBoolean(XposedKey.CUSTOM_QS_GRID) },
-        )
+    if (isNubiaDevice) {
+        category(title = stringRes(R.string.section_title_portrait)) {
+            slider(
+                key = XposedKey.NUBIA_QS_PORTRAIT_COLUMNS,
+                title = stringRes(R.string.nubia_qs_columns),
+                min = 0f, max = 5f, steps = 4,
+                valueLabel = { if (it.roundToInt() == 0) "Stock" else "${it.roundToInt() + 1}" },
+                isEnabled = { it.getBoolean(XposedKey.CUSTOM_QS_GRID) },
+            )
+            slider(
+                key = XposedKey.NUBIA_QS_PORTRAIT_ROWS,
+                title = stringRes(R.string.nubia_qs_rows),
+                min = 0f, max = 6f, steps = 5,
+                valueLabel = { if (it.roundToInt() == 0) "Stock" else "${it.roundToInt()}" },
+                isEnabled = { it.getBoolean(XposedKey.CUSTOM_QS_GRID) },
+            )
+            slider(
+                key = XposedKey.NUBIA_QS_COMPACT_LAYOUT,
+                title = stringRes(R.string.nubia_qs_compact_layout),
+                min = 0f, max = 4f, steps = 3,
+                valueLabel = {
+                    when (it.roundToInt()) {
+                        1 -> "2 tiles (2 × 1)"
+                        2 -> "6 tiles (2 × 3)"
+                        3 -> "4 tiles (1 × 4)"
+                        4 -> "8 tiles (2 × 4, experimental)"
+                        else -> "Stock"
+                    }
+                },
+                isEnabled = { it.getBoolean(XposedKey.CUSTOM_QS_GRID) },
+            )
+        }
+        category(title = stringRes(R.string.section_title_landscape)) {
+            slider(
+                key = XposedKey.NUBIA_QS_LANDSCAPE_COLUMNS,
+                title = stringRes(R.string.nubia_qs_columns),
+                min = 0f, max = 5f, steps = 4,
+                valueLabel = { if (it.roundToInt() == 0) "Stock" else "${it.roundToInt() + 1}" },
+                isEnabled = { it.getBoolean(XposedKey.CUSTOM_QS_GRID) },
+            )
+            slider(
+                key = XposedKey.NUBIA_QS_LANDSCAPE_ROWS,
+                title = stringRes(R.string.nubia_qs_rows),
+                min = 0f, max = 6f, steps = 5,
+                valueLabel = { if (it.roundToInt() == 0) "Stock" else "${it.roundToInt()}" },
+                isEnabled = { it.getBoolean(XposedKey.CUSTOM_QS_GRID) },
+            )
+        }
+        category {
+            info(key = "nubia_qs_grid_info", text = stringRes(R.string.nubia_qs_grid_info))
+        }
+    } else {
+        category(title = stringRes(R.string.section_title_portrait)) {
+            slider(
+                key = XposedKey.QQS_ROW_PORTRAIT,
+                title = stringRes(R.string.quick_qspanel_row_title),
+                min = 1f,
+                max = 4f,
+                steps = 2,
+                valueLabel = { "${it.roundToInt()}" },
+                isEnabled = { it.getBoolean(XposedKey.CUSTOM_QS_GRID) },
+            )
 
-        slider(
-            key = XposedKey.QS_ROW_PORTRAIT,
-            title = stringRes(R.string.qspanel_row_title),
-            min = 1f,
-            max = 8f,
-            steps = 6,
-            valueLabel = { "${it.roundToInt()}" },
-            isEnabled = { it.getBoolean(XposedKey.CUSTOM_QS_GRID) }
-        )
+            slider(
+                key = XposedKey.QS_ROW_PORTRAIT,
+                title = stringRes(R.string.qspanel_row_title),
+                min = 1f,
+                max = 8f,
+                steps = 6,
+                valueLabel = { "${it.roundToInt()}" },
+                isEnabled = { it.getBoolean(XposedKey.CUSTOM_QS_GRID) }
+            )
 
-        slider(
-            key = XposedKey.QS_COLUMN_PORTRAIT,
-            title = stringRes(R.string.qspanel_column_title),
-            min = 2f,
-            max = 8f,
-            steps = 5,
-            valueLabel = { "${it.roundToInt()}" },
-            isEnabled = { it.getBoolean(XposedKey.CUSTOM_QS_GRID) },
-        )
-    }
+            slider(
+                key = XposedKey.QS_COLUMN_PORTRAIT,
+                title = stringRes(R.string.qspanel_column_title),
+                min = 2f,
+                max = 8f,
+                steps = 5,
+                valueLabel = { "${it.roundToInt()}" },
+                isEnabled = { it.getBoolean(XposedKey.CUSTOM_QS_GRID) },
+            )
+        }
 
-    category(title = stringRes(R.string.section_title_landscape)) {
-        slider(
-            key = XposedKey.QQS_ROW_LANDSCAPE,
-            title = stringRes(R.string.quick_qspanel_row_title),
-            min = 1f,
-            max = 4f,
-            steps = 2,
-            valueLabel = { "${it.roundToInt()}" },
-            isEnabled = { it.getBoolean(XposedKey.CUSTOM_QS_GRID) },
-        )
+        category(title = stringRes(R.string.section_title_landscape)) {
+            slider(
+                key = XposedKey.QQS_ROW_LANDSCAPE,
+                title = stringRes(R.string.quick_qspanel_row_title),
+                min = 1f,
+                max = 4f,
+                steps = 2,
+                valueLabel = { "${it.roundToInt()}" },
+                isEnabled = { it.getBoolean(XposedKey.CUSTOM_QS_GRID) },
+            )
 
-        slider(
-            key = XposedKey.QS_ROW_LANDSCAPE,
-            title = stringRes(R.string.qspanel_row_title),
-            min = 1f,
-            max = 8f,
-            steps = 6,
-            valueLabel = { "${it.roundToInt()}" },
-            isEnabled = { it.getBoolean(XposedKey.CUSTOM_QS_GRID) }
-        )
+            slider(
+                key = XposedKey.QS_ROW_LANDSCAPE,
+                title = stringRes(R.string.qspanel_row_title),
+                min = 1f,
+                max = 8f,
+                steps = 6,
+                valueLabel = { "${it.roundToInt()}" },
+                isEnabled = { it.getBoolean(XposedKey.CUSTOM_QS_GRID) }
+            )
 
-        slider(
-            key = XposedKey.QS_COLUMN_LANDSCAPE,
-            title = stringRes(R.string.qspanel_column_title),
-            min = 4f,
-            max = 12f,
-            steps = 7,
-            valueLabel = { "${it.roundToInt()}" },
-            isEnabled = { it.getBoolean(XposedKey.CUSTOM_QS_GRID) },
-        )
-    }
+            slider(
+                key = XposedKey.QS_COLUMN_LANDSCAPE,
+                title = stringRes(R.string.qspanel_column_title),
+                min = 4f,
+                max = 12f,
+                steps = 7,
+                valueLabel = { "${it.roundToInt()}" },
+                isEnabled = { it.getBoolean(XposedKey.CUSTOM_QS_GRID) },
+            )
+        }
 
-    category {
-        info(
-            key = "qs_grid_info",
-            text = stringRes(R.string.qs_grid_footer_info),
-        )
+        category {
+            info(
+                key = "qs_grid_info",
+                text = stringRes(R.string.qs_grid_footer_info),
+            )
+        }
     }
 }
 

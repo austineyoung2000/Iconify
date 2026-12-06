@@ -151,6 +151,11 @@ enum class XposedKey(override val default: Any?) : Key {
 
     // Quick Settings - Grid
     CUSTOM_QS_GRID(false),
+    NUBIA_QS_PORTRAIT_COLUMNS(0f),
+    NUBIA_QS_PORTRAIT_ROWS(0f),
+    NUBIA_QS_LANDSCAPE_COLUMNS(0f),
+    NUBIA_QS_LANDSCAPE_ROWS(0f),
+    NUBIA_QS_COMPACT_LAYOUT(0f),
     QQS_ROW_PORTRAIT(2f),
     QS_ROW_PORTRAIT(4f),
     QS_COLUMN_PORTRAIT(4f),

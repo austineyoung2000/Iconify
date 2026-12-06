@@ -3,6 +3,8 @@ package com.drdisagree.iconify.xposed.modules.quicksettings
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.Resources
+import android.os.Handler
+import android.os.Looper
 import com.drdisagree.iconify.data.common.Const.SYSTEMUI_PACKAGE
 import com.drdisagree.iconify.data.keys.XposedKey
 import com.drdisagree.iconify.xposed.ModPack
@@ -15,6 +17,8 @@ import com.drdisagree.iconify.xposed.modules.extras.utils.toolkit.hookConstructo
 import com.drdisagree.iconify.xposed.modules.extras.utils.toolkit.hookMethod
 import com.drdisagree.iconify.xposed.utils.XPrefs.Xprefs
 import de.robv.android.xposed.XC_MethodHook
+import de.robv.android.xposed.XposedHelpers
+import com.drdisagree.iconify.xposed.modules.extras.utils.toolkit.log
 import de.robv.android.xposed.callbacks.XC_LoadPackage.LoadPackageParam
 
 @SuppressLint("DiscouragedApi")
@@ -27,6 +31,16 @@ class QSGrid(context: Context) : ModPack(context) {
     private var qqsRowL = 0
     private var qsRowL = 0
     private var qsColL = 0
+    private var nubiaEnabled = false
+    private var nubiaColumnsP = 0
+    private var nubiaRowsP = 0
+    private var nubiaColumnsL = 0
+    private var nubiaRowsL = 0
+    private var nubiaCompact = 0
+    private var lastGrid: List<Int>? = null
+    private var lastCompact: Int? = null
+    private val main = Handler(Looper.getMainLooper())
+    private val applyNubia = Runnable { applyNubiaSettings() }
 
     override fun updatePrefs(vararg key: String) {
         Xprefs.apply {
@@ -37,10 +51,54 @@ class QSGrid(context: Context) : ModPack(context) {
             qqsRowL = getInt(XposedKey.QQS_ROW_LANDSCAPE)
             qsRowL = getInt(XposedKey.QS_ROW_LANDSCAPE)
             qsColL = getInt(XposedKey.QS_COLUMN_LANDSCAPE)
+            nubiaColumnsP = getInt(XposedKey.NUBIA_QS_PORTRAIT_COLUMNS)
+            nubiaRowsP = getInt(XposedKey.NUBIA_QS_PORTRAIT_ROWS)
+            nubiaColumnsL = getInt(XposedKey.NUBIA_QS_LANDSCAPE_COLUMNS)
+            nubiaRowsL = getInt(XposedKey.NUBIA_QS_LANDSCAPE_ROWS)
+            nubiaCompact = getInt(XposedKey.NUBIA_QS_COMPACT_LAYOUT)
+        }
+        if (nubiaEnabled) {
+            main.removeCallbacks(applyNubia)
+            main.postDelayed(applyNubia, 120)
+        }
+    }
+
+    private fun applyNubiaSettings() {
+        // Column slider: 0 means stock, 1..5 mean 2..6 native columns.
+        fun columns(value: Int) = if (value in 1..5) value + 1 else 0
+        val nextGrid = if (customQsGrid) listOf(
+            columns(nubiaColumnsP), nubiaRowsP.coerceIn(0, 6),
+            columns(nubiaColumnsL), nubiaRowsL.coerceIn(0, 6)
+        ) else listOf(0, 0, 0, 0)
+        val nextCompact = if (customQsGrid) nubiaCompact.coerceIn(0, 4) else 0
+        try {
+            if (nextGrid != lastGrid) {
+                NubiaQsGrid.begin(nextGrid[0], nextGrid[1], nextGrid[2], nextGrid[3])
+                lastGrid = nextGrid
+            }
+        } catch (error: Throwable) {
+            lastGrid = null
+            log(this, error)
+        }
+        try {
+            if (nextCompact != lastCompact) {
+                NubiaQsLayout.begin(nextCompact, 0, 0, 0, false)
+                lastCompact = nextCompact
+            }
+        } catch (error: Throwable) {
+            lastCompact = null
+            log(this, error)
         }
     }
 
     override fun handleLoadPackage(loadPackageParam: LoadPackageParam) {
+        if (XposedHelpers.findClassIfExists("com.zte.mifavor.qs.MfvPagedTileLayout", loadPackageParam.classLoader) != null) {
+            NubiaQsGrid.install(loadPackageParam.classLoader)
+            NubiaQsLayout.install(loadPackageParam.classLoader)
+            nubiaEnabled = true
+            main.post(applyNubia)
+            return
+        }
         val paginatedGridLayoutClass =
             findClass("$SYSTEMUI_PACKAGE.qs.panels.ui.compose.PaginatedGridLayout")
         val qsColumnsRepositoryClass =
