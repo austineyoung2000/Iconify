@@ -86,6 +86,20 @@ jobs:
       - name: Build Debug APK
         run: ./gradlew assembleDebug
 
+      - name: Verify Redmagic APK signature
+        if: github.ref_name == 'Redmagic'
+        run: |
+          set -euo pipefail
+          apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
+          test -n "$apksigner"
+          shopt -s nullglob
+          apks=(app/build/outputs/apk/debug/*.apk)
+          test "${#apks[@]}" -gt 0
+          for apk in "${apks[@]}"; do
+            "$apksigner" verify --print-certs "$apk" |
+              grep -iF 'c95f111fe16ed4eb9c135c62f2e8a55fc5e5494af0926ddbfe6be8d29378bd3e' >/dev/null
+          done
+
       - name: Run unit tests
         run: ./gradlew testDebugUnitTest
 
