@@ -127,6 +127,7 @@ class LockscreenClock(context: Context) : ModPack(context) {
     private var customFontEnabled = false
     private var customImageEnabled = false
     private var currentClockView: View? = null
+    private var nubiaClock: NubiaLockscreenClock? = null
 
     private val coroutineScope = CoroutineScope(Dispatchers.Main + Job())
     private var aodBurnInProtection: AodBurnInProtection? = null
@@ -186,7 +187,8 @@ class LockscreenClock(context: Context) : ModPack(context) {
                     getString(XposedKey.LSCLOCK_IMAGE2_FILE_URI).isNotEmpty()
         }
 
-        resetStockClock()
+        if (nubiaClock == null) resetStockClock()
+        nubiaClock?.refresh()
 
         when (key.firstOrNull()) {
             in setOf(
@@ -228,6 +230,20 @@ class LockscreenClock(context: Context) : ModPack(context) {
 
     override fun handleLoadPackage(loadPackageParam: LoadPackageParam) {
         initResources(mContext)
+
+        if (de.robv.android.xposed.XposedHelpers.findClassIfExists(
+                "com.zte.mifavor.keyguard.KeyguardStatusView", loadPackageParam.classLoader
+            ) != null
+        ) {
+            val container = LinearLayout(mContext).apply { orientation = LinearLayout.VERTICAL }
+            val backend = NubiaLockscreenClock(container, { showLockscreenClock }, { topMargin - 100 })
+            if (backend.install(loadPackageParam.classLoader)) {
+                nubiaClock = backend
+                mLsItemsContainer = container
+                Handler(Looper.getMainLooper()).post { registerClockUpdater() }
+            }
+            return
+        }
 
         val aodBurnInSectionClass =
             findClass("$SYSTEMUI_PACKAGE.keyguard.ui.view.layout.sections.AodBurnInSection")
@@ -652,7 +668,7 @@ class LockscreenClock(context: Context) : ModPack(context) {
         currentClockView = mLsItemsContainer!!.findViewWithTag(ICONIFY_LOCKSCREEN_CLOCK_TAG)
         val isClockAdded = currentClockView != null
 
-        if (isClockAdded && currentTime - lastUpdated < THRESHOLD_TIME) {
+        if (isClockAdded && !force && currentTime - lastUpdated < THRESHOLD_TIME) {
             return
         } else {
             lastUpdated = currentTime
@@ -727,7 +743,8 @@ class LockscreenClock(context: Context) : ModPack(context) {
 
         clockView.layoutParams.width = LinearLayout.LayoutParams.MATCH_PARENT
 
-        setMargins(clockView, mContext, 0, topMargin, 0, bottomMargin)
+        if (nubiaClock != null) setMargins(clockView, mContext, 0, 0, 0, 0)
+        else setMargins(clockView, mContext, 0, topMargin, 0, bottomMargin)
 
         if (customColorEnabled) {
             findViewWithTagAndChangeColor(clockView, "accent1", mAccentColor1)
