@@ -29,16 +29,23 @@ class VolumePanel(context: Context) : ModPack(context) {
 
     private var showPercentage = false
     private var showWarning = true
+    private var nubiaVolume = false
 
     override fun updatePrefs(vararg key: String) {
         Xprefs.apply {
             showPercentage = getBoolean(XposedKey.VOLUME_PANEL_PERCENTAGE)
             showWarning = getBoolean(XposedKey.VOLUME_PANEL_SAFETY_WARNING)
         }
+        if (nubiaVolume) NubiaVolumePercentage.update(showPercentage)
     }
 
     override fun handleLoadPackage(loadPackageParam: LoadPackageParam) {
-        showVolumePercentage()
+        if (de.robv.android.xposed.XposedHelpers.findClassIfExists(
+                "com.zte.feature.volume.MfvVolumeDialogImpl", loadPackageParam.classLoader
+            ) != null && NubiaVolumePercentage.install(loadPackageParam.classLoader)) {
+            nubiaVolume = true
+            NubiaVolumePercentage.update(showPercentage)
+        } else showVolumePercentage()
         showSafetyWarning()
     }
 

@@ -1,9 +1,12 @@
 package com.drdisagree.iconify.features.home.iconpack.viewmodels
 
+import android.os.Build
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.drdisagree.iconify.core.utils.overlay.OverlayUtils
 import com.drdisagree.iconify.data.models.IconPackPreview
+import com.drdisagree.iconify.data.config.RPrefs
+import com.drdisagree.iconify.data.keys.XposedKey
 import com.drdisagree.iconify.data.repository.SystemActionRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -21,6 +24,7 @@ class IconPackViewModel @Inject constructor(
 ) : ViewModel() {
 
     private var hasCheckedStatus = false
+    private val nubia = Build.MODEL.equals("NX809J", true) || Build.DEVICE.equals("NX809J", true)
 
     private val categories = listOf("IPAS", "IPSUI")
 
@@ -39,8 +43,9 @@ class IconPackViewModel @Inject constructor(
 
     fun checkStatus(packId: String) {
         viewModelScope.launch(Dispatchers.IO) {
-            val isEnabled =
-                OverlayUtils.isOverlayEnabled("IconifyComponent${categories[0]}$packId.overlay")
+            val isEnabled = if (nubia) {
+                RPrefs.getInt(XposedKey.NUBIA_HOME_ICON_PACK) == packId.toIntOrNull()
+            } else OverlayUtils.isOverlayEnabled("IconifyComponent${categories[0]}$packId.overlay")
             _iconPackStates.update { it + (packId to isEnabled) }
         }
     }
@@ -68,14 +73,16 @@ class IconPackViewModel @Inject constructor(
                 )
             }
 
+            if (nubia) RPrefs.putInt(XposedKey.NUBIA_HOME_ICON_PACK, if (currentState) 0 else (packId.toIntOrNull() ?: 0))
             delay(1500)
             _isLoading.value = false
             systemActionRepository.shouldRestartSystemUI()
 
-            val toggledState =
-                OverlayUtils.isOverlayEnabled("IconifyComponent${categories[0]}$packId.overlay")
+            val toggledState = if (nubia) RPrefs.getInt(XposedKey.NUBIA_HOME_ICON_PACK) == packId.toIntOrNull()
+                else OverlayUtils.isOverlayEnabled("IconifyComponent${categories[0]}$packId.overlay")
             val previousState = currentlyEnabledPack?.let {
-                OverlayUtils.isOverlayEnabled("IconifyComponent${categories[0]}$it.overlay")
+                if (nubia) RPrefs.getInt(XposedKey.NUBIA_HOME_ICON_PACK) == it.toIntOrNull()
+                else OverlayUtils.isOverlayEnabled("IconifyComponent${categories[0]}$it.overlay")
             }
 
             _iconPackStates.update { map ->

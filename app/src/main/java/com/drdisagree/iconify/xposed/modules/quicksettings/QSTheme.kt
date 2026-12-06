@@ -1,6 +1,8 @@
 package com.drdisagree.iconify.xposed.modules.quicksettings
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import com.drdisagree.iconify.data.common.Const.SYSTEMUI_PACKAGE
 import com.drdisagree.iconify.data.keys.XposedKey
 import com.drdisagree.iconify.xposed.ModPack
@@ -37,10 +39,14 @@ class QSTheme(context: Context) : ModPack(context) {
     private var unavailableSecondaryLabelColor = "#FFFFFF"
 
     private var nubia = false
+    private var nubiaIconPack = 0
+    @Volatile private var lastIconPack = -1
+    private val iconWorker = java.util.concurrent.Executors.newSingleThreadExecutor()
 
     override fun updatePrefs(vararg key: String) {
         Xprefs.apply {
             customQsTheme = getBoolean(XposedKey.CUSTOM_QS_THEME)
+            nubiaIconPack = getInt(XposedKey.NUBIA_HOME_ICON_PACK)
 
             activeBgColor = getString(XposedKey.ACTIVE_QS_TILE_BACKGROUND_COLOR)
             activeIconColor = getString(XposedKey.ACTIVE_QS_TILE_ICON_COLOR)
@@ -62,7 +68,26 @@ class QSTheme(context: Context) : ModPack(context) {
             unavailableSecondaryLabelColor =
                 getString(XposedKey.UNAVAILABLE_QS_TILE_SECONDARY_LABEL_COLOR)
         }
-        if (nubia) updateNubia()
+        if (nubia) { updateNubia(); updateNubiaIcons() }
+    }
+
+    private fun updateNubiaIcons() {
+        val selected = nubiaIconPack.coerceIn(0, 14)
+        if (selected == lastIconPack) return
+        lastIconPack = selected
+        iconWorker.execute {
+            if (lastIconPack != selected) return@execute
+            val available = selected == 0 || NubiaIconArt.preload(selected)
+            Handler(Looper.getMainLooper()).post {
+                if (lastIconPack != selected) return@post
+                if (!available) {
+                    NubiaSystemIcons.reportError("artwork unavailable")
+                    return@post
+                }
+                runCatching { NubiaSystemIcons.begin(selected); NubiaConnectivityIcons.begin(selected) }
+                    .onFailure { NubiaSystemIcons.reportError(it.javaClass.simpleName) }
+            }
+        }
     }
 
     private fun updateNubia() {
@@ -77,7 +102,11 @@ class QSTheme(context: Context) : ModPack(context) {
         if (NubiaQsTheme.available(loadPackageParam.classLoader)) {
             nubia = true
             NubiaQsTheme.install(loadPackageParam.classLoader)
+            NubiaIconArt.initialize(mContext)
+            NubiaSystemIcons.install(loadPackageParam.classLoader)
+            NubiaConnectivityIcons.install(loadPackageParam.classLoader)
             updateNubia()
+            updateNubiaIcons()
             return
         }
         val tileDefaultsClass =

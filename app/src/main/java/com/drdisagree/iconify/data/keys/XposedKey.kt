@@ -1,6 +1,9 @@
 package com.drdisagree.iconify.data.keys
 
 enum class XposedKey(override val default: Any?) : Key {
+    // RedMagic Home icon-pack fallback
+    NUBIA_HOME_ICON_PACK(0),
+
     // Statusbar
     STATUSBAR_CLOCK_POSITION("0"),
     STATUSBAR_CLOCK_CLICKABLE(false),

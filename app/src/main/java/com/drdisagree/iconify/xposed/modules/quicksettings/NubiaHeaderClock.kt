@@ -288,6 +288,8 @@ internal class NubiaHeaderClock(private val context: Context, private val enable
                     "Last hook error: $lastError\n" +
                     NubiaQsGrid.status() + "\n" + NubiaQsLayout.status() + "\n" + NubiaQsTheme.status() + "\n" + NubiaQsMargins.status() + "\n" +
                     NubiaQsElements.status() + "\n" + NubiaQsMedia.status() + "\n" + NubiaLockscreenClock.status() + "\n" + NubiaLockscreenWidgets.status() + "\n" + com.drdisagree.iconify.xposed.modules.lockscreen.NubiaNotificationSpace.status() + "\n" +
+                    com.drdisagree.iconify.xposed.modules.volume.NubiaVolumePercentage.status() + "\n" +
+                    NubiaSystemIcons.status() + "\n" + NubiaConnectivityIcons.status() + "\n" +
                     "Iconify lockscreen weather data: " + (com.drdisagree.iconify.xposed.modules.extras.views.CurrentWeatherView.getInstance(
                         com.drdisagree.iconify.xposed.modules.lockscreen.LockscreenWeather.LOCKSCREEN_WEATHER
                     )?.diagnosticStatus() ?: "not initialized") + "."
