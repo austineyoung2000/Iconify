@@ -287,7 +287,7 @@ internal class NubiaHeaderClock(private val context: Context, private val enable
                     "Last QS text view identifiers: $lastCandidates\n" +
                     "Last hook error: $lastError\n" +
                     NubiaQsGrid.status() + "\n" + NubiaQsLayout.status() + "\n" + NubiaQsTheme.status() + "\n" + NubiaQsMargins.status() + "\n" +
-                    NubiaQsElements.status() + "\n" + NubiaQsMedia.status() + "\n" + NubiaLockscreenClock.status() + "\n" + NubiaLockscreenWidgets.status()
+                    NubiaQsElements.status() + "\n" + NubiaQsMedia.status() + "\n" + NubiaLockscreenClock.status() + "\n" + NubiaLockscreenWidgets.status() + "\n" + com.drdisagree.iconify.xposed.modules.lockscreen.NubiaNotificationSpace.status()
                 context.sendBroadcast(Intent(response).setPackage(BuildConfig.APPLICATION_ID)
                     .putExtra("nonce", nonce).putExtra("report", report))
             }

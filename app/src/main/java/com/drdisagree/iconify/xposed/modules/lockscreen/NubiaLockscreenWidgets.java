@@ -23,6 +23,7 @@ public final class NubiaLockscreenWidgets {
     private static ViewTreeObserver.OnPreDrawListener listener;
     private static boolean ready, attempted, master, weather, alarm, battery, writing;
     private static String status = "not installed";
+    private static String rowBounds = "not observed";
     private NubiaLockscreenWidgets() {}
 
     static void install(ClassLoader loader) {
@@ -111,6 +112,12 @@ public final class NubiaLockscreenWidgets {
     private static void scan(View view, int depth) {
         if (depth > 20) return;
         int role = role(view);
+        if (role == 0 && view.isAttachedToWindow() && view.getWidth() > 0 && view.getHeight() > 0) {
+            int[] at = new int[2]; view.getLocationOnScreen(at);
+            rowBounds = "y=" + at[1] + ", height=" + view.getHeight() + ", parent=" +
+                    (view.getParent() == null ? "none" : view.getParent().getClass().getSimpleName()) +
+                    ", root=" + view.getRootView().getClass().getSimpleName();
+        }
         if (role >= 0) {
             if (!stock.containsKey(view)) stock.put(view, view.getVisibility());
             roles.put(view, role);
@@ -129,5 +136,5 @@ public final class NubiaLockscreenWidgets {
         Integer original = stock.get(v); if (original == null) return;
         writing = true; try { v.setVisibility(original); } finally { writing = false; }
     }
-    public static String status() { return "RedMagic lockscreen widgets: " + status + "; master=" + master + "; weather/alarm/battery=" + weather + "/" + alarm + "/" + battery + "."; }
+    public static String status() { return "RedMagic lockscreen widgets: " + status + "; master=" + master + "; weather/alarm/battery=" + weather + "/" + alarm + "/" + battery + "; row=" + rowBounds + "."; }
 }

@@ -39,6 +39,7 @@ internal class NubiaLockscreenClock(
     private var marginOnTop = false
     private var feature = WeakReference<Any>(null)
     private var lastFeatureSearch = 0L
+    private var fingerBounds = "not observed"
     private val hooks = mutableListOf<XC_MethodHook.Unhook>()
 
     fun install(loader: ClassLoader): Boolean {
@@ -77,6 +78,7 @@ internal class NubiaLockscreenClock(
                         }
                     }
                 })
+            NubiaNotificationSpace.install(loader)
             statusText = "installed; waiting for live lockscreen"
             return true
         } catch (error: Throwable) {
@@ -204,8 +206,9 @@ internal class NubiaLockscreenClock(
         targets.clear(); targets.addAll(all)
         suppressNative = true
         hideStockDates(view, native)
+        NubiaNotificationSpace.update(origin[1] + clockBottom, fingerTop?.plus(origin[1]), gap)
         statusText = "active; native=${native.javaClass.simpleName}; clockParts=${nativeParts.size}; " +
-            "widgetTop=${widgetPosition ?: -1}; fingerTop=${fingerTop ?: -1}; extra=$extraMargin; " +
+            "widgetTop=${widgetPosition ?: -1}; fingerTop=${fingerTop ?: -1}; finger=$fingerBounds; extra=$extraMargin; " +
             "replacement=${replacement.measuredWidth}x${replacement.measuredHeight}; dates=$dateCandidates"
     }
 
@@ -286,6 +289,7 @@ internal class NubiaLockscreenClock(
             val icon = current?.let { fieldView(it, "mFingerprintIcon") }
             if (icon != null && icon.isAttachedToWindow && icon.height > 0) {
                 val at = IntArray(2); icon.getLocationOnScreen(at)
+                fingerBounds = "y=${at[1]}, height=${icon.height}, parent=${icon.parent?.javaClass?.simpleName ?: "none"}"
                 if (at[1] > 0) return at[1] - originY
             }
         } catch (_: Throwable) { /* Some builds draw the fingerprint in another process. */ }
@@ -312,7 +316,7 @@ internal class NubiaLockscreenClock(
         targets.clear()
         replacement.visibility = View.GONE
     }
-    private fun clear() { clearVisual(); restoreDates(); restoreMargin() }
+    private fun clear() { clearVisual(); restoreDates(); restoreMargin(); NubiaNotificationSpace.update(0, null, 0) }
     companion object {
         @Volatile private var statusText = "not installed"
         fun status() = "RedMagic lockscreen clock: $statusText."
