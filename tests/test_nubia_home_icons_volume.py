@@ -1,6 +1,5 @@
 """Check RedMagic icon aliases, bundled pack coverage, and volume percentage math."""
 from pathlib import Path
-from zipfile import ZipFile
 import subprocess, tempfile, xml.etree.ElementTree as ET
 root = Path(__file__).resolve().parents[1]
 base = root/'app/src/main/java/com/drdisagree/iconify/xposed/modules'
@@ -26,9 +25,8 @@ with tempfile.TemporaryDirectory() as d:
  subprocess.run(['java','com.sun.tools.javac.Main','-d',d,*map(str,files)],check=True)
  for name in ('quicksettings.PackTest','volume.VolumeTest'):
   subprocess.run(['java','-cp',d,'com.drdisagree.iconify.xposed.modules.'+name],check=True)
-with ZipFile(root/'app/src/main/assets/nubia_iconpacks.zip') as z:
- for i in range(1,15):
-  for name in ('airplane','flashlight','bluetooth','wifi_0','wifi_4','signal_0','signal_4'):
-   path=f'{i}/{name}.xml'; data=z.read(path); ET.fromstring(data)
-   assert b'@drawable/' not in data and b'@color/' not in data, path
-print('RedMagic icon packs and volume passed: 14 packs, native state aliases, safe fallback and percentage bounds')
+for i in range(1,15):
+ for name in ('airplane','flashlight','bluetooth','wifi_0','wifi_4','signal_0','signal_4'):
+  path=root/f'app/src/main/res/drawable/nubia_home_{i}_{name}.xml'; data=path.read_bytes(); ET.fromstring(data)
+  assert b'@drawable/' not in data and b'@color/' not in data, path
+print('RedMagic icon packs and volume passed: 14 compiled packs, native state aliases, safe fallback and percentage bounds')
