@@ -12,6 +12,15 @@ sources={
  var otherItem=new LinearLayout();var clock=new View();var direct=new View();otherItem.add(clock);otherItem.add(direct);ok(NubiaClockReflow.widgetBranch(direct,List.of(clock),otherItem)==direct);
  var reversed=new LinearLayout();var before=new View();var after=new View();reversed.add(before);reversed.add(after);ok(NubiaClockReflow.widgetBranch(before,List.of(after),reversed)==null);
  otherItem.orientation=0;ok(NubiaClockReflow.widgetBranch(direct,List.of(clock),otherItem)==null);
+ ok(NubiaClockReflow.positionedWidgetBranch(direct,List.of(clock),733,650)==direct);
+ ok(NubiaClockReflow.positionedWidgetBranch(direct,List.of(clock),600,650)==null);
+ var unsafe=new LinearLayout();var partInside=new View();unsafe.add(partInside);otherItem.add(unsafe);
+ ok(NubiaClockReflow.positionedWidgetBranch(unsafe,List.of(partInside),733,650)==null);
+ int extra=0;
+ for(int i=0;i<12;i++) extra=NubiaClockReflow.adjustedWidgetMargin(extra,733+(extra/2),833,0);
+ ok(733+extra/2>=832 && 733+extra/2<=834);
+ ok(NubiaClockReflow.adjustedWidgetMargin(50,800,700,0)==0);
+ otherItem.children.remove(unsafe);
  ok(!NubiaClockReflow.canExpandNative(otherItem,clock));direct.visibility=View.GONE;ok(NubiaClockReflow.canExpandNative(otherItem,clock));
  otherItem.orientation=1;direct.visibility=0;ok(NubiaClockReflow.canExpandNative(otherItem,clock));
  ok(NubiaClockReflow.widgetBranch(widget,List.of(new View()),item)==null);

@@ -28,6 +28,24 @@ final class NubiaClockReflow {
         }
         return null;
     }
+    /** A widget may sit below the clock in a separate vendor linear branch. */
+    static View positionedWidgetBranch(View widget, List<View> clockParts,
+                                       int widgetTop, int clockBottom) {
+        if (!(widget.getParent() instanceof LinearLayout) ||
+                !(widget.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) ||
+                clockParts.isEmpty() || widgetTop < clockBottom) return null;
+        if (widget instanceof ViewGroup group) {
+            for (View part : clockParts) {
+                if (part == widget || directChild(group, part) != null) return null;
+            }
+        } else if (clockParts.contains(widget)) return null;
+        return widget;
+    }
+    /** Converges even when the vendor's gravity moves a child by less than its margin. */
+    static int adjustedWidgetMargin(int currentExtra, int widgetTop, int clockBottom, int gap) {
+        long missing = (long) clockBottom + Math.max(0, gap) - widgetTop;
+        return (int) Math.max(0, Math.min(Integer.MAX_VALUE, (long) currentExtra + missing));
+    }
     static boolean canExpandNative(ViewGroup item, View nativeClock) {
         if (!(item instanceof LinearLayout column) || nativeClock.getParent() != item) return false;
         if (column.getOrientation() == LinearLayout.VERTICAL) return true;

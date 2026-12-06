@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.os.SystemClock
 import android.widget.TextView
 import com.drdisagree.iconify.data.common.Preferences.ICONIFY_LOCKSCREEN_WIDGET_TAG
@@ -160,7 +161,14 @@ internal class NubiaLockscreenClock(
         }
         // A widget may be nested inside the vendor clock, or be a sibling.
         // Shift the first verified vertical branch that follows all clock parts.
-        val branch = widget?.let { NubiaClockReflow.widgetBranch(it, all, item) }
+        val verticalBranch = widget?.let { NubiaClockReflow.widgetBranch(it, all, item) }
+        // Some firmware versions put the widget in a separate horizontal row,
+        // already below all native clock parts. Moving that widget's own top
+        // margin keeps the vendor hierarchy and its touch handling intact.
+        val positionedBranch = if (verticalBranch == null && widget != null && widgetPosition != null) {
+            NubiaClockReflow.positionedWidgetBranch(widget, all, widgetPosition, nativeBottom)
+        } else null
+        val branch = verticalBranch ?: positionedBranch
         val useTop = branch != null
         val owner = branch ?: if (widget == null && NubiaClockReflow.canExpandNative(item, native)) native else null
         if (marginOwner.get() !== owner || marginOnTop != useTop) {
@@ -180,10 +188,13 @@ internal class NubiaLockscreenClock(
             if (actual != baseMargin + extraMargin) { baseMargin = actual; extraMargin = 0 }
         }
         val naturalBoundary = if (widgetPosition != null) widgetPosition - extraMargin else nativeBottom
-        val desiredExtra = NubiaClockBounds.extra(clockBottom, naturalBoundary, gap)
+        val desiredExtra = if (positionedBranch != null && widgetPosition != null) {
+            NubiaClockReflow.adjustedWidgetMargin(extraMargin, widgetPosition, clockBottom, gap)
+        } else NubiaClockBounds.extra(clockBottom, naturalBoundary, gap)
         if (desiredExtra > 0 && (owner == null || lp == null)) {
             clear(); statusText = "waiting: no vertical reflow branch; native=${native.javaClass.simpleName}; " +
-                "widget=${widget?.javaClass?.simpleName ?: "none"}; parent=${widget?.parent?.javaClass?.simpleName ?: "none"}"
+                "widget=${widget?.javaClass?.simpleName ?: "none"}; parent=${widget?.parent?.javaClass?.simpleName ?: "none"}; " +
+                "orientation=${(widget?.parent as? LinearLayout)?.orientation ?: -1}; widgetTop=${widgetPosition ?: -1}; nativeBottom=$nativeBottom"
             return
         }
         if (owner != null && lp != null && desiredExtra != extraMargin) {
@@ -216,6 +227,7 @@ internal class NubiaLockscreenClock(
         NubiaNotificationSpace.update(notificationStart, fingerTop?.plus(origin[1]), gap)
         statusText = "active; native=${native.javaClass.simpleName}; clockParts=${nativeParts.size}; " +
             "widgetTop=${widgetPosition ?: -1}; widgetHeight=${widget?.height ?: 0}; " +
+            "widgetReflow=${if (verticalBranch != null) "vertical" else if (positionedBranch != null) "positioned" else "none"}; " +
             "iconifyWidgetTop=$iconifyTop; iconifyWidgetHeight=${iconifyWidgets?.height ?: 0}; notificationStart=$notificationStart; " +
             "fingerTop=${fingerTop ?: -1}; finger=$fingerBounds; extra=$extraMargin; " +
             "replacement=${replacement.measuredWidth}x${replacement.measuredHeight}; dates=$dateCandidates"
