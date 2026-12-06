@@ -52,6 +52,7 @@ public final class NubiaLockscreenWidgets {
                     if (role != null && hidden(role)) p.args[0] = View.GONE;
                 }
             }));
+            NubiaWidgetDock.INSTANCE.install(loader);
             ready = true;
             status = "installed";
         } catch (Throwable e) {
@@ -63,6 +64,7 @@ public final class NubiaLockscreenWidgets {
         main.post(() -> {
             if (master == enabled && weather == showWeather && alarm == showAlarm && battery == showBattery) return;
             master = enabled; weather = showWeather; alarm = showAlarm; battery = showBattery;
+            NubiaWidgetDock.INSTANCE.setEnabled(master);
             for (View v : new ArrayList<>(stock.keySet())) apply(v);
             View h = host.get(); if (h != null) { h.requestLayout(); h.invalidate(); }
         });
@@ -74,6 +76,7 @@ public final class NubiaLockscreenWidgets {
         if (tree != null && tree.isAlive() && listener != null) tree.removeOnPreDrawListener(listener);
         for (View v : new ArrayList<>(stock.keySet())) restore(v);
         stock.clear(); roles.clear(); host = new WeakReference<>(view);
+        NubiaWidgetDock.INSTANCE.setHost(view);
         tree = view.getViewTreeObserver();
         listener = () -> { observe(view); return true; };
         tree.addOnPreDrawListener(listener);
@@ -118,6 +121,7 @@ public final class NubiaLockscreenWidgets {
                     (view.getParent() == null ? "none" : view.getParent().getClass().getSimpleName()) +
                     ", root=" + view.getRootView().getClass().getSimpleName();
         }
+        if (role == 0) NubiaWidgetDock.INSTANCE.setNative(view);
         if (role >= 0) {
             if (!stock.containsKey(view)) stock.put(view, view.getVisibility());
             roles.put(view, role);
