@@ -284,7 +284,8 @@ internal class NubiaHeaderClock(private val context: Context, private val enable
                     "Last open-shade sample: $lastOpenSample\n" +
                     "Last QS text view identifiers: $lastCandidates\n" +
                     "Last hook error: $lastError\n" +
-                    NubiaQsGrid.status() + "\n" + NubiaQsLayout.status() + "\n" + NubiaQsTheme.status() + "\n" + NubiaQsMargins.status()
+                    NubiaQsGrid.status() + "\n" + NubiaQsLayout.status() + "\n" + NubiaQsTheme.status() + "\n" + NubiaQsMargins.status() + "\n" +
+                    NubiaQsElements.status() + "\n" + NubiaQsMedia.status()
                 context.sendBroadcast(Intent(response).setPackage(BuildConfig.APPLICATION_ID)
                     .putExtra("nonce", nonce).putExtra("report", report))
             }

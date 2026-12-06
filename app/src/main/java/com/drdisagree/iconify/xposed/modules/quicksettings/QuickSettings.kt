@@ -51,6 +51,10 @@ class QuickSettings(context: Context) : ModPack(context) {
     private var qsTopMarginLand = 0
     private var customQsMarginsEnabled = false
     private var nubiaMargins = false
+    private var nubiaQsElements = false
+    private var hideQsCarrier = false
+    private var hideQsIcons = false
+    private var lastNubiaElements: Triple<Boolean, Boolean, Boolean>? = null
     private var lastNubiaMargins: List<Any>? = null
     private var compactMediaPlayerEnabled = false
     private var blurMediaPlayerArtwork = false
@@ -69,6 +73,8 @@ class QuickSettings(context: Context) : ModPack(context) {
                 getBoolean(XposedKey.FIX_NOTIFICATION_FOOTER_BUTTON_COLOR)
             fixNotificationExpandButtonColor =
                 getBoolean(XposedKey.FIX_NOTIFICATION_EXPAND_BUTTON_COLOR)
+            hideQsCarrier = getBoolean(XposedKey.QS_PANEL_HIDE_CARRIER)
+            hideQsIcons = getBoolean(XposedKey.HIDE_STATUS_ICONS)
             hideSilentText = getBoolean(XposedKey.HIDE_QS_SILENT_TEXT)
             hideFooterButtons = getBoolean(XposedKey.HIDE_QS_FOOTER_BUTTONS)
             compactMediaPlayerEnabled = getBoolean(XposedKey.COMPACT_MEDIA_PLAYER)
@@ -78,6 +84,15 @@ class QuickSettings(context: Context) : ModPack(context) {
             coloredNotificationView = getBoolean(XposedKey.COLORED_NOTIFICATION_VIEW)
         }
         if (nubiaMargins) applyNubiaMargins()
+        if (nubiaQsElements) applyNubiaElements()
+    }
+
+    private fun applyNubiaElements() {
+        val value = Triple(hideQsCarrier, hideQsIcons, compactMediaPlayerEnabled)
+        if (value == lastNubiaElements) return
+        lastNubiaElements = value
+        NubiaQsElements.update(hideQsCarrier, hideQsIcons)
+        NubiaQsMedia.update(compactMediaPlayerEnabled)
     }
 
     private fun applyNubiaMargins() {
@@ -94,10 +109,14 @@ class QuickSettings(context: Context) : ModPack(context) {
             NubiaQsMargins.install(loadPackageParam.classLoader)
             nubiaMargins = true
             applyNubiaMargins()
+            NubiaQsElements.install(loadPackageParam.classLoader)
+            NubiaQsMedia.install(mContext, loadPackageParam.classLoader)
+            nubiaQsElements = true
+            applyNubiaElements()
         } else setQsMargin()
         fixNotificationColor()
         manageQsElementVisibility()
-        compactMediaPlayer()
+        if (!nubiaQsElements) compactMediaPlayer()
         blurMediaPlayerArtwork()
     }
 
