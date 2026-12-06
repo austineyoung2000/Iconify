@@ -6,10 +6,14 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Canvas
+import android.os.Handler
+import android.os.Looper
+import android.text.format.DateFormat
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.widget.TextView
+import android.widget.TextClock
 import com.drdisagree.iconify.BuildConfig
 import com.drdisagree.iconify.xposed.modules.extras.utils.toolkit.log
 import de.robv.android.xposed.XC_MethodHook
@@ -17,10 +21,22 @@ import de.robv.android.xposed.XposedBridge
 import de.robv.android.xposed.XposedHelpers
 import java.lang.ref.WeakReference
 import java.util.ArrayDeque
+import java.util.Calendar
 import java.util.Locale
+import java.util.TimeZone
 
 /** Places the custom clock over the clock in RedMagic's own QS header. */
 internal class NubiaHeaderClock(private val context: Context, private val enabled: () -> Boolean) {
+    private val main = Handler(Looper.getMainLooper())
+    private val ticker = object : Runnable {
+        override fun run() {
+            val view = custom ?: return
+            if (!enabled() || view.visibility != View.VISIBLE || !view.isAttachedToWindow) return
+            refreshTextClocks(view)
+            root.get()?.invalidate()
+            main.postDelayed(this, 1000)
+        }
+    }
     private var container = WeakReference<View>(null)
     private var target = WeakReference<TextView>(null)
     private var root = WeakReference<ViewGroup>(null)
@@ -91,9 +107,13 @@ internal class NubiaHeaderClock(private val context: Context, private val enable
     }
 
     fun setClock(view: View?) {
+        main.removeCallbacks(ticker)
         custom?.let { root.get()?.overlay?.remove(it) }
         custom = view
-        if (view != null) root.get()?.overlay?.add(view)
+        if (view != null) {
+            view.visibility = View.GONE
+            root.get()?.overlay?.add(view)
+        }
         refresh()
     }
 
@@ -173,9 +193,20 @@ internal class NubiaHeaderClock(private val context: Context, private val enable
         if (!enabled() || !unlocked || clock == null || shadeRoot == null || qs == null ||
             !clock.isShown || !qs.isShown || clock.width <= 0 || clock.height <= 0
         ) {
-            view.visibility = View.GONE
+            if (view.visibility != View.GONE) {
+                view.visibility = View.GONE
+                main.removeCallbacks(ticker)
+            }
             return
         }
+        if (view.visibility != View.VISIBLE) {
+            view.visibility = View.VISIBLE
+            main.removeCallbacks(ticker)
+            main.post(ticker)
+        }
+        // Overlay children do not participate in the normal parent layout pass.
+        // Populate TextClock before measuring so the complete text has room.
+        refreshTextClocks(view)
         val at = IntArray(2)
         val rootAt = IntArray(2)
         clock.getLocationOnScreen(at)
@@ -190,6 +221,27 @@ internal class NubiaHeaderClock(private val context: Context, private val enable
         view.layout(left, top, left + view.measuredWidth, top + view.measuredHeight)
         view.alpha = clock.alpha
         view.visibility = View.VISIBLE
+    }
+
+    private fun refreshTextClocks(rootView: View) {
+        val queue = ArrayDeque<View>()
+        queue.add(rootView)
+        while (queue.isNotEmpty()) {
+            val view = queue.removeFirst()
+            if (view is TextClock) {
+                val format = if (DateFormat.is24HourFormat(view.context)) {
+                    view.format24Hour ?: view.format12Hour
+                } else {
+                    view.format12Hour ?: view.format24Hour
+                }
+                if (format != null) {
+                    val zone = view.timeZone?.let(TimeZone::getTimeZone) ?: TimeZone.getDefault()
+                    val text = DateFormat.format(format, Calendar.getInstance(zone))
+                    if (!android.text.TextUtils.equals(view.text, text)) view.text = text
+                }
+            }
+            if (view is ViewGroup) for (i in 0 until view.childCount) queue.add(view.getChildAt(i))
+        }
     }
 
     private fun findClock(header: View): TextView? {

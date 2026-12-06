@@ -544,7 +544,8 @@ class HeaderClock(context: Context) : ModPack(context) {
                     replacement.layoutParams = FrameLayout.LayoutParams(
                         ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
                     )
-                    TextUtils.convertTextViewsToTitleCase(replacement)
+                    // TextClock content is populated when attached; setting its text
+                    // before then can leave a manually hosted clock empty.
                     var stylingStatus = "ready"
                     try {
                         modifyClockView(replacement)
@@ -678,6 +679,7 @@ class HeaderClock(context: Context) : ModPack(context) {
             ), mContext.theme
         )
         val textPrimary = if (customColorEnabled) mTextColor1
+        else if (nubiaHeaderClock != null && clockStyle == 9) Color.WHITE
         else mContext.getColor(
             mContext.resources.getIdentifier(
                 "shade_header_text_color",
