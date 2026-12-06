@@ -30,6 +30,7 @@ class QSTransparency(context: Context) : ModPack(context) {
     private var blurEnabled = false
     private var blurRadius = 23
     private var quickSettingsController: Any? = null
+    private var nubiaShade: NubiaQsTransparency? = null
 
     override fun updatePrefs(vararg key: String) {
         Xprefs.apply {
@@ -41,6 +42,8 @@ class QSTransparency(context: Context) : ModPack(context) {
             blurRadius = getInt(XposedKey.QUICK_SETTINGS_BLUR_RADIUS)
         }
 
+        nubiaShade?.refresh()
+
         when (key.firstOrNull()) {
             XposedKey.QUICK_SETTINGS_TRANSPARENCY.name,
             XposedKey.NOTIFICATION_TRANSPARENCY.name,
@@ -49,8 +52,17 @@ class QSTransparency(context: Context) : ModPack(context) {
     }
 
     override fun handleLoadPackage(loadPackageParam: LoadPackageParam) {
+        nubiaShade = NubiaQsTransparency {
+            NubiaQsTransparency.Settings(
+                qs = qsTransparencyActive,
+                notificationsOnly = onlyNotifTransparencyActive,
+                opacity = alpha,
+                blur = blurEnabled,
+                blurRadius = blurRadius
+            )
+        }.takeIf { it.install(loadPackageParam.classLoader) }
         setQsTransparency()
-        setBlurRadius()
+        if (nubiaShade == null) setBlurRadius()
     }
 
     private fun setQsTransparency() {
