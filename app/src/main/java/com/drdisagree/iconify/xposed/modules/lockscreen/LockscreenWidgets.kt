@@ -86,7 +86,6 @@ class LockscreenWidgets(context: Context) : ModPack(context) {
     private var bcSmartSpaceViewAvailable = false
     private var aodBurnInProtection: AodBurnInProtection? = null
 
-    private var nubiaWidgetDock = false
     private var mBroadcastRegistered = false
     private val mReceiver: BroadcastReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -146,13 +145,9 @@ class LockscreenWidgets(context: Context) : ModPack(context) {
             mWeatherEnabled = getBoolean(XposedKey.LOCKSCREEN_WEATHER)
         }
 
-        if (nubiaWidgetDock && ::mWidgetsContainer.isInitialized) {
-            mWidgetsContainer.visibility = if (mWidgetsEnabled) View.VISIBLE else View.GONE
-            NubiaWidgetDock.setEnabled(mWidgetsEnabled)
-        }
         when (key.firstOrNull()) {
             XposedKey.LOCKSCREEN_WIDGETS.name -> {
-                if (!nubiaWidgetDock) resetDynamicClock()
+                resetDynamicClock()
                 updateLockscreenWidgets()
             }
 
@@ -219,27 +214,6 @@ class LockscreenWidgets(context: Context) : ModPack(context) {
                 0,
                 ViewGroup.LayoutParams.WRAP_CONTENT
             )
-        }
-
-        if (de.robv.android.xposed.XposedHelpers.findClassIfExists(
-                "com.zte.mifavor.keyguard.KeyguardStatusView", loadPackageParam.classLoader
-            ) != null
-        ) {
-            nubiaWidgetDock = true
-            mWidgetsContainer.layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            mWidgetsContainer.visibility = if (mWidgetsEnabled) View.VISIBLE else View.GONE
-            val widgetView = LockscreenWidgetsView.getInstance(mContext)
-            (widgetView.parent as? ViewGroup)?.removeView(widgetView)
-            mWidgetsContainer.addView(widgetView)
-            updateLockscreenWidgets()
-            updateLsDeviceWidget()
-            updateLockscreenWidgetsColors()
-            updateLockscreenWidgetsRoundness()
-            updateLockscreenWidgetsScale()
-            NubiaWidgetDock.setIconify(mWidgetsContainer)
-            NubiaWidgetDock.setEnabled(mWidgetsEnabled)
-            return
         }
 
         val aodBurnInSectionClass =

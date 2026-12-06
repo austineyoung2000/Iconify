@@ -8,6 +8,7 @@ import android.view.ViewTreeObserver
 import android.widget.ImageView
 import android.os.SystemClock
 import android.widget.TextView
+import com.drdisagree.iconify.data.common.Preferences.ICONIFY_LOCKSCREEN_WIDGET_TAG
 import de.robv.android.xposed.XC_MethodHook
 import de.robv.android.xposed.XposedBridge
 import de.robv.android.xposed.XposedHelpers
@@ -206,9 +207,17 @@ internal class NubiaLockscreenClock(
         targets.clear(); targets.addAll(all)
         suppressNative = true
         hideStockDates(view, native)
-        NubiaNotificationSpace.update(origin[1] + clockBottom, fingerTop?.plus(origin[1]), gap)
+        val nativeWidgetBottom = NubiaNotificationBounds.contentBottom(
+            origin[1] + clockBottom, widgetPosition?.plus(origin[1]) ?: -1, widget?.height ?: 0)
+        val iconifyWidgets = view.rootView.findViewWithTag<View>(ICONIFY_LOCKSCREEN_WIDGET_TAG)
+            ?.takeIf { it.isShown && it.height > 0 }
+        val iconifyTop = iconifyWidgets?.let { val at = IntArray(2); it.getLocationOnScreen(at); at[1] } ?: -1
+        val notificationStart = NubiaNotificationBounds.contentBottom(nativeWidgetBottom, iconifyTop, iconifyWidgets?.height ?: 0)
+        NubiaNotificationSpace.update(notificationStart, fingerTop?.plus(origin[1]), gap)
         statusText = "active; native=${native.javaClass.simpleName}; clockParts=${nativeParts.size}; " +
-            "widgetTop=${widgetPosition ?: -1}; fingerTop=${fingerTop ?: -1}; finger=$fingerBounds; extra=$extraMargin; " +
+            "widgetTop=${widgetPosition ?: -1}; widgetHeight=${widget?.height ?: 0}; " +
+            "iconifyWidgetTop=$iconifyTop; iconifyWidgetHeight=${iconifyWidgets?.height ?: 0}; notificationStart=$notificationStart; " +
+            "fingerTop=${fingerTop ?: -1}; finger=$fingerBounds; extra=$extraMargin; " +
             "replacement=${replacement.measuredWidth}x${replacement.measuredHeight}; dates=$dateCandidates"
     }
 
@@ -276,6 +285,19 @@ internal class NubiaLockscreenClock(
     }
 
     private fun fingerprintTop(host: View, originY: Int): Int? {
+        var screenTop: Int? = null
+        fingerBounds = "not observed"
+        try {
+            // RedMagic's hardware sensing radius may exceed its visible icon.
+            val config = XposedHelpers.findClass("com.zte.feature.fingerprintlcd.Config", host.javaClass.classLoader)
+            val center = (XposedHelpers.callStaticMethod(config, "getFingerCenterY") as Number).toInt()
+            val radius = (XposedHelpers.callStaticMethod(config, "getFingerR") as Number).toInt()
+            val candidate = center - radius
+            if (radius > 0 && candidate > 0 && center + radius <= host.resources.displayMetrics.heightPixels) {
+                screenTop = candidate
+                fingerBounds = "sensorTop=$candidate, radius=$radius"
+            }
+        } catch (_: Throwable) { /* No trusted sensor bounds; reserve no notification space. */ }
         try {
             var current = feature.get()
             val now = SystemClock.uptimeMillis()
@@ -289,11 +311,13 @@ internal class NubiaLockscreenClock(
             val icon = current?.let { fieldView(it, "mFingerprintIcon") }
             if (icon != null && icon.isAttachedToWindow && icon.height > 0) {
                 val at = IntArray(2); icon.getLocationOnScreen(at)
-                fingerBounds = "y=${at[1]}, height=${icon.height}, parent=${icon.parent?.javaClass?.simpleName ?: "none"}"
-                if (at[1] > 0) return at[1] - originY
+                if (at[1] > 0) {
+                    screenTop = screenTop?.let { minOf(it, at[1]) }
+                    fingerBounds += ", iconTop=${at[1]}, iconHeight=${icon.height}"
+                }
             }
         } catch (_: Throwable) { /* Some builds draw the fingerprint in another process. */ }
-        return null
+        return screenTop?.minus(originY)
     }
 
     private fun restoreMargin() {

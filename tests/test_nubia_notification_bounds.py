@@ -7,13 +7,18 @@ test = '''package com.drdisagree.iconify.xposed.modules.lockscreen;
 public class NotificationBoundsTest {
  static void eq(float actual, float expected) { if (actual != expected) throw new AssertionError(actual + " != " + expected); }
  public static void main(String[] args) {
+  eq(NubiaNotificationBounds.contentBottom(500, -1, 0), 500);
+  eq(NubiaNotificationBounds.contentBottom(500, 530, 120), 650);
+  eq(NubiaNotificationBounds.contentBottom(500, 100, 120), 500);
+  eq(NubiaNotificationBounds.contentBottom(500, 530, 0), 500);
   eq(NubiaNotificationBounds.topPadding(150, 0, 500, 10), 510);
+  eq(NubiaNotificationBounds.topPadding(150, 0, NubiaNotificationBounds.contentBottom(500, 530, 120), 10), 660);
   eq(NubiaNotificationBounds.topPadding(600, 0, 500, 10), 600);
   eq(NubiaNotificationBounds.topPadding(100, 100, 500, 10), 410);
   eq(NubiaNotificationBounds.available(900, 100, 410, 1000, 10), 480);
   eq(NubiaNotificationBounds.available(300, 100, 410, 1000, 10), 300);
   eq(NubiaNotificationBounds.available(900, 100, 910, 1000, 10), 0);
-  eq(NubiaNotificationBounds.available(900, 100, 410, 0, 10), 900);
+  eq(NubiaNotificationBounds.available(900, 100, 410, 0, 10), 0);
  }
 }'''
 with tempfile.TemporaryDirectory() as tmp:
