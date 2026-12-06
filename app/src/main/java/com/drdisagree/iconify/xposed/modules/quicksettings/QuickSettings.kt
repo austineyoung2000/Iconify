@@ -35,6 +35,7 @@ import com.drdisagree.iconify.xposed.modules.extras.utils.toolkit.setField
 import com.drdisagree.iconify.xposed.modules.extras.utils.toolkit.setFieldSilently
 import com.drdisagree.iconify.xposed.utils.XPrefs.Xprefs
 import de.robv.android.xposed.callbacks.XC_LoadPackage.LoadPackageParam
+import de.robv.android.xposed.XposedHelpers
 
 @SuppressLint("DiscouragedApi")
 class QuickSettings(context: Context) : ModPack(context) {
@@ -49,6 +50,8 @@ class QuickSettings(context: Context) : ModPack(context) {
     private var qqsTopMarginLand = 0
     private var qsTopMarginLand = 0
     private var customQsMarginsEnabled = false
+    private var nubiaMargins = false
+    private var lastNubiaMargins: List<Any>? = null
     private var compactMediaPlayerEnabled = false
     private var blurMediaPlayerArtwork = false
     private var blurMediaPlayerArtworkRadius = 15f
@@ -74,10 +77,24 @@ class QuickSettings(context: Context) : ModPack(context) {
                 getFloat(XposedKey.BLUR_MEDIA_PLAYER_ARTWORK_RADIUS) / 100f * 25f
             coloredNotificationView = getBoolean(XposedKey.COLORED_NOTIFICATION_VIEW)
         }
+        if (nubiaMargins) applyNubiaMargins()
+    }
+
+    private fun applyNubiaMargins() {
+        val current = listOf(customQsMarginsEnabled, qqsTopMarginPort, qsTopMarginPort,
+            qqsTopMarginLand, qsTopMarginLand)
+        if (current == lastNubiaMargins) return
+        lastNubiaMargins = current
+        NubiaQsMargins.update(customQsMarginsEnabled, qqsTopMarginPort, qsTopMarginPort,
+            qqsTopMarginLand, qsTopMarginLand)
     }
 
     override fun handleLoadPackage(loadPackageParam: LoadPackageParam) {
-        setQsMargin()
+        if (XposedHelpers.findClassIfExists("com.zte.mifavor.qs.MfvQSContainerImpl", loadPackageParam.classLoader) != null) {
+            NubiaQsMargins.install(loadPackageParam.classLoader)
+            nubiaMargins = true
+            applyNubiaMargins()
+        } else setQsMargin()
         fixNotificationColor()
         manageQsElementVisibility()
         compactMediaPlayer()
