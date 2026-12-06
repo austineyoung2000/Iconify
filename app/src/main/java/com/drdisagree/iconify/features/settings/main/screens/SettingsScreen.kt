@@ -1,10 +1,19 @@
 package com.drdisagree.iconify.features.settings.main.screens
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import android.os.PowerManager
 import android.widget.Toast
 import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -37,6 +46,7 @@ import com.drdisagree.iconify.core.ui.components.others.withHaptic
 import com.drdisagree.iconify.core.utils.AppUtils
 import com.drdisagree.iconify.core.utils.AppUtils.openUrl
 import com.drdisagree.iconify.core.utils.CacheUtils
+import com.drdisagree.iconify.core.utils.Diagnostics
 import com.drdisagree.iconify.core.utils.SystemUtils
 import com.drdisagree.iconify.core.utils.SystemUtils.disableBlur
 import com.drdisagree.iconify.core.utils.weather.WeatherConfig
@@ -44,7 +54,10 @@ import com.drdisagree.iconify.data.common.Const.GITHUB_REPO
 import com.drdisagree.iconify.data.common.Const.ICONIFY_CROWDIN
 import com.drdisagree.iconify.data.common.Const.TELEGRAM_GROUP
 import com.drdisagree.iconify.data.common.Resources.MODULE_DIR
+import com.drdisagree.iconify.data.config.RPrefs
+import com.drdisagree.iconify.data.common.Preferences.XPOSED_HOOK_CHECK
 import com.drdisagree.iconify.data.keys.SettingsKey
+import com.drdisagree.iconify.data.keys.XposedKey
 import com.drdisagree.iconify.features.common.viewmodels.DynamicResourceViewModel
 import com.topjohnwu.superuser.Shell
 import kotlinx.coroutines.Dispatchers
@@ -54,6 +67,7 @@ import kotlinx.coroutines.withContext
 
 fun settingsPreferences(
     onDisableEverything: () -> Unit = {},
+    onDiagnostics: () -> Unit = {},
 ) = preferenceScreen {
     category(title = stringRes(R.string.section_title_appearance)) {
         action(
@@ -92,6 +106,13 @@ fun settingsPreferences(
     }
 
     category(title = stringRes(R.string.settings_section_title_miscellaneous)) {
+        action(
+            key = "diagnostics",
+            title = stringRes(R.string.diagnostics_title),
+            summary = { stringRes(R.string.diagnostics_description) },
+            onClick = { onDiagnostics() }
+        )
+
         switch(
             key = SettingsKey.RESTART_SYSTEMUI_AFTER_BOOT,
             icon = iconRes(R.drawable.ic_restart_systemui_after_boot),
@@ -195,6 +216,30 @@ fun SettingsScreen(
     val coroutineScope = rememberCoroutineScope()
     var showDialog by rememberSaveable { mutableStateOf(false) }
     var showLoading by rememberSaveable { mutableStateOf(false) }
+    var diagnostics by rememberSaveable { mutableStateOf<String?>(null) }
+    var collectingDiagnostics by rememberSaveable { mutableStateOf(false) }
+
+    diagnostics?.let { report ->
+        AlertDialog(
+            onDismissRequest = { diagnostics = null },
+            title = { Text(stringResource(R.string.diagnostics_title)) },
+            text = {
+                Text(report, modifier = Modifier.heightIn(max = 450.dp).verticalScroll(rememberScrollState()))
+            },
+            confirmButton = {
+                Button(onClick = {
+                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    clipboard.setPrimaryClip(ClipData.newPlainText("Iconify diagnostics", report))
+                    Toast.makeText(context, R.string.diagnostics_copied, Toast.LENGTH_SHORT).show()
+                }) { Text(stringResource(R.string.diagnostics_copy)) }
+            },
+            dismissButton = {
+                OutlinedButton(onClick = { diagnostics = null }) { Text(stringResource(android.R.string.cancel)) }
+            }
+        )
+    }
+
+    if (collectingDiagnostics) LoadingDialog()
 
     if (showLoading) {
         LoadingDialog()
@@ -277,7 +322,29 @@ fun SettingsScreen(
     }
 
     PreferenceScreen(
-        items = settingsPreferences(onDisableEverything = { showDialog = true }),
+        items = settingsPreferences(
+            onDisableEverything = { showDialog = true },
+            onDiagnostics = {
+                if (!collectingDiagnostics) {
+                    val enabled = XposedKey.entries.filter { it.default is Boolean && prefController.getBoolean(it) }
+                    val snapshot = buildString {
+                        appendLine("Enabled boolean features: " + if (enabled.isEmpty()) "none" else enabled.joinToString { it.name })
+                        appendLine("Last recorded SystemUI hook check: ${RPrefs.getBoolean(XPOSED_HOOK_CHECK, false)} (cached)")
+                        val power = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+                        appendLine("Power saver: ${power.isPowerSaveMode}")
+                        appendLine("Header clock style: ${prefController.getInt(XposedKey.HEADER_CLOCK_STYLE)}")
+                        appendLine("QS background opacity: ${prefController.getFloat(XposedKey.QUICK_SETTINGS_ALPHA_LEVEL)}%")
+                        appendLine("RedMagic QS blur: ${prefController.getFloat(XposedKey.NUBIA_QS_BLUR_PERCENT)}%")
+                        appendLine("Battery style: ${prefController.getString(XposedKey.CUSTOM_BATTERY_STYLE)}")
+                    }
+                    collectingDiagnostics = true
+                    coroutineScope.launch {
+                        diagnostics = withContext(Dispatchers.IO) { Diagnostics.collect(snapshot) }
+                        collectingDiagnostics = false
+                    }
+                }
+            }
+        ),
         title = stringResource(R.string.activity_title_settings),
         showActionIcon = true
     )
