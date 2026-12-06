@@ -213,7 +213,7 @@ class HeaderClock(context: Context) : ModPack(context) {
 
         initResources(mContext)
 
-        val nubia = NubiaHeaderClock { showHeaderClock }
+        val nubia = NubiaHeaderClock(mContext) { showHeaderClock }
         if (nubia.install(loadPackageParam.classLoader)) {
             nubiaHeaderClock = nubia
             updateClockView()

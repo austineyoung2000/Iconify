@@ -1,10 +1,16 @@
 package com.drdisagree.iconify.xposed.modules.quicksettings
 
+import android.annotation.SuppressLint
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.graphics.Canvas
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.widget.TextView
+import com.drdisagree.iconify.BuildConfig
 import com.drdisagree.iconify.xposed.modules.extras.utils.toolkit.log
 import de.robv.android.xposed.XC_MethodHook
 import de.robv.android.xposed.XposedBridge
@@ -14,7 +20,7 @@ import java.util.ArrayDeque
 import java.util.Locale
 
 /** Places the custom clock over the clock in RedMagic's own QS header. */
-internal class NubiaHeaderClock(private val enabled: () -> Boolean) {
+internal class NubiaHeaderClock(private val context: Context, private val enabled: () -> Boolean) {
     private var container = WeakReference<View>(null)
     private var target = WeakReference<TextView>(null)
     private var root = WeakReference<ViewGroup>(null)
@@ -23,6 +29,9 @@ internal class NubiaHeaderClock(private val enabled: () -> Boolean) {
     private var listener: ViewTreeObserver.OnPreDrawListener? = null
     private val hooks = mutableListOf<XC_MethodHook.Unhook>()
     private var reportedMissing = false
+    private var lastOpenSample = "No open-shade sample observed yet"
+    private var lastCandidates = "Not scanned"
+    private var lastError = "None"
 
     fun install(loader: ClassLoader): Boolean {
         try {
@@ -47,6 +56,7 @@ internal class NubiaHeaderClock(private val enabled: () -> Boolean) {
                         stateController = WeakReference(stateField.get(param.thisObject))
                         bind(qs, header)
                     } catch (error: Throwable) {
+                        lastError = "Observation: ${error.javaClass.simpleName}"
                         log(this@NubiaHeaderClock, error)
                     }
                 }
@@ -63,6 +73,7 @@ internal class NubiaHeaderClock(private val enabled: () -> Boolean) {
                     }
                 }
             )
+            registerDiagnostics()
             return true
         } catch (error: Throwable) {
             hooks.forEach { runCatching { it.unhook() } }
@@ -99,6 +110,7 @@ internal class NubiaHeaderClock(private val enabled: () -> Boolean) {
                 } catch (error: Throwable) {
                     custom?.visibility = View.GONE
                     target.get()?.invalidate()
+                    lastError = "Position: ${error.javaClass.simpleName}"
                     log(this, error)
                 }
                 true
@@ -110,6 +122,7 @@ internal class NubiaHeaderClock(private val enabled: () -> Boolean) {
         val existing = target.get()
         if (existing == null || !existing.isAttachedToWindow || !isDescendant(existing, qs)) {
             val found = findClock(header) ?: findClock(qs)
+            lastCandidates = describeTextViews(qs)
             target = WeakReference(found)
             if (found != null) {
                 reportedMissing = false
@@ -131,6 +144,13 @@ internal class NubiaHeaderClock(private val enabled: () -> Boolean) {
             state != null && XposedHelpers.callMethod(state, "getState") == 0 &&
                 XposedHelpers.callMethod(state, "isDozing") == false
         } catch (_: Throwable) { false }
+        if (qs?.isShown == true) {
+            lastOpenSample = "enabled=${enabled()}; unlocked=$unlocked; " +
+                "target=${clock?.let { viewLabel(it) } ?: "none"}; " +
+                "targetShown=${clock?.isShown}; targetSize=${clock?.width}x${clock?.height}; " +
+                "replacement=${view.javaClass.simpleName}; replacementAttached=${view.isAttachedToWindow}; " +
+                "replacementVisibility=${view.visibility}; rootAttached=${shadeRoot?.isAttachedToWindow}"
+        }
         if (!enabled() || !unlocked || clock == null || shadeRoot == null || qs == null ||
             !clock.isShown || !qs.isShown || clock.width <= 0 || clock.height <= 0
         ) {
@@ -172,6 +192,23 @@ internal class NubiaHeaderClock(private val enabled: () -> Boolean) {
             if (view is ViewGroup) for (i in 0 until view.childCount) queue.add(view.getChildAt(i))
         }
         return best
+    }
+
+    @SuppressLint("UnspecifiedRegisterReceiverFlag")
+    private fun registerDiagnostics() {
+        val request = "${BuildConfig.APPLICATION_ID}.action.QS_CLOCK_DIAGNOSTICS_REQUEST"
+        val response = "${BuildConfig.APPLICATION_ID}.action.QS_CLOCK_DIAGNOSTICS_RESPONSE"
+        context.registerReceiver(object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                val nonce = intent.getStringExtra("nonce") ?: return
+                val report = "RedMagic clock hook: installed\n" +
+                    "Last open-shade sample: $lastOpenSample\n" +
+                    "Last QS text view identifiers: $lastCandidates\n" +
+                    "Last hook error: $lastError"
+                context.sendBroadcast(Intent(response).setPackage(BuildConfig.APPLICATION_ID)
+                    .putExtra("nonce", nonce).putExtra("report", report))
+            }
+        }, IntentFilter(request), Context.RECEIVER_EXPORTED)
     }
 
     // Report identifiers and classes only, never the content of text views.

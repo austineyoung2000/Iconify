@@ -339,7 +339,7 @@ fun SettingsScreen(
                     }
                     collectingDiagnostics = true
                     coroutineScope.launch {
-                        diagnostics = withContext(Dispatchers.IO) { Diagnostics.collect(snapshot) }
+                        diagnostics = withContext(Dispatchers.IO) { Diagnostics.collect(context, snapshot) }
                         collectingDiagnostics = false
                     }
                 }
