@@ -28,6 +28,10 @@ s['com/drdisagree/iconify/xposed/modules/lockscreen/WidgetTest.java']='''package
  NubiaLockscreenWidgets.update(true,false,false,false);android.os.Handler.drain();ok(row.getVisibility()==View.GONE && own.getParent()==rowParent);
  NubiaLockscreenWidgets.setIconify(own,false);android.os.Handler.drain();ok(own.getParent()==null);
  rowParent.orientation=android.widget.LinearLayout.HORIZONTAL;NubiaLockscreenWidgets.setIconify(own,true);android.os.Handler.drain();ok(own.getParent()==rowParent && rowParent.orientation==android.widget.LinearLayout.VERTICAL);
+ var weatherView=new View();NubiaLockscreenWidgets.setIconifyWeather(weatherView,true);android.os.Handler.drain();ok(weatherView.getParent()==rowParent && rowParent.indexOfChild(weatherView)==0 && rowParent.indexOfChild(row)==1 && rowParent.indexOfChild(own)==2);
+ NubiaLockscreenWidgets.update(false,false,false,false);android.os.Handler.drain();ok(own.getParent()==null && weatherView.getParent()==rowParent && rowParent.orientation==android.widget.LinearLayout.VERTICAL);
+ NubiaLockscreenWidgets.update(true,false,false,false);android.os.Handler.drain();ok(own.getParent()==rowParent && rowParent.indexOfChild(weatherView)==0 && rowParent.indexOfChild(own)==2);
+ NubiaLockscreenWidgets.setIconifyWeather(weatherView,false);android.os.Handler.drain();ok(weatherView.getParent()==null && own.getParent()==rowParent && rowParent.orientation==android.widget.LinearLayout.VERTICAL);
  NubiaLockscreenWidgets.update(false,false,false,false);android.os.Handler.drain();ok(own.getParent()==null && rowParent.orientation==android.widget.LinearLayout.HORIZONTAL);
  NubiaLockscreenWidgets.update(true,true,false,false);android.os.Handler.drain();var unrelated=new View();rowParent.add(unrelated);NubiaLockscreenWidgets.setIconify(own,false);android.os.Handler.drain();NubiaLockscreenWidgets.setIconify(own,true);android.os.Handler.drain();ok(own.getParent()==null && rowParent.orientation==android.widget.LinearLayout.HORIZONTAL);
 }}'''

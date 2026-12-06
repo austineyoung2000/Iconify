@@ -27,10 +27,13 @@ public final class NubiaLockscreenWidgets {
     private static String rowBounds = "not observed";
     private static WeakReference<View> nativeRow = new WeakReference<>(null);
     private static WeakReference<View> iconify = new WeakReference<>(null);
-    private static WeakReference<LinearLayout> iconifyParent = new WeakReference<>(null);
-    private static boolean iconifyEnabled, changedOrientation;
+    private static WeakReference<View> iconifyWeather = new WeakReference<>(null);
+    private static WeakReference<LinearLayout> extrasParent = new WeakReference<>(null);
+    private static boolean iconifyEnabled, iconifyWeatherEnabled, changedOrientation;
     private static int originalOrientation;
     private static String iconifyStatus = "not configured";
+    private static String weatherStatus = "not configured";
+    private static String weatherError = "none";
     private NubiaLockscreenWidgets() {}
 
     static void install(ClassLoader loader) {
@@ -80,7 +83,7 @@ public final class NubiaLockscreenWidgets {
         if (!view.isAttachedToWindow()) return;
         if (host.get() == view && tree == view.getViewTreeObserver() && tree.isAlive()) return;
         if (tree != null && tree.isAlive() && listener != null) tree.removeOnPreDrawListener(listener);
-        detachIconify();
+        detachExtras();
         nativeRow = new WeakReference<>(null);
         for (View v : new ArrayList<>(stock.keySet())) restore(v);
         stock.clear(); roles.clear(); host = new WeakReference<>(view);
@@ -138,54 +141,83 @@ public final class NubiaLockscreenWidgets {
         }
         if (view instanceof ViewGroup group) for (int i=0; i<group.getChildCount(); i++) scan(group.getChildAt(i), depth+1);
     }
-    /** Register only configured Iconify widgets; retain a normal touchable view. */
+    /** Native row, Iconify weather, then Iconify widgets share a touchable parent. */
     static void setIconify(View view, boolean enabled) {
         main.post(() -> {
             View previous = iconify.get();
             if (previous == view && iconifyEnabled == enabled) return;
-            if (previous != null && previous != view) detachIconify();
+            if (previous != null && previous != view) detachExtras();
             iconify = new WeakReference<>(view); iconifyEnabled = enabled;
-            syncIconifySafely();
-            View h = host.get(); if (h != null) { h.requestLayout(); h.invalidate(); }
+            syncIconifySafely(); requestHostLayout();
+        });
+    }
+    static void setIconifyWeather(View view, boolean enabled) {
+        main.post(() -> {
+            View previous = iconifyWeather.get();
+            if (previous == view && iconifyWeatherEnabled == enabled) return;
+            if (previous != null && previous != view) detachExtras();
+            iconifyWeather = new WeakReference<>(view); iconifyWeatherEnabled = enabled;
+            if (enabled) weatherError = "none";
+            syncIconifySafely(); requestHostLayout();
         });
     }
     static void reportIconifyError(String error) { iconifyStatus = error; }
-    private static void detachIconify() {
-        View own = iconify.get(); LinearLayout parent = iconifyParent.get();
-        if (own != null && parent != null && own.getParent() == parent) parent.removeView(own);
+    static void reportWeatherError(String error) { weatherError = error; }
+    private static void requestHostLayout() {
+        View h = host.get(); if (h != null) { h.requestLayout(); h.invalidate(); }
+    }
+    private static void detachExtras() {
+        LinearLayout parent = extrasParent.get();
+        View own = iconify.get(), weatherView = iconifyWeather.get();
+        if (parent != null && own != null && own.getParent() == parent) parent.removeView(own);
+        if (parent != null && weatherView != null && weatherView.getParent() == parent) parent.removeView(weatherView);
         if (parent != null && changedOrientation && parent.getOrientation() == LinearLayout.VERTICAL)
             parent.setOrientation(originalOrientation);
-        iconifyParent = new WeakReference<>(null); changedOrientation = false;
+        extrasParent = new WeakReference<>(null); changedOrientation = false;
     }
     private static void syncIconifySafely() {
-        try { syncIconify(); }
+        try { syncExtras(); }
         catch (Throwable e) {
-            try { detachIconify(); } catch (Throwable ignored) { }
+            try { detachExtras(); } catch (Throwable ignored) { }
             iconifyStatus = "error: " + e.getClass().getSimpleName();
+            weatherStatus = "error: " + e.getClass().getSimpleName();
         }
     }
-    private static void syncIconify() {
-        View own = iconify.get(); View row = nativeRow.get();
-        if (!master || !iconifyEnabled || own == null) { detachIconify(); iconifyStatus = "disabled"; return; }
-        if (row == null || !(row.getParent() instanceof LinearLayout parent)) {
-            detachIconify(); iconifyStatus = "waiting for native widget parent"; return;
+    private static void syncExtras() {
+        View own = iconify.get(), weatherView = iconifyWeather.get(), row = nativeRow.get();
+        boolean wantOwn = master && iconifyEnabled && own != null;
+        boolean wantWeather = iconifyWeatherEnabled && weatherView != null;
+        if (!wantOwn && !wantWeather) {
+            detachExtras(); iconifyStatus = "disabled"; weatherStatus = "disabled"; return;
         }
-        if (own.getParent() == parent && iconifyParent.get() == parent) { iconifyStatus = "attached"; return; }
-        detachIconify();
+        if (row == null || !(row.getParent() instanceof LinearLayout parent)) {
+            detachExtras(); iconifyStatus = wantOwn ? "waiting for native widget parent" : "disabled";
+            weatherStatus = wantWeather ? "waiting for native widget parent" : "disabled"; return;
+        }
+        if (extrasParent.get() != null && extrasParent.get() != parent) detachExtras();
         if (parent.getOrientation() != LinearLayout.VERTICAL) {
             if (parent.getChildCount() != 1 || parent.getChildAt(0) != row) {
-                iconifyStatus = "waiting: shared horizontal widget parent"; return;
+                iconifyStatus = wantOwn ? "waiting: shared horizontal widget parent" : "disabled";
+                weatherStatus = wantWeather ? "waiting: shared horizontal widget parent" : "disabled"; return;
             }
             originalOrientation = parent.getOrientation(); changedOrientation = true;
-            iconifyParent = new WeakReference<>(parent);
+            extrasParent = new WeakReference<>(parent);
             parent.setOrientation(LinearLayout.VERTICAL);
-        } else {
-            iconifyParent = new WeakReference<>(parent);
+        } else if (extrasParent.get() == null) extrasParent = new WeakReference<>(parent);
+        if (!wantWeather && weatherView != null && weatherView.getParent() == parent) parent.removeView(weatherView);
+        if (!wantOwn && own != null && own.getParent() == parent) parent.removeView(own);
+        if (wantWeather && weatherView.getParent() != parent) {
+            if (weatherView.getParent() instanceof ViewGroup old) old.removeView(weatherView);
+            parent.addView(weatherView, parent.indexOfChild(row),
+                    new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         }
-        if (own.getParent() instanceof ViewGroup old) old.removeView(own);
-        parent.addView(own, parent.indexOfChild(row) + 1,
-                new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        iconifyParent = new WeakReference<>(parent); iconifyStatus = "attached";
+        if (wantOwn && own.getParent() != parent) {
+            if (own.getParent() instanceof ViewGroup old) old.removeView(own);
+            parent.addView(own, parent.indexOfChild(row) + 1,
+                    new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
+        iconifyStatus = wantOwn ? "attached" : "disabled";
+        weatherStatus = wantWeather ? "attached" : "disabled";
     }
     private static void apply(View v) {
         Integer original = stock.get(v); if (original == null) return;
@@ -198,5 +230,5 @@ public final class NubiaLockscreenWidgets {
         Integer original = stock.get(v); if (original == null) return;
         writing = true; try { v.setVisibility(original); } finally { writing = false; }
     }
-    public static String status() { return "RedMagic lockscreen widgets: " + status + "; master=" + master + "; weather/alarm/battery=" + weather + "/" + alarm + "/" + battery + "; row=" + rowBounds + "; Iconify widgets=" + iconifyStatus + "."; }
+    public static String status() { return "RedMagic lockscreen widgets: " + status + "; master=" + master + "; weather/alarm/battery=" + weather + "/" + alarm + "/" + battery + "; row=" + rowBounds + "; Iconify widgets=" + iconifyStatus + "; Iconify weather=" + weatherStatus + "; weather error=" + weatherError + "."; }
 }

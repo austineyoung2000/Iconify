@@ -73,6 +73,7 @@ class LockscreenWeather(context: Context) : ModPack(context) {
     private var aodBurnInProtection: AodBurnInProtection? = null
     private var mCustomFontEnabled = false
 
+    private var nubiaWeatherBackend = false
     private var mBroadcastRegistered = false
     private val mReceiver: BroadcastReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -131,6 +132,31 @@ class LockscreenWeather(context: Context) : ModPack(context) {
                 }
             }
         }
+        if (nubiaWeatherBackend && ::mWeatherContainer.isInitialized &&
+            (key.isEmpty() || key[0] == XposedKey.LOCKSCREEN_WEATHER.name || key[0].startsWith("WEATHER_"))) {
+            Handler(Looper.getMainLooper()).post { refreshNubiaWeather() }
+        }
+    }
+
+    private fun refreshNubiaWeather() {
+        if (!mWeatherEnabled) {
+            mWeatherContainer.visibility = View.GONE
+            NubiaLockscreenWidgets.setIconifyWeather(mWeatherContainer, false)
+            return
+        }
+        try {
+            val weather = CurrentWeatherView.getInstance(mContext, LOCKSCREEN_WEATHER)
+            if (weather.parent != mWeatherContainer) mWeatherContainer.reAddView(weather)
+            mWeatherContainer.visibility = View.VISIBLE
+            refreshWeatherView(weather)
+            NubiaLockscreenWidgets.setIconifyWeather(mWeatherContainer, true)
+        } catch (e: Throwable) {
+            mWeatherContainer.visibility = View.GONE
+            NubiaLockscreenWidgets.setIconifyWeather(mWeatherContainer, false)
+            Handler(Looper.getMainLooper()).post {
+                NubiaLockscreenWidgets.reportWeatherError("initialization: ${e.javaClass.simpleName}")
+            }
+        }
     }
 
     @SuppressLint("UnspecifiedRegisterReceiverFlag", "DiscouragedApi")
@@ -156,6 +182,21 @@ class LockscreenWeather(context: Context) : ModPack(context) {
                 0,
                 ViewGroup.LayoutParams.WRAP_CONTENT
             )
+        }
+
+        if (de.robv.android.xposed.XposedHelpers.findClassIfExists(
+                "com.zte.mifavor.keyguard.KeyguardStatusView", loadPackageParam.classLoader
+            ) != null
+        ) {
+            nubiaWeatherBackend = true
+            mWeatherContainer.layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            mWeatherContainer.visibility = View.GONE
+            Handler(Looper.getMainLooper()).post { refreshNubiaWeather() }
+            BootCallback.registerBootListener {
+                Handler(Looper.getMainLooper()).post { if (mWeatherEnabled) refreshNubiaWeather() }
+            }
+            return
         }
 
         val aodBurnInSectionClass =
@@ -529,7 +570,9 @@ class LockscreenWeather(context: Context) : ModPack(context) {
     private fun updateMargins() {
         val childView = mWeatherContainer.getChildAt(0) as LinearLayout
 
-        mWeatherContainer.layoutParams.width = if (mLsItemsContainer == null) {
+        mWeatherContainer.layoutParams.width = if (nubiaWeatherBackend) {
+            LinearLayout.LayoutParams.MATCH_PARENT
+        } else if (mLsItemsContainer == null) {
             0
         } else {
             LinearLayout.LayoutParams.MATCH_PARENT

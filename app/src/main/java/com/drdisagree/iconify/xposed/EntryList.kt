@@ -90,7 +90,6 @@ object EntryList {
         StatusbarLogo::class.java,
         DepthWallpaper::class.java,
         LockscreenClock::class.java,
-        LockscreenWeather::class.java,
         QSTheme::class.java
     )
 

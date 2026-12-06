@@ -37,6 +37,8 @@ class CurrentWeatherView(context: Context, name: String) : LinearLayout(context)
     private var mWindImage: ImageView? = null
     private var mWeatherClient: OmniJawsClient?
     private var mWeatherInfo: OmniJawsClient.WeatherInfo? = null
+    @Volatile private var diagnosticState = "not queried"
+    fun diagnosticStatus(): String = diagnosticState
     private var mLeftText: TextView? = null
     private var mRightText: TextView? = null
     private var mWeatherText: TextView? = null // Weather Layout
@@ -187,6 +189,8 @@ class CurrentWeatherView(context: Context, name: String) : LinearLayout(context)
             queryAndUpdateWeather()
         } else {
             setTextRecursively(this, "")
+            mLeftText!!.text = errorText
+            mLeftText!!.visibility = VISIBLE
             mCurrentImage!!.setImageDrawable(null)
             mHumImage!!.setImageDrawable(null)
             mWindImage!!.setImageDrawable(null)
@@ -194,6 +198,7 @@ class CurrentWeatherView(context: Context, name: String) : LinearLayout(context)
     }
 
     override fun weatherError(errorReason: Int) {
+        diagnosticState = "provider error=$errorReason"
         // Show only Disabled and Permission errors
         log(
             this@CurrentWeatherView, "Weather Error: ${
@@ -224,12 +229,14 @@ class CurrentWeatherView(context: Context, name: String) : LinearLayout(context)
     private fun queryAndUpdateWeather() {
         try {
             if (mWeatherClient == null || !mWeatherClient!!.isOmniJawsEnabled) {
+                diagnosticState = "provider disabled"
                 setErrorView(OmniJawsClient.EXTRA_ERROR_DISABLED)
                 return
             }
 
             mWeatherClient!!.queryWeather()
             mWeatherInfo = mWeatherClient!!.mCachedInfo
+            diagnosticState = if (mWeatherInfo != null) "data available" else "waiting for weather data"
 
             if (mWeatherInfo != null) {
                 val formattedConditionLowercase =
@@ -288,6 +295,7 @@ class CurrentWeatherView(context: Context, name: String) : LinearLayout(context)
                 mWindLayout!!.visibility = if (mShowWeatherWind) VISIBLE else GONE
             }
         } catch (e: Exception) {
+            diagnosticState = "query error=${e.javaClass.simpleName}"
             log(this@CurrentWeatherView, "Weather query failed" + e.message)
             Log.e(TAG, "Weather query failed", e)
         }

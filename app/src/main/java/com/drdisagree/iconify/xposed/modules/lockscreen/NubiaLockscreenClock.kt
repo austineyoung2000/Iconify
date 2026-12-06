@@ -10,6 +10,7 @@ import android.widget.LinearLayout
 import android.os.SystemClock
 import android.widget.TextView
 import com.drdisagree.iconify.data.common.Preferences.ICONIFY_LOCKSCREEN_WIDGET_TAG
+import com.drdisagree.iconify.data.common.Preferences.ICONIFY_LOCKSCREEN_WEATHER_TAG
 import de.robv.android.xposed.XC_MethodHook
 import de.robv.android.xposed.XposedBridge
 import de.robv.android.xposed.XposedHelpers
@@ -229,12 +230,17 @@ internal class NubiaLockscreenClock(
         val iconifyWidgets = view.rootView.findViewWithTag<View>(ICONIFY_LOCKSCREEN_WIDGET_TAG)
             ?.takeIf { it.isShown && it.height > 0 }
         val iconifyTop = iconifyWidgets?.let { val at = IntArray(2); it.getLocationOnScreen(at); at[1] } ?: -1
-        val notificationStart = NubiaNotificationBounds.contentBottom(nativeWidgetBottom, iconifyTop, iconifyWidgets?.height ?: 0)
+        val widgetBottom = NubiaNotificationBounds.contentBottom(nativeWidgetBottom, iconifyTop, iconifyWidgets?.height ?: 0)
+        val iconifyWeather = view.rootView.findViewWithTag<View>(ICONIFY_LOCKSCREEN_WEATHER_TAG)
+            ?.takeIf { it.isShown && it.height > 0 }
+        val weatherTop = iconifyWeather?.let { val at = IntArray(2); it.getLocationOnScreen(at); at[1] } ?: -1
+        val notificationStart = NubiaNotificationBounds.contentBottom(widgetBottom, weatherTop, iconifyWeather?.height ?: 0)
         NubiaNotificationSpace.update(notificationStart, fingerTop?.plus(origin[1]), gap)
         statusText = "active; native=${native.javaClass.simpleName}; clockParts=${nativeParts.size}; " +
             "widgetTop=${widgetPosition ?: -1}; widgetHeight=${widget?.height ?: 0}; " +
             "widgetReflow=${if (verticalBranch != null) "vertical" else if (positionedBranch != null) "positioned" else "none"}; " +
-            "iconifyWidgetTop=$iconifyTop; iconifyWidgetHeight=${iconifyWidgets?.height ?: 0}; notificationStart=$notificationStart; " +
+            "iconifyWidgetTop=$iconifyTop; iconifyWidgetHeight=${iconifyWidgets?.height ?: 0}; " +
+            "weatherTop=$weatherTop; weatherHeight=${iconifyWeather?.height ?: 0}; notificationStart=$notificationStart; " +
             "fingerTop=${fingerTop ?: -1}; finger=$fingerBounds; extra=$extraMargin; " +
             "replacement=${replacement.measuredWidth}x${replacement.measuredHeight}; dates=$dateCandidates"
     }
@@ -298,7 +304,7 @@ internal class NubiaLockscreenClock(
         fun scan(view: View, depth: Int) {
             if (depth > 16 || !view.isShown) return
             if ((view.javaClass.name == "com.zte.feature.keyguardwidget.KeyguardWidgetContainer" ||
-                    view.tag == ICONIFY_LOCKSCREEN_WIDGET_TAG) && view.height > 0) {
+                    view.tag == ICONIFY_LOCKSCREEN_WIDGET_TAG || view.tag == ICONIFY_LOCKSCREEN_WEATHER_TAG) && view.height > 0) {
                 val at = IntArray(2); view.getLocationOnScreen(at)
                 if (at[1] < firstY) { first = view; firstY = at[1] }
                 return
