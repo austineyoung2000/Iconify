@@ -44,6 +44,15 @@ val qsGridPreferences = preferenceScreen {
                 isEnabled = { it.getBoolean(XposedKey.CUSTOM_QS_GRID) },
             )
             slider(
+                key = XposedKey.NUBIA_QS_PORTRAIT_TILE_SCALE,
+                title = stringRes(R.string.nubia_qs_tile_size),
+                min = 60f, max = 100f, steps = 7,
+                valueLabel = { "${it.roundToInt()}%" },
+                isVisible = { pref -> pref.getBoolean(XposedKey.CUSTOM_QS_GRID) &&
+                    (pref.getFloat(XposedKey.NUBIA_QS_PORTRAIT_COLUMNS) >= 4f ||
+                        pref.getFloat(XposedKey.NUBIA_QS_PORTRAIT_ROWS) > 4f) },
+            )
+            slider(
                 key = XposedKey.NUBIA_QS_COMPACT_LAYOUT,
                 title = stringRes(R.string.nubia_qs_compact_layout),
                 min = 0f, max = 4f, steps = 3,
@@ -73,6 +82,15 @@ val qsGridPreferences = preferenceScreen {
                 min = 0f, max = 6f, steps = 5,
                 valueLabel = { if (it.roundToInt() == 0) "Stock" else "${it.roundToInt()}" },
                 isEnabled = { it.getBoolean(XposedKey.CUSTOM_QS_GRID) },
+            )
+            slider(
+                key = XposedKey.NUBIA_QS_LANDSCAPE_TILE_SCALE,
+                title = stringRes(R.string.nubia_qs_tile_size),
+                min = 60f, max = 100f, steps = 7,
+                valueLabel = { "${it.roundToInt()}%" },
+                isVisible = { pref -> pref.getBoolean(XposedKey.CUSTOM_QS_GRID) &&
+                    (pref.getFloat(XposedKey.NUBIA_QS_LANDSCAPE_COLUMNS) >= 4f ||
+                        pref.getFloat(XposedKey.NUBIA_QS_LANDSCAPE_ROWS) > 4f) },
             )
         }
         category {

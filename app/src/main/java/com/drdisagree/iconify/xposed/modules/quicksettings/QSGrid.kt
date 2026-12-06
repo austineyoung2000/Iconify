@@ -37,6 +37,9 @@ class QSGrid(context: Context) : ModPack(context) {
     private var nubiaColumnsL = 0
     private var nubiaRowsL = 0
     private var nubiaCompact = 0
+    private var nubiaScaleP = 100
+    private var nubiaScaleL = 100
+    private var lastScale: List<Int>? = null
     private var lastGrid: List<Int>? = null
     private var lastCompact: Int? = null
     private val main = Handler(Looper.getMainLooper())
@@ -53,8 +56,10 @@ class QSGrid(context: Context) : ModPack(context) {
             qsColL = getInt(XposedKey.QS_COLUMN_LANDSCAPE)
             nubiaColumnsP = getInt(XposedKey.NUBIA_QS_PORTRAIT_COLUMNS)
             nubiaRowsP = getInt(XposedKey.NUBIA_QS_PORTRAIT_ROWS)
+            nubiaScaleP = getInt(XposedKey.NUBIA_QS_PORTRAIT_TILE_SCALE)
             nubiaColumnsL = getInt(XposedKey.NUBIA_QS_LANDSCAPE_COLUMNS)
             nubiaRowsL = getInt(XposedKey.NUBIA_QS_LANDSCAPE_ROWS)
+            nubiaScaleL = getInt(XposedKey.NUBIA_QS_LANDSCAPE_TILE_SCALE)
             nubiaCompact = getInt(XposedKey.NUBIA_QS_COMPACT_LAYOUT)
         }
         if (nubiaEnabled) {
@@ -75,9 +80,16 @@ class QSGrid(context: Context) : ModPack(context) {
             if (nextGrid != lastGrid) {
                 NubiaQsGrid.begin(nextGrid[0], nextGrid[1], nextGrid[2], nextGrid[3])
                 lastGrid = nextGrid
+                lastScale = null
+            }
+            val nextScale = if (customQsGrid) listOf(nubiaScaleP.coerceIn(60, 100), nubiaScaleL.coerceIn(60, 100)) else listOf(100, 100)
+            if (nextScale != lastScale) {
+                NubiaQsGrid.setTileScale(nextScale[0], nextScale[1])
+                lastScale = nextScale
             }
         } catch (error: Throwable) {
             lastGrid = null
+            lastScale = null
             log(this, error)
         }
         try {
