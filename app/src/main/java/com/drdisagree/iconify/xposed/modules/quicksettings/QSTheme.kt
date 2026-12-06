@@ -36,6 +36,8 @@ class QSTheme(context: Context) : ModPack(context) {
     private var unavailableLabelColor = "#FFFFFF"
     private var unavailableSecondaryLabelColor = "#FFFFFF"
 
+    private var nubia = false
+
     override fun updatePrefs(vararg key: String) {
         Xprefs.apply {
             customQsTheme = getBoolean(XposedKey.CUSTOM_QS_THEME)
@@ -60,9 +62,24 @@ class QSTheme(context: Context) : ModPack(context) {
             unavailableSecondaryLabelColor =
                 getString(XposedKey.UNAVAILABLE_QS_TILE_SECONDARY_LABEL_COLOR)
         }
+        if (nubia) updateNubia()
+    }
+
+    private fun updateNubia() {
+        NubiaQsTheme.update(customQsTheme, arrayOf(
+            unavailableBgColor, unavailableIconColor, unavailableIconBgColor, unavailableLabelColor, unavailableSecondaryLabelColor,
+            inactiveBgColor, inactiveIconColor, inactiveIconBgColor, inactiveLabelColor, inactiveSecondaryLabelColor,
+            activeBgColor, activeIconColor, activeIconBgColor, activeLabelColor, activeSecondaryLabelColor
+        ))
     }
 
     override fun handleLoadPackage(loadPackageParam: XC_LoadPackage.LoadPackageParam) {
+        if (NubiaQsTheme.available(loadPackageParam.classLoader)) {
+            nubia = true
+            NubiaQsTheme.install(loadPackageParam.classLoader)
+            updateNubia()
+            return
+        }
         val tileDefaultsClass =
             findClass("$SYSTEMUI_PACKAGE.qs.panels.ui.compose.infinitegrid.TileDefaults")
 
