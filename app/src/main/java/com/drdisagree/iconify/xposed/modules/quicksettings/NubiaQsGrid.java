@@ -24,6 +24,13 @@ final class NubiaQsGrid {
   if(pager==null||!pager.getClass().getName().equals(PAGER)||!pager.isAttachedToWindow())return false;
   for(View v=pager;v!=null;){if(v.getClass().getName().equals(PANEL))return XposedHelpers.getObjectField(v,"mTileLayout")==pager;var p=v.getParent();v=p instanceof View next?next:null;}return false;
  }
+ private static View pageFor(View v){for(View current=v;current!=null;){if(current.getClass().getName().equals(PAGE))return current;var parent=current.getParent();current=parent instanceof View next?next:null;}return null;}
+ private static int fitCellWidth(View page,ViewGroup pager,int count){
+  Object measured=XposedHelpers.getAdditionalInstanceField(pager,"nubia-ly:grid-width");int width=measured instanceof Integer w?w:pager.getWidth();
+  int edge=((Number)XposedHelpers.callMethod(page,"getColumnStart",0)).intValue();
+  int gap=(int)Math.ceil(4*page.getResources().getDisplayMetrics().density);
+  return edge<0||width<=0?0:(int)Math.max(0,((long)width-2L*edge-(count-1L)*gap)/count);
+ }
  private static boolean portrait(View v){return v.getResources().getConfiguration().orientation==1;}
  private static int selectedColumns(View v){return portrait(v)?columns:landColumns;}
  private static int selectedRows(View v){return portrait(v)?rows:landRows;}
@@ -35,6 +42,22 @@ final class NubiaQsGrid {
   if(!anim.getDeclaredField("mRowAnimators").getType().getName().equals("[[Lcom.android.systemui.qs.TouchAnimator;")||anim.getDeclaredField("ROW_START_DELAY").getType()!=Float[].class||anim.getDeclaredField("mNeedsAnimatorUpdate").getType()!=boolean.class)throw new IllegalStateException();
   if(pager.getDeclaredField("mExcessHeight").getType()!=int.class)throw new IllegalStateException();
   if(pager.getDeclaredField("mPages").getType()!=ArrayList.class||pager.getDeclaredField("mTiles").getType()!=ArrayList.class||pager.getDeclaredField("mDistributeTiles").getType()!=boolean.class)throw new IllegalStateException();
+  Class<?> tileAdapt=XposedHelpers.findClass("com.zte.adapt.mifavor.qs.MfvTileLayoutAdapt",loader);
+  Class<?> tileView=XposedHelpers.findClass("com.zte.qs.tileimpl.QSTileViewCircle",loader);
+  installed.add(XposedBridge.hookMethod(tileAdapt.getDeclaredMethod("getCellWidth",int.class),new XC_MethodHook(){@Override protected void afterHookedMethod(MethodHookParam p){
+   if(p.hasThrowable()||!main())return;try{Object target=XposedHelpers.getObjectField(p.thisObject,"mOwner");if(!(target instanceof View v)||!v.getClass().getName().equals(PAGE))return;
+    ViewGroup parent=owner(v);if(!applies(parent))return;int count=n(v,"mColumns");if(count<5||selectedColumns(parent)<5)return;
+    int fit=fitCellWidth(v,parent,count),minimum=(int)Math.ceil(48*v.getResources().getDisplayMetrics().density);
+    int nativeWidth=((Number)p.getResult()).intValue();if(fit>=minimum&&nativeWidth>fit)p.setResult(fit);
+   }catch(Throwable error){fail(error);}}}));
+  installed.add(XposedBridge.hookMethod(tileView.getDeclaredMethod("onMeasure",int.class,int.class),new XC_MethodHook(){@Override protected void afterHookedMethod(MethodHookParam p){
+   if(p.hasThrowable()||!main())return;try{if(!(p.thisObject instanceof View v))return;View page=pageFor(v);if(page==null)return;ViewGroup parent=owner(page);
+    if(!applies(parent)||(selectedColumns(parent)<5&&selectedRows(parent)<5))return;
+    int width=View.MeasureSpec.getSize((Integer)p.args[0]),height=View.MeasureSpec.getSize((Integer)p.args[1]);
+    int minWidth=(int)Math.ceil(48*v.getResources().getDisplayMetrics().density),minHeight=(int)Math.ceil(80*v.getResources().getDisplayMetrics().density);
+    if(View.MeasureSpec.getMode((Integer)p.args[0])==View.MeasureSpec.EXACTLY&&View.MeasureSpec.getMode((Integer)p.args[1])==View.MeasureSpec.EXACTLY&&width>=minWidth&&height>=minHeight)
+      XposedHelpers.callMethod(v,"setMeasuredDimension",width,height);
+   }catch(Throwable error){fail(error);}}}));
   installed.add(XposedBridge.hookMethod(base.getDeclaredMethod("updateResources"),new XC_MethodHook(){@Override protected void afterHookedMethod(MethodHookParam p){if(p.hasThrowable()||!main()||!active||restoring)return;try{View v=(View)p.thisObject;if(!v.getClass().getName().equals(PAGE)||!applies(owner(v)))return;
    configure(v,owner(v));
    p.setResult(true);
@@ -49,7 +72,7 @@ final class NubiaQsGrid {
     // Native configuration may change while enabled: recompute resources on every policy transition.
     String key="policy:"+mode;if(!key.equals(XposedHelpers.getAdditionalInstanceField(v,"nubia-ly:grid-policy"))){XposedHelpers.setAdditionalInstanceField(v,"nubia-ly:grid-policy",key);if(applies(v)||changed.contains(v)){reflow(v);if(!applies(v))changed.remove(v);}}
    }catch(Throwable error){fail(error);}}
-   @Override protected void afterHookedMethod(MethodHookParam p){if(!main())return;try{ViewGroup v=(ViewGroup)p.thisObject;if(!owned(v))return;if(p.hasThrowable()){fail(new IllegalStateException("Native pager measurement failed"));return;}List<?> pages=(List<?>)XposedHelpers.getObjectField(v,"mPages");if(pages.isEmpty())return;Object first=pages.get(0);String key=n(first,"mColumns")+":"+n(first,"mRows")+":"+pages.size()+":"+v.getResources().getConfiguration().orientation;
+   @Override protected void afterHookedMethod(MethodHookParam p){if(!main())return;try{ViewGroup v=(ViewGroup)p.thisObject;if(!owned(v))return;if(p.hasThrowable()){fail(new IllegalStateException("Native pager measurement failed"));return;}List<?> pages=(List<?>)XposedHelpers.getObjectField(v,"mPages");if(pages.isEmpty())return;Object first=pages.get(0);String key=n(first,"mColumns")+":"+n(first,"mRows")+":"+pages.size()+":"+v.getResources().getConfiguration().orientation+":"+n(first,"mCellWidth")+"x"+n(first,"mCellHeight");
     if(!key.equals(pagers.put(v,key)))refreshAnimators(v);
    }catch(Throwable error){fail(error);}}
   }));
@@ -66,17 +89,23 @@ final class NubiaQsGrid {
   changed.add(pager);
   int requestedColumns=selectedColumns(pager),requestedRows=selectedRows(pager);int effective=requestedColumns;
   if(requestedColumns>=5){
-   Object measured=XposedHelpers.getAdditionalInstanceField(pager,"nubia-ly:grid-width");int width=measured instanceof Integer w?w:pager.getWidth();
-   Object adapt=XposedHelpers.callMethod(v,"getAdapt");int cell=((Number)XposedHelpers.callMethod(adapt,"getCellWidth",0)).intValue();
-   int edge=((Number)XposedHelpers.callMethod(v,"getColumnStart",0)).intValue();
-   int gap=(int)Math.ceil(4*v.getResources().getDisplayMetrics().density);
-   if(cell<=0||edge<0||width<(long)requestedColumns*cell+2L*edge+(requestedColumns-1L)*gap)effective=0;
+   int fit=fitCellWidth(v,pager,requestedColumns);
+   int minimum=(int)Math.ceil(48*v.getResources().getDisplayMetrics().density);
+   if(fit<minimum)effective=0;
   }
   if(effective!=0){put(v,"mResourceColumns",effective);put(v,"mColumns",effective);}
   if(requestedRows!=0){int cap=Math.min(requestedRows,n(v,"mMaxAllowedRows"));
    if(requestedRows>=4){Object measured=XposedHelpers.getAdditionalInstanceField(pager,"nubia-ly:grid-height");int budget=measured instanceof Integer h?h:0;
     int cell=n(v,"mCellHeight"),gap=n(v,"mCellMarginVertical"),top=n(v,"mCellMarginTop");
-    if(budget>0&&cell>0&&gap>=0)cap=Math.max(1,Math.min(requestedRows,(budget-top+gap)/(cell+gap)));
+    if(budget>0&&cell>0&&gap>=0){
+     int minimum=(int)Math.ceil(80*v.getResources().getDisplayMetrics().density);
+     if(requestedRows>=5&&cell>minimum){
+      int capacity=Math.max(1,Math.min(requestedRows,(budget-top+gap)/(minimum+gap)));
+      int fit=(budget-top-(capacity-1)*gap)/capacity;
+      if(fit>=minimum&&fit<cell){cell=fit;put(v,"mCellHeight",cell);}
+     }
+     cap=Math.max(1,Math.min(requestedRows,(budget-top+gap)/(cell+gap)));
+    }
    }put(v,"mMaxAllowedRows",cap);
   }
  }
@@ -106,11 +135,11 @@ final class NubiaQsGrid {
  private static void reflow(ViewGroup v){XposedHelpers.callMethod(v,"updateResources");XposedHelpers.setBooleanField(v,"mDistributeTiles",true);v.requestLayout();}
  private static void refreshAnimators(ViewGroup v){for(Object a:new ArrayList<>(animators.keySet()))if(XposedHelpers.getObjectField(a,"mPagedLayout")==v)XposedHelpers.callMethod(a,"updateAnimators");}
  static void begin(int col,int row){begin(col,row,0,0);}
- static void begin(int col,int row,int landscapeColumns,int landscapeRows){if(!main()||!validColumns(col)||!validColumns(landscapeColumns)||row<0||row>6||landscapeRows<0||landscapeRows>6)throw new IllegalArgumentException();if(!end())throw new IllegalStateException("Grid restoration incomplete");if(col==0&&row==0&&landscapeColumns==0&&landscapeRows==0)return;if(!ready)throw new IllegalStateException("Grid source unavailable");columns=col;rows=row;landColumns=landscapeColumns;landRows=landscapeRows;active=true;try{for(ViewGroup v:new ArrayList<>(pagers.keySet()))if(owned(v)){XposedHelpers.setAdditionalInstanceField(v,"nubia-ly:grid-policy",null);reflow(v);}message="Enabled; small tiles, native cell size";}catch(Throwable error){failed=true;end();throw new IllegalStateException("Grid apply failed",error);}}
+ static void begin(int col,int row,int landscapeColumns,int landscapeRows){if(!main()||!validColumns(col)||!validColumns(landscapeColumns)||row<0||row>6||landscapeRows<0||landscapeRows>6)throw new IllegalArgumentException();if(!end())throw new IllegalStateException("Grid restoration incomplete");if(col==0&&row==0&&landscapeColumns==0&&landscapeRows==0)return;if(!ready)throw new IllegalStateException("Grid source unavailable");columns=col;rows=row;landColumns=landscapeColumns;landRows=landscapeRows;active=true;try{for(ViewGroup v:new ArrayList<>(pagers.keySet()))if(owned(v)){XposedHelpers.setAdditionalInstanceField(v,"nubia-ly:grid-policy",null);reflow(v);}message="Enabled; adaptive tile sizes for dense grids";}catch(Throwable error){failed=true;end();throw new IllegalStateException("Grid apply failed",error);}}
  private static boolean validColumns(int value){return value==0||value>=2&&value<=6;}
  static boolean end(){if(!main())return false;active=false;restoring=true;boolean ok=true;try{for(ViewGroup v:new ArrayList<>(changed))try{XposedHelpers.setAdditionalInstanceField(v,"nubia-ly:grid-policy",null);reflow(v);changed.remove(v);}catch(Throwable error){ok=false;}}finally{for(var entry:new ArrayList<>(animationStates.entrySet()))try{restoreAnimation(entry.getKey(),entry.getValue());}catch(Throwable error){ok=false;}restoring=false;columns=rows=landColumns=landRows=0;}if(ok){failed=false;message="Stock";}else{failed=true;message="Restoration incomplete";}return ok;}
 
  static boolean ready(){return ready;}
  static boolean healthy(){return !failed;}
- static String status(){return "QS grid: "+message+"; requested columns="+columns+", rows="+rows+"; landscape columns="+landColumns+", rows="+landRows+"; native reflow hosts="+pagers.size()+"; observed columns:rows:pages:orientation="+new java.util.TreeSet<>(pagers.values())+"; extended row animators="+animationStates.size()+"; last failure="+lastFailure+".";}
+ static String status(){return "QS grid: "+message+"; requested columns="+columns+", rows="+rows+"; landscape columns="+landColumns+", rows="+landRows+"; native reflow hosts="+pagers.size()+"; observed columns:rows:pages:orientation:cell="+new java.util.TreeSet<>(pagers.values())+"; extended row animators="+animationStates.size()+"; last failure="+lastFailure+".";}
 }

@@ -3,5 +3,5 @@
     <string name="nubia_qs_columns">Small tile columns</string>
     <string name="nubia_qs_rows">Maximum small tile rows</string>
     <string name="nubia_qs_compact_layout">Large tile layout</string>
-    <string name="nubia_qs_grid_info">Tile size remains native. The available screen space can limit rows or columns. Large tile layouts apply in portrait; eight tiles use the stock layout if they cannot fit. Large fonts temporarily use the stock layout.</string>
+    <string name="nubia_qs_grid_info">Dense grids may use smaller tiles. Available screen space can limit rows or columns. Large tile layouts apply in portrait; eight tiles use the stock layout if they cannot fit. Large fonts temporarily use the stock layout.</string>
 </resources>

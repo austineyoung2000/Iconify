@@ -40,6 +40,7 @@ internal class NubiaHeaderClock(private val context: Context, private val enable
     private var container = WeakReference<View>(null)
     private var target = WeakReference<TextView>(null)
     private var root = WeakReference<ViewGroup>(null)
+    private var headerHost = WeakReference<ViewGroup>(null)
     private var stateController = WeakReference<Any>(null)
     private var custom: View? = null
     private var listener: ViewTreeObserver.OnPreDrawListener? = null
@@ -108,11 +109,11 @@ internal class NubiaHeaderClock(private val context: Context, private val enable
 
     fun setClock(view: View?) {
         main.removeCallbacks(ticker)
-        custom?.let { root.get()?.overlay?.remove(it) }
+        custom?.let { headerHost.get()?.overlay?.remove(it) }
         custom = view
         if (view != null) {
             view.visibility = View.GONE
-            root.get()?.overlay?.add(view)
+            headerHost.get()?.overlay?.add(view)
         }
         refresh()
     }
@@ -129,12 +130,16 @@ internal class NubiaHeaderClock(private val context: Context, private val enable
     private fun bind(qs: View, header: View, nativeClock: TextView?) {
         if (!qs.isAttachedToWindow) return
         val shadeRoot = qs.rootView as? ViewGroup ?: return
+        val newHeader = header as? ViewGroup ?: return
+        if (headerHost.get() !== newHeader) {
+            custom?.let { headerHost.get()?.overlay?.remove(it) }
+            headerHost = WeakReference(newHeader)
+            custom?.let { newHeader.overlay.add(it) }
+        }
         if (root.get() !== shadeRoot) {
             val oldRoot = root.get()
             listener?.let { if (oldRoot?.viewTreeObserver?.isAlive == true) oldRoot.viewTreeObserver.removeOnPreDrawListener(it) }
-            custom?.let { oldRoot?.overlay?.remove(it) }
             root = WeakReference(shadeRoot)
-            custom?.let { shadeRoot.overlay.add(it) }
             val newListener = ViewTreeObserver.OnPreDrawListener {
                 try {
                     positionClock()
@@ -177,6 +182,7 @@ internal class NubiaHeaderClock(private val context: Context, private val enable
         val view = custom ?: return
         val clock = target.get()
         val shadeRoot = root.get()
+        val host = headerHost.get()
         val qs = container.get()
         val state = stateController.get()
         val unlocked = try {
@@ -190,8 +196,8 @@ internal class NubiaHeaderClock(private val context: Context, private val enable
                 "replacement=${view.javaClass.simpleName}; replacementAttached=${view.isAttachedToWindow}; " +
                 "replacementVisibility=${view.visibility}; rootAttached=${shadeRoot?.isAttachedToWindow}"
         }
-        if (!enabled() || !unlocked || clock == null || shadeRoot == null || qs == null ||
-            !clock.isShown || !qs.isShown || clock.width <= 0 || clock.height <= 0
+        if (!enabled() || !unlocked || clock == null || shadeRoot == null || host == null || qs == null ||
+            !host.isShown || !clock.isShown || !qs.isShown || clock.width <= 0 || clock.height <= 0
         ) {
             if (view.visibility != View.GONE) {
                 view.visibility = View.GONE
@@ -208,15 +214,15 @@ internal class NubiaHeaderClock(private val context: Context, private val enable
         // Populate TextClock before measuring so the complete text has room.
         refreshTextClocks(view)
         val at = IntArray(2)
-        val rootAt = IntArray(2)
+        val hostAt = IntArray(2)
         clock.getLocationOnScreen(at)
-        shadeRoot.getLocationOnScreen(rootAt)
-        val left = at[0] - rootAt[0]
-        val top = at[1] - rootAt[1]
-        val available = (shadeRoot.width - left).coerceAtLeast(1)
+        host.getLocationOnScreen(hostAt)
+        val left = at[0] - hostAt[0]
+        val top = at[1] - hostAt[1]
+        val available = (host.width - left).coerceAtLeast(1)
         view.measure(
             View.MeasureSpec.makeMeasureSpec(available, View.MeasureSpec.AT_MOST),
-            View.MeasureSpec.makeMeasureSpec(shadeRoot.height.coerceAtLeast(1), View.MeasureSpec.AT_MOST)
+            View.MeasureSpec.makeMeasureSpec(host.height.coerceAtLeast(1), View.MeasureSpec.AT_MOST)
         )
         view.layout(left, top, left + view.measuredWidth, top + view.measuredHeight)
         view.alpha = clock.alpha
