@@ -137,6 +137,14 @@ internal object NubiaWidgetDock {
             state = "not enough space; sensorBottom=$sensorBottom; shortcutTop=$shortcutTop; widgets=$wantedWidth x $wantedHeight"
             return
         }
+        val areaPos = IntArray(2); area.getLocationOnScreen(areaPos)
+        val localTop = placement.top - areaPos[1]
+        // Touch events cannot reach children outside their parent's hit bounds.
+        if (localTop < 0 || localTop + placement.height > area.height) {
+            restoreNative(); shell?.visibility = View.GONE
+            state = "widget slot outside bottom-area touch bounds; areaY=${areaPos[1]}; areaHeight=${area.height}; slotY=${placement.top}"
+            return
+        }
         val outer = shell ?: FrameLayout(area.context).also { shell = it; area.addView(it) }
         val column = content ?: LinearLayout(area.context).apply { orientation = LinearLayout.VERTICAL }.also {
             content = it; outer.addView(it, FrameLayout.LayoutParams(wantedWidth, ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -150,9 +158,8 @@ internal object NubiaWidgetDock {
             parent?.removeView(child)
             column.addView(child, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
-        val areaPos = IntArray(2); area.getLocationOnScreen(areaPos)
         val params = (outer.layoutParams as? FrameLayout.LayoutParams) ?: FrameLayout.LayoutParams(placement.width, placement.height)
-        val left = placement.left; val top = placement.top - areaPos[1]
+        val left = placement.left; val top = localTop
         if (params.width != placement.width || params.height != placement.height || params.leftMargin != left || params.topMargin != top) {
             params.width = placement.width; params.height = placement.height; params.leftMargin = left; params.topMargin = top
             outer.layoutParams = params
