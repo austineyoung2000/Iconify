@@ -3,12 +3,14 @@ package com.drdisagree.iconify.xposed.modules.volume;
 import android.content.res.ColorStateList;
 import android.os.Handler;
 import android.os.Looper;
-import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.TextView;
+import android.graphics.Color;
+import android.graphics.Canvas;
+import android.graphics.drawable.GradientDrawable;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Map;
@@ -23,7 +25,7 @@ public final class NubiaVolumePercentage {
     private static final Map<Object, WeakReference<TextView>> labels = new WeakHashMap<>();
     private static final Map<Object, Boolean> rows = new WeakHashMap<>();
     private static boolean enabled, installed;
-    private static int updates;
+    private static int updates, draws;
     private static String status = "not installed";
     private NubiaVolumePercentage() {}
     public static int percent(int level, int max) {
@@ -67,15 +69,26 @@ public final class NubiaVolumePercentage {
         Object root = XposedHelpers.getObjectField(row, "view");
         if (!(root instanceof FrameLayout frame)) { status = "waiting: unsupported row"; return; }
         if (label == null) {
-            label = new TextView(frame.getContext());
+            label = new TextView(frame.getContext()) {
+                @Override protected void onDraw(Canvas canvas) {
+                    super.onDraw(canvas);
+                    draws++;
+                }
+            };
             label.setTag("iconify_nubia_volume_percent");
             label.setGravity(Gravity.CENTER); label.setTextSize(12);
             label.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            TypedValue color = new TypedValue();
-            if (frame.getContext().getTheme().resolveAttribute(android.R.attr.textColorPrimary, color, true)) {
-                if (color.resourceId != 0) label.setTextColor(frame.getContext().getColorStateList(color.resourceId));
-                else label.setTextColor(color.data);
-            }
+            // SystemUI's theme is not necessarily the volume dialog theme. Give
+            // the label its own contrasting surface in light and dark panels.
+            label.setTextColor(Color.WHITE);
+            float density = frame.getResources().getDisplayMetrics().density;
+            int horizontal = Math.round(4 * density), vertical = Math.round(1 * density);
+            label.setPadding(horizontal, vertical, horizontal, vertical);
+            GradientDrawable background = new GradientDrawable();
+            background.setColor(0xcc202124);
+            background.setCornerRadius(8 * density);
+            label.setBackground(background);
+            label.setElevation(8 * density);
             FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
             frame.addView(label, lp); labels.put(row, new WeakReference<>(label));
@@ -83,7 +96,8 @@ public final class NubiaVolumePercentage {
         int level = XposedHelpers.getIntField(state, "level"), max = XposedHelpers.getIntField(state, "levelMax");
         if (max <= 0) { label.setVisibility(View.GONE); status = "waiting for stream range"; return; }
         label.setText(percent(level, max) + "%"); label.setVisibility(View.VISIBLE);
+        label.bringToFront();
         updates++; status = "active; rows=" + labels.size() + "; updates=" + updates;
     }
-    public static String status() { return "RedMagic volume percentage: " + status + "; enabled=" + enabled + "."; }
+    public static String status() { return "RedMagic volume percentage: " + status + "; draws=" + draws + "; enabled=" + enabled + "."; }
 }

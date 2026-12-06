@@ -46,7 +46,9 @@ class QSTheme(context: Context) : ModPack(context) {
     override fun updatePrefs(vararg key: String) {
         Xprefs.apply {
             customQsTheme = getBoolean(XposedKey.CUSTOM_QS_THEME)
-            nubiaIconPack = getInt(XposedKey.NUBIA_HOME_ICON_PACK)
+            // This preference is written as an Int by the Home picker. The Key
+            // overload reads Float-backed slider values, so use the typed API.
+            nubiaIconPack = getInt(XposedKey.NUBIA_HOME_ICON_PACK.name, 0)
 
             activeBgColor = getString(XposedKey.ACTIVE_QS_TILE_BACKGROUND_COLOR)
             activeIconColor = getString(XposedKey.ACTIVE_QS_TILE_ICON_COLOR)
