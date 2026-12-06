@@ -118,9 +118,15 @@ internal class NubiaLockscreenClock(
                          innerField: java.lang.reflect.Field, sceneField: java.lang.reflect.Field) {
         val item = clockField.get(view) as? ViewGroup
         val native = item?.let { innerField.get(it) as? View }
-        if (!enabled() || !view.isAttachedToWindow || darkField.getFloat(view) != 0f ||
+        if (!enabled() || !view.isAttachedToWindow ||
             item == null || native == null || sceneField.getInt(item) != 1 || replacement.childCount == 0) {
             clear()
+            return
+        }
+        if (darkField.getFloat(view) != 0f) {
+            // Keep the already-computed layout margin through doze. Restoring it
+            // here forced several measure/layout cycles on every wake.
+            clearVisual(); restoreDates(); NubiaNotificationSpace.update(0, null, 0)
             return
         }
         // During dismissal the vendor temporarily hides or resizes the host and
@@ -287,13 +293,20 @@ internal class NubiaLockscreenClock(
     } catch (_: Throwable) { null }
 
     private fun firstWidget(root: View): View? {
-        fun scan(view: View, depth: Int): View? {
-            if (depth > 16 || !view.isShown) return null
-            if (view.javaClass.name == "com.zte.feature.keyguardwidget.KeyguardWidgetContainer" && view.height > 0) return view
-            if (view is ViewGroup) for (i in 0 until view.childCount) scan(view.getChildAt(i), depth + 1)?.let { return it }
-            return null
+        var first: View? = null
+        var firstY = Int.MAX_VALUE
+        fun scan(view: View, depth: Int) {
+            if (depth > 16 || !view.isShown) return
+            if ((view.javaClass.name == "com.zte.feature.keyguardwidget.KeyguardWidgetContainer" ||
+                    view.tag == ICONIFY_LOCKSCREEN_WIDGET_TAG) && view.height > 0) {
+                val at = IntArray(2); view.getLocationOnScreen(at)
+                if (at[1] < firstY) { first = view; firstY = at[1] }
+                return
+            }
+            if (view is ViewGroup) for (i in 0 until view.childCount) scan(view.getChildAt(i), depth + 1)
         }
-        return scan(root, 0)
+        scan(root, 0)
+        return first
     }
 
     private fun fingerprintTop(host: View, originY: Int): Int? {

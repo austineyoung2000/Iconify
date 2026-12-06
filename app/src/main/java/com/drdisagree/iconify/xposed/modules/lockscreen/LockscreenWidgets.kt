@@ -86,6 +86,7 @@ class LockscreenWidgets(context: Context) : ModPack(context) {
     private var bcSmartSpaceViewAvailable = false
     private var aodBurnInProtection: AodBurnInProtection? = null
 
+    private var nubiaWidgetBackend = false
     private var mBroadcastRegistered = false
     private val mReceiver: BroadcastReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -147,7 +148,7 @@ class LockscreenWidgets(context: Context) : ModPack(context) {
 
         when (key.firstOrNull()) {
             XposedKey.LOCKSCREEN_WIDGETS.name -> {
-                resetDynamicClock()
+                if (!nubiaWidgetBackend) resetDynamicClock()
                 updateLockscreenWidgets()
             }
 
@@ -188,6 +189,41 @@ class LockscreenWidgets(context: Context) : ModPack(context) {
 
             XposedKey.LOCKSCREEN_WIDGETS_VIEW_SCALE.name -> updateLockscreenWidgetsScale()
         }
+        if (nubiaWidgetBackend && ::mWidgetsContainer.isInitialized &&
+            (key.isEmpty() || key[0].startsWith("LOCKSCREEN_WIDGETS"))) {
+            Handler(Looper.getMainLooper()).post { refreshNubiaWidgets() }
+        }
+    }
+
+    private fun refreshNubiaWidgets() {
+        val selected = mWidgetsEnabled && (mDeviceWidgetEnabled ||
+            (mMainWidgets + "," + mExtraWidgets).split(",").any { it.isNotBlank() && it.trim() != "none" })
+        if (!selected) {
+            mWidgetsContainer.visibility = View.GONE
+            NubiaLockscreenWidgets.setIconify(mWidgetsContainer, false)
+            return
+        }
+        try {
+            if (mWidgetsContainer.childCount == 0) {
+                val widgets = LockscreenWidgetsView.getInstance(mContext)
+                (widgets.parent as? ViewGroup)?.removeView(widgets)
+                mWidgetsContainer.addView(widgets)
+            }
+            updateLockscreenWidgets()
+            updateLsDeviceWidget()
+            updateLockscreenWidgetsColors()
+            updateMargins()
+            updateLockscreenWidgetsRoundness()
+            updateLockscreenWidgetsScale()
+            mWidgetsContainer.visibility = View.VISIBLE
+            NubiaLockscreenWidgets.setIconify(mWidgetsContainer, true)
+        } catch (e: Throwable) {
+            mWidgetsContainer.visibility = View.GONE
+            NubiaLockscreenWidgets.setIconify(mWidgetsContainer, false)
+            Handler(Looper.getMainLooper()).post {
+                NubiaLockscreenWidgets.reportIconifyError("initialization: ${e.javaClass.simpleName}")
+            }
+        }
     }
 
     @SuppressLint("UnspecifiedRegisterReceiverFlag", "DiscouragedApi")
@@ -214,6 +250,22 @@ class LockscreenWidgets(context: Context) : ModPack(context) {
                 0,
                 ViewGroup.LayoutParams.WRAP_CONTENT
             )
+        }
+
+        if (de.robv.android.xposed.XposedHelpers.findClassIfExists(
+                "com.zte.mifavor.keyguard.KeyguardStatusView", loadPackageParam.classLoader
+            ) != null
+        ) {
+            nubiaWidgetBackend = true
+            mWidgetsContainer.layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            mWidgetsContainer.visibility = View.GONE
+            Handler(Looper.getMainLooper()).post { refreshNubiaWidgets() }
+            DozeCallback.getInstance().registerDozeChangeListener(object : DozeCallback.DozeListener {
+                override fun onDozingStarted() { updateDozingState(true) }
+                override fun onDozingStopped() { updateDozingState(false) }
+            })
+            return
         }
 
         val aodBurnInSectionClass =
@@ -604,7 +656,9 @@ class LockscreenWidgets(context: Context) : ModPack(context) {
     private fun updateMargins() {
         val childView = mWidgetsContainer.getChildAt(0) as? LinearLayout
 
-        mWidgetsContainer.layoutParams.width = if (mLsItemsContainer == null) {
+        mWidgetsContainer.layoutParams.width = if (nubiaWidgetBackend) {
+            LinearLayout.LayoutParams.MATCH_PARENT
+        } else if (mLsItemsContainer == null) {
             0
         } else {
             LinearLayout.LayoutParams.MATCH_PARENT

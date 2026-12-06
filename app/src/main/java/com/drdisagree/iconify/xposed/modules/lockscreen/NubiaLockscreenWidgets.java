@@ -5,6 +5,7 @@ import android.os.Looper;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
+import android.widget.LinearLayout;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Map;
@@ -24,6 +25,12 @@ public final class NubiaLockscreenWidgets {
     private static boolean ready, attempted, master, weather, alarm, battery, writing;
     private static String status = "not installed";
     private static String rowBounds = "not observed";
+    private static WeakReference<View> nativeRow = new WeakReference<>(null);
+    private static WeakReference<View> iconify = new WeakReference<>(null);
+    private static WeakReference<LinearLayout> iconifyParent = new WeakReference<>(null);
+    private static boolean iconifyEnabled, changedOrientation;
+    private static int originalOrientation;
+    private static String iconifyStatus = "not configured";
     private NubiaLockscreenWidgets() {}
 
     static void install(ClassLoader loader) {
@@ -64,6 +71,7 @@ public final class NubiaLockscreenWidgets {
             if (master == enabled && weather == showWeather && alarm == showAlarm && battery == showBattery) return;
             master = enabled; weather = showWeather; alarm = showAlarm; battery = showBattery;
             for (View v : new ArrayList<>(stock.keySet())) apply(v);
+            syncIconifySafely();
             View h = host.get(); if (h != null) { h.requestLayout(); h.invalidate(); }
         });
     }
@@ -72,6 +80,8 @@ public final class NubiaLockscreenWidgets {
         if (!view.isAttachedToWindow()) return;
         if (host.get() == view && tree == view.getViewTreeObserver() && tree.isAlive()) return;
         if (tree != null && tree.isAlive() && listener != null) tree.removeOnPreDrawListener(listener);
+        detachIconify();
+        nativeRow = new WeakReference<>(null);
         for (View v : new ArrayList<>(stock.keySet())) restore(v);
         stock.clear(); roles.clear(); host = new WeakReference<>(view);
         tree = view.getViewTreeObserver();
@@ -83,7 +93,9 @@ public final class NubiaLockscreenWidgets {
         try {
             Object item = XposedHelpers.getObjectField(view, "mClockLayout");
             if (!(item instanceof ViewGroup) || XposedHelpers.getIntField(item, "mScene") != 1) return;
+            nativeRow = new WeakReference<>(null);
             scan((View) item, 0);
+            syncIconifySafely();
             status = "installed; tracked views=" + stock.size();
         } catch (Throwable e) { status = "observe:" + e.getClass().getSimpleName(); }
     }
@@ -112,6 +124,7 @@ public final class NubiaLockscreenWidgets {
     private static void scan(View view, int depth) {
         if (depth > 20) return;
         int role = role(view);
+        if (role == 0) nativeRow = new WeakReference<>(view);
         if (role == 0 && view.isAttachedToWindow() && view.getWidth() > 0 && view.getHeight() > 0) {
             int[] at = new int[2]; view.getLocationOnScreen(at);
             rowBounds = "y=" + at[1] + ", height=" + view.getHeight() + ", parent=" +
@@ -125,6 +138,55 @@ public final class NubiaLockscreenWidgets {
         }
         if (view instanceof ViewGroup group) for (int i=0; i<group.getChildCount(); i++) scan(group.getChildAt(i), depth+1);
     }
+    /** Register only configured Iconify widgets; retain a normal touchable view. */
+    static void setIconify(View view, boolean enabled) {
+        main.post(() -> {
+            View previous = iconify.get();
+            if (previous == view && iconifyEnabled == enabled) return;
+            if (previous != null && previous != view) detachIconify();
+            iconify = new WeakReference<>(view); iconifyEnabled = enabled;
+            syncIconifySafely();
+            View h = host.get(); if (h != null) { h.requestLayout(); h.invalidate(); }
+        });
+    }
+    static void reportIconifyError(String error) { iconifyStatus = error; }
+    private static void detachIconify() {
+        View own = iconify.get(); LinearLayout parent = iconifyParent.get();
+        if (own != null && parent != null && own.getParent() == parent) parent.removeView(own);
+        if (parent != null && changedOrientation && parent.getOrientation() == LinearLayout.VERTICAL)
+            parent.setOrientation(originalOrientation);
+        iconifyParent = new WeakReference<>(null); changedOrientation = false;
+    }
+    private static void syncIconifySafely() {
+        try { syncIconify(); }
+        catch (Throwable e) {
+            try { detachIconify(); } catch (Throwable ignored) { }
+            iconifyStatus = "error: " + e.getClass().getSimpleName();
+        }
+    }
+    private static void syncIconify() {
+        View own = iconify.get(); View row = nativeRow.get();
+        if (!master || !iconifyEnabled || own == null) { detachIconify(); iconifyStatus = "disabled"; return; }
+        if (row == null || !(row.getParent() instanceof LinearLayout parent)) {
+            detachIconify(); iconifyStatus = "waiting for native widget parent"; return;
+        }
+        if (own.getParent() == parent && iconifyParent.get() == parent) { iconifyStatus = "attached"; return; }
+        detachIconify();
+        if (parent.getOrientation() != LinearLayout.VERTICAL) {
+            if (parent.getChildCount() != 1 || parent.getChildAt(0) != row) {
+                iconifyStatus = "waiting: shared horizontal widget parent"; return;
+            }
+            originalOrientation = parent.getOrientation(); changedOrientation = true;
+            iconifyParent = new WeakReference<>(parent);
+            parent.setOrientation(LinearLayout.VERTICAL);
+        } else {
+            iconifyParent = new WeakReference<>(parent);
+        }
+        if (own.getParent() instanceof ViewGroup old) old.removeView(own);
+        parent.addView(own, parent.indexOfChild(row) + 1,
+                new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        iconifyParent = new WeakReference<>(parent); iconifyStatus = "attached";
+    }
     private static void apply(View v) {
         Integer original = stock.get(v); if (original == null) return;
         Integer role = roles.get(v); if (role == null) return;
@@ -136,5 +198,5 @@ public final class NubiaLockscreenWidgets {
         Integer original = stock.get(v); if (original == null) return;
         writing = true; try { v.setVisibility(original); } finally { writing = false; }
     }
-    public static String status() { return "RedMagic lockscreen widgets: " + status + "; master=" + master + "; weather/alarm/battery=" + weather + "/" + alarm + "/" + battery + "; row=" + rowBounds + "."; }
+    public static String status() { return "RedMagic lockscreen widgets: " + status + "; master=" + master + "; weather/alarm/battery=" + weather + "/" + alarm + "/" + battery + "; row=" + rowBounds + "; Iconify widgets=" + iconifyStatus + "."; }
 }
