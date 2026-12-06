@@ -6,6 +6,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.widget.ImageView
+import android.widget.LinearLayout
+import android.os.SystemClock
 import android.widget.TextView
 import de.robv.android.xposed.XC_MethodHook
 import de.robv.android.xposed.XposedBridge
@@ -25,6 +27,11 @@ internal class NubiaLockscreenClock(
     private var observedTree: ViewTreeObserver? = null
     private val targets = Collections.newSetFromMap(IdentityHashMap<View, Boolean>())
     private var suppressNative = false
+    private var marginOwner = WeakReference<View>(null)
+    private var baseBottomMargin = 0
+    private var extraBottomMargin = 0
+    private var feature = WeakReference<Any>(null)
+    private var lastFeatureSearch = 0L
     private val hooks = mutableListOf<XC_MethodHook.Unhook>()
 
     fun install(loader: ClassLoader): Boolean {
@@ -69,6 +76,7 @@ internal class NubiaLockscreenClock(
         if (host.get() === view && observedTree === view.viewTreeObserver && observedTree?.isAlive == true) return
         val old = host.get()
         listener?.let { if (observedTree?.isAlive == true) observedTree?.removeOnPreDrawListener(it) }
+        restoreMargin()
         old?.overlay?.remove(replacement)
         host = WeakReference(view)
         replacement.visibility = View.GONE
@@ -108,55 +116,117 @@ internal class NubiaLockscreenClock(
             val y = at[1] - origin[1]
             top = minOf(top, y); nativeBottom = maxOf(nativeBottom, y + part.height)
         }
-        val widgetTop = firstWidgetTop(item, origin[1])
-        // If the widget hierarchy is unknown, stay within the native clock region.
-        val padding = (16 * view.resources.displayMetrics.density).toInt()
-        val bottom = NubiaClockBounds.bottom(view.height, nativeBottom, widgetTop ?: -1, padding)
-        if (top < 0 || top >= bottom) { clear(); statusText = "waiting: clock geometry"; return }
+        val widget = firstWidget(item)
+        val widgetPosition = widget?.let { val at = IntArray(2); it.getLocationOnScreen(at); at[1] - origin[1] }
+        if (top < 0 || top >= view.height) { clear(); statusText = "waiting: clock geometry"; return }
         val offset = (offsetDp() * view.resources.displayMetrics.density).toInt()
-        val y = NubiaClockBounds.top(top, offset, bottom)
-        val available = bottom - y
+        val y = maxOf(0, top + offset)
         replacement.measure(View.MeasureSpec.makeMeasureSpec(view.width, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
         if (replacement.measuredWidth <= 0 || replacement.measuredHeight <= 0) { clear(); return }
-        val scale = NubiaClockBounds.scale(available, replacement.measuredHeight)
-        replacement.pivotX = replacement.measuredWidth / 2f
-        replacement.pivotY = 0f
-        replacement.scaleX = scale
-        replacement.scaleY = scale
-        replacement.layout(0, y, replacement.measuredWidth, y + replacement.measuredHeight)
+        val clockBottom = y + replacement.measuredHeight
+        val gap = (8 * view.resources.displayMetrics.density).toInt()
+        val fingerTop = fingerprintTop(view, origin[1])
+        if (fingerTop != null && clockBottom + gap > fingerTop) {
+            clear(); statusText = "waiting: clock exceeds fingerprint boundary"; return
+        }
+        // RedMagic appends KeyguardWidgetContainer after its native clock in this
+        // vertical item. A bottom margin on that clock grows the real parent,
+        // allowing native widget and notification layout to react to its height.
+        val clockView = native as? ViewGroup
+        if (clockView?.parent !== item || item !is LinearLayout || item.orientation != LinearLayout.VERTICAL ||
+            (widget != null && widget.parent !== item)) {
+            clear(); statusText = "waiting: unsupported widget hierarchy"; return
+        }
+        val lp = clockView.layoutParams as? ViewGroup.MarginLayoutParams
+        if (lp == null) { clear(); statusText = "waiting: clock margin unavailable"; return }
+        if (marginOwner.get() !== clockView) {
+            restoreMargin()
+            marginOwner = WeakReference(clockView)
+            baseBottomMargin = lp.bottomMargin
+            extraBottomMargin = 0
+        } else if (lp.bottomMargin != baseBottomMargin + extraBottomMargin) {
+            baseBottomMargin = lp.bottomMargin
+            extraBottomMargin = 0
+        }
+        val naturalBoundary = if (widgetPosition != null) widgetPosition - extraBottomMargin else nativeBottom
+        val desiredExtra = NubiaClockBounds.extra(clockBottom, naturalBoundary, gap)
+        if (desiredExtra != extraBottomMargin) {
+            extraBottomMargin = desiredExtra
+            lp.bottomMargin = baseBottomMargin + desiredExtra
+            clockView.layoutParams = lp
+            clockView.requestLayout(); item.requestLayout(); view.requestLayout()
+            clearVisual()
+            statusText = "reflow requested; extra=$desiredExtra"
+            return
+        }
+        if (clockBottom > view.height || (widgetPosition != null && clockBottom + gap > widgetPosition)) {
+            clearVisual(); statusText = "waiting: native layout to fit clock"; return
+        }
+        replacement.pivotX = 0f; replacement.pivotY = 0f
+        replacement.scaleX = 1f; replacement.scaleY = 1f
+        replacement.layout(0, y, replacement.measuredWidth, clockBottom)
         replacement.visibility = View.VISIBLE
         targets.clear(); targets.addAll(all)
         suppressNative = true
         statusText = "active; native=${native.javaClass.simpleName}; clockParts=${nativeParts.size}; " +
-            "widgetBoundary=${widgetTop ?: -1}; replacement=${replacement.measuredWidth}x${replacement.measuredHeight}; scale=$scale"
+            "widgetTop=${widgetPosition ?: -1}; fingerTop=${fingerTop ?: -1}; extra=$extraBottomMargin; " +
+            "replacement=${replacement.measuredWidth}x${replacement.measuredHeight}"
     }
 
     private fun fieldView(owner: Any, name: String): View? = try {
         XposedHelpers.findField(owner.javaClass, name).get(owner) as? View
     } catch (_: Throwable) { null }
 
-    private fun firstWidgetTop(root: View, originY: Int): Int? {
-        var result: Int? = null
-        fun scan(view: View, depth: Int) {
-            if (depth > 16 || !view.isShown) return
-            if (view.javaClass.name.startsWith("com.zte.feature.keyguardwidget.")) {
-                if (view.height > 0) { val at = IntArray(2); view.getLocationOnScreen(at); val y = at[1] - originY; if (y >= 0) result = minOf(result ?: y, y) }
-                return
-            }
-            if (view is ViewGroup) for (i in 0 until view.childCount) scan(view.getChildAt(i), depth + 1)
+    private fun firstWidget(root: View): View? {
+        fun scan(view: View, depth: Int): View? {
+            if (depth > 16 || !view.isShown) return null
+            if (view.javaClass.name == "com.zte.feature.keyguardwidget.KeyguardWidgetContainer" && view.height > 0) return view
+            if (view is ViewGroup) for (i in 0 until view.childCount) scan(view.getChildAt(i), depth + 1)?.let { return it }
+            return null
         }
-        scan(root, 0)
-        return result
+        return scan(root, 0)
     }
 
+    private fun fingerprintTop(host: View, originY: Int): Int? {
+        try {
+            var current = feature.get()
+            val now = SystemClock.uptimeMillis()
+            if (current == null && now - lastFeatureSearch > 1000) {
+                lastFeatureSearch = now
+                val base = XposedHelpers.findClass("com.zte.base.Feature", host.javaClass.classLoader)
+                val registry = XposedHelpers.getStaticObjectField(base, "sFeatures") as? Map<*, *>
+                current = registry?.values?.firstOrNull { it?.javaClass?.name == "com.zte.feature.fingerprintlcd.FingerprintUnderLcdFeature" }
+                feature = WeakReference(current)
+            }
+            val icon = current?.let { fieldView(it, "mFingerprintIcon") }
+            if (icon != null && icon.isAttachedToWindow && icon.height > 0) {
+                val at = IntArray(2); icon.getLocationOnScreen(at)
+                if (at[1] > 0) return at[1] - originY
+            }
+        } catch (_: Throwable) { /* Some builds draw the fingerprint in another process. */ }
+        return null
+    }
+
+    private fun restoreMargin() {
+        val old = marginOwner.get()
+        val lp = old?.layoutParams as? ViewGroup.MarginLayoutParams
+        if (old != null && lp != null && extraBottomMargin != 0 && lp.bottomMargin == baseBottomMargin + extraBottomMargin) {
+            lp.bottomMargin = baseBottomMargin
+            old.layoutParams = lp
+            old.requestLayout()
+        }
+        marginOwner = WeakReference(null)
+        extraBottomMargin = 0
+    }
     fun refresh() { host.get()?.invalidate() }
-    private fun clear() {
+    private fun clearVisual() {
         if (suppressNative) targets.forEach { it.invalidate() }
         suppressNative = false
         targets.clear()
         replacement.visibility = View.GONE
     }
+    private fun clear() { clearVisual(); restoreMargin() }
     companion object {
         @Volatile private var statusText = "not installed"
         fun status() = "RedMagic lockscreen clock: $statusText."
