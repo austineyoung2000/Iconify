@@ -86,7 +86,8 @@ class QSTheme(context: Context) : ModPack(context) {
     private fun updateBrightness() = Xprefs.run {
         NubiaBrightness.update(getString(XposedKey.NUBIA_BRIGHTNESS_STYLE).toIntOrNull() ?: 0,
             getBoolean(XposedKey.NUBIA_BRIGHTNESS_COLORS), getBoolean(XposedKey.NUBIA_BRIGHTNESS_TWO_TONE),
-            getString(XposedKey.NUBIA_BRIGHTNESS_TRACK), getString(XposedKey.NUBIA_BRIGHTNESS_FILL), getString(XposedKey.NUBIA_BRIGHTNESS_SECOND))
+            getString(XposedKey.NUBIA_BRIGHTNESS_TRACK), getString(XposedKey.NUBIA_BRIGHTNESS_FILL), getString(XposedKey.NUBIA_BRIGHTNESS_SECOND),
+            getFloat(XposedKey.NUBIA_BRIGHTNESS_GLOW_INTENSITY).toInt(), getFloat(XposedKey.NUBIA_BRIGHTNESS_TRANSPARENCY).toInt())
     }
 
     private fun updateTileStyles() = Xprefs.run {

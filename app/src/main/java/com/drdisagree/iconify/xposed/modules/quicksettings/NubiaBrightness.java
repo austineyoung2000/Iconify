@@ -21,7 +21,7 @@ public final class NubiaBrightness {
     private static final Map<SeekBar, Boolean> observed = new WeakHashMap<>();
     private static final Map<GradientDrawable, Entry> leaves = new WeakHashMap<>();
     private static final Handler main = new Handler(Looper.getMainLooper());
-    private static boolean ready; private static int style, trackColor, fillColor, secondColor, draws; private static boolean colors, twoTone; private static String error="none";
+    private static boolean ready; private static int style, trackColor, fillColor, secondColor, draws, intensity=65, transparency=20; private static boolean colors, twoTone; private static String error="none";
     private static boolean main() { return Looper.myLooper()==Looper.getMainLooper(); }
     private static boolean sliderName(String n) { return n.equals(SLIDER)||n.equals(CC_SLIDER); }
     private static boolean owned(SeekBar slider) {
@@ -84,7 +84,7 @@ public final class NubiaBrightness {
                     NubiaQsOutlineRenderer.NativeDraw nativeDraw=drawable==d?()->XposedBridge.invokeOriginalMethod(p.method,p.thisObject,p.args):()->drawable.draw(canvas);
                     boolean rendered=false;
                     if(style==1||style==2) rendered=NubiaQsTileEffects.draw(style==1?1:3,canvas,drawable,view.getResources().getDisplayMetrics().density,()->eligible(entry,d),nativeDraw);
-                    else if(style==4||style==5) rendered=NubiaBrightnessNeonRenderer.draw(canvas,drawable,view.getResources().getDisplayMetrics().density,fillColor,style==5?secondColor:fillColor,65,fill?80:35,()->eligible(entry,d),nativeDraw);
+                    else if(style==4||style==5) rendered=NubiaBrightnessNeonRenderer.draw(canvas,drawable,view.getResources().getDisplayMetrics().density,fillColor,style==5?secondColor:fillColor,intensity,100-transparency,()->eligible(entry,d),nativeDraw);
                     else if(style==6) rendered=NubiaQsGlassRenderer.draw(canvas,drawable,view.getResources().getDisplayMetrics().density,fill?65:24,25,55,35,25,()->eligible(entry,d));
                     else if(style==3) {
                         RectF b=new RectF(drawable.getBounds());float h=Math.min(b.height(),4*view.getResources().getDisplayMetrics().density);Path path=new Path();path.addRoundRect(new RectF(b.left,b.centerY()-h/2,b.right,b.centerY()+h/2),h/2,h/2,Path.Direction.CW);int saved=canvas.save();try{canvas.clipPath(path);nativeDraw.draw();rendered=true;}finally{canvas.restoreToCount(saved);}
@@ -97,11 +97,11 @@ public final class NubiaBrightness {
         }catch(Throwable e){error="install: "+e.getClass().getSimpleName();}
     }
     private static int color(String s,int fallback){try{return Color.parseColor(s);}catch(Throwable e){return fallback;}}
-    public static void update(int selected,boolean enabled,boolean gradient,String track,String fill,String second) {
+    public static void update(int selected,boolean enabled,boolean gradient,String track,String fill,String second,int glowIntensity,int sliderTransparency) {
         int a=color(track,0xff808080),b=color(fill,0xff2196f3),c=color(second,0xff9c27b0);
-        main.post(()->{int next=Math.max(0,Math.min(6,selected));if(style==next&&colors==enabled&&twoTone==gradient&&trackColor==a&&fillColor==b&&secondColor==c)return;
-            style=next;colors=enabled;twoTone=gradient;trackColor=a;fillColor=b;secondColor=c;
+        main.post(()->{int next=Math.max(0,Math.min(6,selected)), glow=Math.max(0,Math.min(100,glowIntensity)), transparent=Math.max(0,Math.min(100,sliderTransparency));if(style==next&&colors==enabled&&twoTone==gradient&&trackColor==a&&fillColor==b&&secondColor==c&&intensity==glow&&transparency==transparent)return;
+            style=next;colors=enabled;twoTone=gradient;trackColor=a;fillColor=b;secondColor=c;intensity=glow;transparency=transparent;
             for(SeekBar v:new ArrayList<>(observed.keySet()))if(v!=null){observe(v);v.invalidate();}});
     }
-    public static String status(){return "RedMagic brightness: ready="+ready+"; style="+style+"; colors="+colors+"; sliders="+observed.size()+"; layers="+leaves.size()+"; draws="+draws+"; error="+error+".";}
+    public static String status(){return "RedMagic brightness: ready="+ready+"; style="+style+"; colors="+colors+"; glow="+intensity+"; transparency="+transparency+"; sliders="+observed.size()+"; layers="+leaves.size()+"; draws="+draws+"; error="+error+".";}
 }

@@ -103,6 +103,10 @@ val quickSettingsPreferences = preferenceScreen {
         colorPicker(key = XposedKey.NUBIA_BRIGHTNESS_FILL, title = stringRes("Progress / glow color"), isVisible = { it.getBoolean(XposedKey.NUBIA_BRIGHTNESS_COLORS) || it.getString(XposedKey.NUBIA_BRIGHTNESS_STYLE) in listOf("4", "5") })
         switch(key = XposedKey.NUBIA_BRIGHTNESS_TWO_TONE, title = stringRes("Two-color progress"), isVisible = { it.getBoolean(XposedKey.NUBIA_BRIGHTNESS_COLORS) })
         colorPicker(key = XposedKey.NUBIA_BRIGHTNESS_SECOND, title = stringRes("Second progress / glow color"), isVisible = { (it.getBoolean(XposedKey.NUBIA_BRIGHTNESS_COLORS) && it.getBoolean(XposedKey.NUBIA_BRIGHTNESS_TWO_TONE)) || it.getString(XposedKey.NUBIA_BRIGHTNESS_STYLE) == "5" })
+        slider(key = XposedKey.NUBIA_BRIGHTNESS_GLOW_INTENSITY, title = stringRes("Glow intensity"), min = 0f, max = 100f,
+            valueLabel = { "${it.roundToInt()}%" }, isVisible = { it.getString(XposedKey.NUBIA_BRIGHTNESS_STYLE) in listOf("4", "5") })
+        slider(key = XposedKey.NUBIA_BRIGHTNESS_TRANSPARENCY, title = stringRes("Slider transparency"), min = 0f, max = 100f,
+            valueLabel = { "${it.roundToInt()}%" }, isVisible = { it.getString(XposedKey.NUBIA_BRIGHTNESS_STYLE) in listOf("4", "5") })
     }
 
     category(title = stringRes(R.string.section_title_qs_margin)) {
