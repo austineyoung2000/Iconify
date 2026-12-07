@@ -30,13 +30,15 @@ class VolumePanel(context: Context) : ModPack(context) {
     private var showPercentage = false
     private var showWarning = true
     private var nubiaVolume = false
+    private var nubiaVolumeStyle = 0
 
     override fun updatePrefs(vararg key: String) {
         Xprefs.apply {
             showPercentage = getBoolean(XposedKey.VOLUME_PANEL_PERCENTAGE)
             showWarning = getBoolean(XposedKey.VOLUME_PANEL_SAFETY_WARNING)
+            nubiaVolumeStyle = getString(XposedKey.NUBIA_VOLUME_STYLE).toIntOrNull() ?: 0
         }
-        if (nubiaVolume) NubiaVolumePercentage.update(showPercentage)
+        if (nubiaVolume) { NubiaVolumePercentage.update(showPercentage); NubiaVolumeStyle.update(nubiaVolumeStyle) }
     }
 
     override fun handleLoadPackage(loadPackageParam: LoadPackageParam) {
@@ -45,6 +47,8 @@ class VolumePanel(context: Context) : ModPack(context) {
             ) != null && NubiaVolumePercentage.install(loadPackageParam.classLoader)) {
             nubiaVolume = true
             NubiaVolumePercentage.update(showPercentage)
+            NubiaVolumeStyle.install(loadPackageParam.classLoader)
+            NubiaVolumeStyle.update(nubiaVolumeStyle)
         } else showVolumePercentage()
         showSafetyWarning()
     }

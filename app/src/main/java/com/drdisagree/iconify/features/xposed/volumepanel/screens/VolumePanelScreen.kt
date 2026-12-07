@@ -1,5 +1,6 @@
 package com.drdisagree.iconify.features.xposed.volumepanel.screens
 
+import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -7,6 +8,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.drdisagree.iconify.R
 import com.drdisagree.iconify.core.preferences.PreferenceListener
 import com.drdisagree.iconify.core.preferences.PreferenceScreen
+import com.drdisagree.iconify.core.preferences.arrayRes
 import com.drdisagree.iconify.core.preferences.preferenceScreen
 import com.drdisagree.iconify.core.preferences.stringRes
 import com.drdisagree.iconify.core.ui.components.others.PreviewComposable
@@ -14,6 +16,11 @@ import com.drdisagree.iconify.data.keys.XposedKey
 import com.drdisagree.iconify.features.common.viewmodels.SystemActionViewModel
 
 val volumePanelPreferences = preferenceScreen {
+    if (Build.DEVICE.equals("NX809J", true) || Build.MODEL.equals("NX809J", true)) category(title = stringRes("Volume styles")) {
+        listPref(key = XposedKey.NUBIA_VOLUME_STYLE, title = stringRes("Slider style"),
+            entries = arrayRes(listOf("Stock", "Outline", "Gradient", "Neumorph", "Neumorph Outline", "Double Layer", "Shaded Layer")),
+            entryValues = arrayRes(listOf("0", "1", "2", "3", "4", "5", "6")))
+    }
     category {
         switch(
             key = XposedKey.VOLUME_PANEL_PERCENTAGE,
