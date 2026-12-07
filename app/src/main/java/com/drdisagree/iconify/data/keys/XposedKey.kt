@@ -3,6 +3,8 @@ package com.drdisagree.iconify.data.keys
 enum class XposedKey(override val default: Any?) : Key {
     // RedMagic Home icon-pack fallback
     NUBIA_HOME_ICON_PACK(0),
+    NUBIA_NOTIFICATION_NEON("#FF2196F3|#FF9C27B0|60|20"),
+    NUBIA_NOTIFICATION_DUAL_NEON("#FF2196F3|#FF9C27B0|60|20"),
     NUBIA_QS_SMALL_STYLE("0"),
     NUBIA_QS_LARGE_STYLE("0"),
     NUBIA_QS_SMALL_ACTIVE_GLOW("0"),

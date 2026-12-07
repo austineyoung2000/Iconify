@@ -57,7 +57,9 @@ fun NotificationCard(
     notification: NotificationPreview,
     isSelected: Boolean,
     onClick: () -> Unit,
-    onActionClick: (NotificationPreview) -> Unit
+    onActionClick: (NotificationPreview) -> Unit,
+    extraContent: (@Composable () -> Unit)? = null,
+    onDisable: (() -> Unit)? = null
 ) {
     Card(
         modifier = Modifier
@@ -183,6 +185,8 @@ fun NotificationCard(
             }
 
             AnimatedVisibility(visible = isSelected) {
+                Column {
+                extraContent?.invoke()
                 Button(
                     onClick = withHaptic { onActionClick(notification) },
                     shapes = ButtonDefaults.shapes(),
@@ -190,11 +194,11 @@ fun NotificationCard(
                         .fillMaxWidth()
                         .padding(top = 16.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = if (notification.isApplied)
+                        containerColor = if (notification.isApplied && onDisable == null)
                             MaterialTheme.colorScheme.errorContainer
                         else
                             MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = if (notification.isApplied)
+                        contentColor = if (notification.isApplied && onDisable == null)
                             MaterialTheme.colorScheme.onErrorContainer
                         else
                             MaterialTheme.colorScheme.onPrimaryContainer
@@ -202,10 +206,17 @@ fun NotificationCard(
                 ) {
                     Text(
                         stringResource(
-                            if (notification.isApplied) R.string.btn_disable
+                            if (notification.isApplied && onDisable == null) R.string.btn_disable
                             else R.string.btn_apply
                         )
                     )
+                }
+                if (notification.isApplied && onDisable != null) {
+                    Button(onClick = withHaptic { onDisable() }, modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.errorContainer, contentColor = MaterialTheme.colorScheme.onErrorContainer)) {
+                        Text(stringResource(R.string.btn_disable))
+                    }
+                }
                 }
             }
         }

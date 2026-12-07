@@ -1,5 +1,6 @@
 package com.drdisagree.iconify.features.home.notification.screens
 
+import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -32,6 +33,7 @@ import com.drdisagree.iconify.core.ui.components.scaffolds.AppScaffold
 import com.drdisagree.iconify.data.models.NotificationPreview
 import com.drdisagree.iconify.features.common.models.UiText
 import com.drdisagree.iconify.features.home.notification.components.NotificationCard
+import com.drdisagree.iconify.features.home.notification.components.NeonNotificationCard
 import com.drdisagree.iconify.features.home.notification.viewmodels.NotificationViewModel
 
 private val notificationList = listOf(
@@ -127,7 +129,12 @@ private val notificationList = listOf(
 @Composable
 fun NotificationScreen(notificationViewModel: NotificationViewModel = hiltViewModel()) {
     val scrollState = rememberScrollState()
-    val notifications by rememberSaveable { mutableStateOf(notificationList) }
+    val notifications = rememberSaveable {
+        notificationList + if (Build.DEVICE.equals("NX809J", true) || Build.MODEL.equals("NX809J", true)) listOf(
+            NotificationPreview(id = "21", title = UiText.Text("Neon"), notificationStyle = R.drawable.preview_notification_neon),
+            NotificationPreview(id = "22", title = UiText.Text("Dual Neon"), notificationStyle = R.drawable.preview_notification_dual_neon)
+        ) else emptyList()
+    }
     val notificationStyle by notificationViewModel.notificationStyle.collectAsStateWithLifecycle()
     var expandedPackId by rememberSaveable { mutableStateOf<String?>(null) }
     val isApplying by notificationViewModel.isLoading.collectAsStateWithLifecycle()
@@ -167,7 +174,16 @@ fun NotificationScreen(notificationViewModel: NotificationViewModel = hiltViewMo
                 notifications.forEach { notification ->
                     val isApplied = notificationStyle == notification.id
 
-                    NotificationCard(
+                    if (notification.id == "21" || notification.id == "22") {
+                        NeonNotificationCard(
+                            notification = notification.copy(isApplied = isApplied),
+                            isSelected = expandedPackId == notification.id,
+                            initial = notificationViewModel.neonSettings(notification.id),
+                            onClick = { expandedPackId = if (expandedPackId == notification.id) null else notification.id },
+                            onApply = { notificationViewModel.applyNeon(notification.id, it) },
+                            onDisable = { notificationViewModel.togglePack(notification.id) }
+                        )
+                    } else NotificationCard(
                         notification = notification.copy(isApplied = isApplied),
                         isSelected = expandedPackId == notification.id,
                         onClick = {

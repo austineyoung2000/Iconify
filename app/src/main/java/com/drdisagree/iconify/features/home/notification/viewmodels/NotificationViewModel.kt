@@ -51,6 +51,24 @@ class NotificationViewModel @Inject constructor(
         _notificationStyle.value = RPrefs.getString(prefKey)!!
     }
 
+    fun neonSettings(id: String): String = RPrefs.getString(
+        if (id == "22") XposedKey.NUBIA_NOTIFICATION_DUAL_NEON else XposedKey.NUBIA_NOTIFICATION_NEON
+    ) ?: "#FF2196F3|#FF9C27B0|60|20"
+
+    fun applyNeon(id: String, settings: String) {
+        if (id != "21" && id != "22") return
+        viewModelScope.launch(Dispatchers.IO) {
+            if (_isLoading.value) return@launch
+            _isLoading.value = true
+            OverlayUtils.disableOverlay("IconifyComponent$category.overlay")
+            val key = if (id == "22") XposedKey.NUBIA_NOTIFICATION_DUAL_NEON else XposedKey.NUBIA_NOTIFICATION_NEON
+            RPrefs.prefs.edit().putString(key.name, settings).putString(prefKey.name, id).apply()
+            _notificationStyle.value = id
+            _isLoading.value = false
+            _uiEvent.emit(ToastUiEvent.Applied)
+        }
+    }
+
     fun togglePack(packId: String) {
         viewModelScope.launch(Dispatchers.IO) {
             if (_isLoading.value) return@launch

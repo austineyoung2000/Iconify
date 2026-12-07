@@ -47,6 +47,7 @@ class QSTheme(context: Context) : ModPack(context) {
     @Volatile private var lastIconPack = -1
     @Volatile private var lastWifiStyle = -1
     @Volatile private var lastNotificationStyle = -1
+    @Volatile private var lastNotificationNeon = ""
     private val iconWorker = java.util.concurrent.Executors.newSingleThreadExecutor()
 
     override fun updatePrefs(vararg key: String) {
@@ -93,10 +94,16 @@ class QSTheme(context: Context) : ModPack(context) {
     }
 
     private fun updateNubiaNotification() {
-        val selected = nubiaNotificationStyle.coerceIn(0, 20)
-        if (selected == lastNotificationStyle) return
+        val selected = nubiaNotificationStyle.coerceIn(0, 22)
+        val neon = when (selected) {
+            21 -> Xprefs.getString(XposedKey.NUBIA_NOTIFICATION_NEON)
+            22 -> Xprefs.getString(XposedKey.NUBIA_NOTIFICATION_DUAL_NEON)
+            else -> ""
+        }
+        if (selected == lastNotificationStyle && neon == lastNotificationNeon) return
         lastNotificationStyle = selected
-        Handler(Looper.getMainLooper()).post { if (lastNotificationStyle == selected) NubiaNotificationStyle.update(selected) }
+        lastNotificationNeon = neon
+        Handler(Looper.getMainLooper()).post { if (lastNotificationStyle == selected && lastNotificationNeon == neon) NubiaNotificationStyle.update(selected, neon) }
     }
 
     private fun updateNubiaIcons() {

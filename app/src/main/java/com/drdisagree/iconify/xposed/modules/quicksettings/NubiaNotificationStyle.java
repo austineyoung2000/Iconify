@@ -25,6 +25,7 @@ public final class NubiaNotificationStyle {
     private static boolean ready;
     private static int style, draws, shadowOutlines, lastMode = -1, resourceId;
     private static boolean shadowReady;
+    private static String neonConfig = "";
     private static String error = "none";
     private NubiaNotificationStyle() { }
     public static void install(Context context, ClassLoader loader) {
@@ -44,10 +45,16 @@ public final class NubiaNotificationStyle {
                         Drawable nativeBg = (Drawable) p.args[1];
                         int mode = view.getResources().getConfiguration().uiMode;
                         if (lastMode != mode) { lastMode = mode; artwork.clear(); }
-                        if (resourceId == 0) resourceId = app.getResources().getIdentifier("nubia_notification_" + style, "drawable", BuildConfig.APPLICATION_ID);
-                        if (resourceId == 0) { error = "missing artwork"; return; }
                         Drawable art = artwork.get(view);
-                        if (art == null) { art = app.getDrawable(resourceId).mutate(); artwork.put(view, art); }
+                        if (art == null) {
+                            if (style >= 21) art = new NubiaNotificationNeon(view.getResources(), style == 22, neonConfig);
+                            else {
+                                if (resourceId == 0) resourceId = app.getResources().getIdentifier("nubia_notification_" + style, "drawable", BuildConfig.APPLICATION_ID);
+                                if (resourceId == 0) { error = "missing artwork"; return; }
+                                art = app.getDrawable(resourceId).mutate();
+                            }
+                            artwork.put(view, art);
+                        }
                         // Keep SystemUI's own bounds, expansion and clipping logic,
                         // but let it draw the selected background in place of the
                         // stock rectangular fill. Other drawables (including blur)
@@ -97,9 +104,9 @@ public final class NubiaNotificationStyle {
         }
         return false;
     }
-    public static void update(int selected) {
+    public static void update(int selected, String config) {
         if (Looper.myLooper() != Looper.getMainLooper()) return;
-        style = Math.max(0, Math.min(20, selected)); draws = 0; resourceId = 0; artwork.clear();
+        style = Math.max(0, Math.min(22, selected)); neonConfig = config == null ? "" : config; draws = 0; resourceId = 0; artwork.clear();
         for (View view : new ArrayList<>(observed.keySet())) {
             view.invalidate();
             try {
