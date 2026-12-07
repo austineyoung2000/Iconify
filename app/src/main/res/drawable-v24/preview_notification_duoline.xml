@@ -5,20 +5,20 @@
         <shape android:shape="rectangle">
             <solid android:color="@color/holo_blue_dark" />
             <corners
-                android:bottomLeftRadius="@dimen/preview_notification_corner_radius"
-                android:bottomRightRadius="@dimen/preview_notification_corner_radius"
-                android:topLeftRadius="@dimen/preview_notification_corner_radius"
-                android:topRightRadius="@dimen/preview_notification_corner_radius" />
+                android:bottomLeftRadius="12dp"
+                android:bottomRightRadius="12dp"
+                android:topLeftRadius="12dp"
+                android:topRightRadius="12dp" />
         </shape>
     </item>
     <item android:bottom="6dp">
         <shape android:shape="rectangle">
             <solid android:color="@color/holo_blue_light" />
             <corners
-                android:bottomLeftRadius="@dimen/preview_notification_corner_radius"
-                android:bottomRightRadius="@dimen/preview_notification_corner_radius"
-                android:topLeftRadius="@dimen/preview_notification_corner_radius"
-                android:topRightRadius="@dimen/preview_notification_corner_radius" />
+                android:bottomLeftRadius="12dp"
+                android:bottomRightRadius="12dp"
+                android:topLeftRadius="12dp"
+                android:topRightRadius="12dp" />
         </shape>
     </item>
     <item
@@ -26,7 +26,7 @@
         android:top="4dp">
         <shape android:shape="rectangle">
             <solid android:color="@color/offStateColor" />
-            <corners android:radius="@dimen/preview_notification_corner_radius" />
+            <corners android:radius="12dp" />
         </shape>
     </item>
 </ripple>

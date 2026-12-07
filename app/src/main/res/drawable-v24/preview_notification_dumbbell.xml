@@ -7,7 +7,7 @@
                 android:angle="0.0"
                 android:endColor="@color/holo_blue_dark"
                 android:startColor="@color/holo_blue_light" />
-            <corners android:radius="24dp" />
+            <corners android:radius="12dp" />
         </shape>
     </item>
     <item
@@ -15,20 +15,20 @@
         android:top="4.0dp">
         <shape android:shape="rectangle">
             <solid android:color="@color/offStateColor" />
-            <corners android:radius="24dp" />
+            <corners android:radius="12dp" />
         </shape>
     </item>
     <item android:gravity="start|center">
         <shape android:shape="rectangle">
             <solid android:color="@color/offStateColor" />
-            <corners android:radius="22dp" />
+            <corners android:radius="11dp" />
             <size android:width="120dp" />
         </shape>
     </item>
     <item android:gravity="end|center">
         <shape android:shape="rectangle">
             <solid android:color="@color/offStateColor" />
-            <corners android:radius="22dp" />
+            <corners android:radius="11dp" />
             <size android:width="120dp" />
         </shape>
     </item>

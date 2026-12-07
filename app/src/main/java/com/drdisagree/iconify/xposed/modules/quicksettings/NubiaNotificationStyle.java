@@ -3,6 +3,8 @@ package com.drdisagree.iconify.xposed.modules.quicksettings;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Outline;
+import android.graphics.Path;
+import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
 import android.os.Looper;
 import android.view.View;
@@ -24,7 +26,7 @@ public final class NubiaNotificationStyle {
     private static Context app;
     private static boolean ready;
     private static int style, draws, shadowOutlines, lastMode = -1, resourceId;
-    private static boolean shadowReady;
+    private static boolean shadowReady, cornerReady;
     private static String neonConfig = "";
     private static String error = "none";
     private NubiaNotificationStyle() { }
@@ -70,6 +72,7 @@ public final class NubiaNotificationStyle {
             });
             ready = true;
             installShadow(loader);
+            installCorners(loader);
         } catch (Throwable e) { error = e.getClass().getSimpleName(); }
     }
     private static void installShadow(ClassLoader loader) {
@@ -84,9 +87,14 @@ public final class NubiaNotificationStyle {
                                 || XposedHelpers.getObjectField(wrapper, "mFakeShadow") != shadow) return;
                         int width = wrapper.getWidth(), height = shadow.getHeight();
                         if (width <= 0 || height <= 0) return;
-                        float radius = Math.min(24f * wrapper.getResources().getDisplayMetrics().density, Math.min(width, height) / 2f);
+                        float density = wrapper.getResources().getDisplayMetrics().density;
+                        float radius = Math.min(NubiaNotificationCorners.radiusDp(style) * density, Math.min(width, height) / 2f);
                         float alpha = outline.getAlpha();
-                        outline.setRoundRect(0, 0, width, height, radius);
+                        if(style==9){
+                            float small=Math.min(7f*density,Math.min(width,height)/2f);
+                            float[] corners={radius,radius,small,small,radius,radius,small,small};
+                            Path path=new Path();path.addRoundRect(new RectF(0,0,width,height),corners,Path.Direction.CW);outline.setPath(path);
+                        } else outline.setRoundRect(0, 0, width, height, radius);
                         outline.setAlpha(alpha);
                         shadowOutlines++;
                     } catch (Throwable e) { error = "shadow: " + e.getClass().getSimpleName(); }
@@ -95,23 +103,42 @@ public final class NubiaNotificationStyle {
             shadowReady = true;
         } catch (Throwable ignored) { shadowReady = false; }
     }
-    private static boolean eligible(View view) {
-        if (!view.isAttachedToWindow()) return false;
+    private static void installCorners(ClassLoader loader){
+        ArrayList<XC_MethodHook.Unhook> hooks=new ArrayList<>();
+        try{
+            for(String name:new String[]{"ExpandableOutlineView","ActivatableNotificationView","ExpandableNotificationRow"}){
+                Class<?> cls=XposedHelpers.findClass("com.android.systemui.statusbar.notification.row."+name,loader);
+                for(String method:new String[]{"getTopCornerRadius","getBottomCornerRadius"})hooks.add(XposedBridge.hookMethod(cls.getDeclaredMethod(method),new XC_MethodHook(){
+                    @Override protected void afterHookedMethod(MethodHookParam p){
+                        if(style==0||style==20||p.hasThrowable()||Looper.myLooper()!=Looper.getMainLooper()||!(p.thisObject instanceof View v)||!v.getClass().getName().equals(ROW)||!(p.getResult() instanceof Number result))return;
+                        float original=result.floatValue(),limit=NubiaNotificationCorners.clipRadiusDp(style)*v.getResources().getDisplayMetrics().density;
+                        if(Float.isFinite(original)&&Float.isFinite(limit)&&original>limit)p.setResult(limit);
+                    }
+                }));
+            }
+            cornerReady=true;
+        }catch(Throwable ignored){for(var hook:hooks)try{hook.unhook();}catch(Throwable ignored2){}cornerReady=false;}
+    }
+    private static View notificationRow(View view) {
+        if (!view.isAttachedToWindow()) return null;
         ViewParent parent = view.getParent();
         for (int i = 0; i < 12 && parent instanceof View; i++, parent = parent.getParent()) {
             View owner = (View) parent;
-            if (owner.getClass().getName().equals(ROW)) return XposedHelpers.getObjectField(owner, "mBackgroundNormal") == view;
+            if (owner.getClass().getName().equals(ROW)) return XposedHelpers.getObjectField(owner, "mBackgroundNormal") == view ? owner : null;
         }
-        return false;
+        return null;
     }
+    private static boolean eligible(View view) { return notificationRow(view)!=null; }
     public static void update(int selected, String config) {
         if (Looper.myLooper() != Looper.getMainLooper()) return;
         style = Math.max(0, Math.min(22, selected)); neonConfig = config == null ? "" : config; draws = 0; resourceId = 0; artwork.clear();
         for (View view : new ArrayList<>(observed.keySet())) {
             view.invalidate();
             try {
-                ViewParent parent = view.getParent();
-                if (parent instanceof View owner && owner.getClass().getName().equals(ROW)) {
+                View owner = notificationRow(view);
+                if (owner != null) {
+                    // Recompute row clipping immediately when switching styles or restoring stock.
+                    try { XposedHelpers.callMethod(owner,"applyRoundnessAndInvalidate"); } catch(Throwable ignored) { owner.invalidate();owner.invalidateOutline(); }
                     Object container = XposedHelpers.getObjectField(owner, "mFakeShadow");
                     Object shadow = XposedHelpers.getObjectField(container, "mFakeShadow");
                     if (shadow instanceof View v) v.invalidateOutline();
@@ -119,5 +146,5 @@ public final class NubiaNotificationStyle {
             } catch (Throwable ignored) { }
         }
     }
-    public static String status() { return "RedMagic notification style: ready=" + ready + "; style=" + style + "; draws=" + draws + "; rounded shadow=" + shadowReady + "/" + shadowOutlines + "; error=" + error + "."; }
+    public static String status() { return "RedMagic notification style: ready=" + ready + "; style=" + style + "; draws=" + draws + "; styled shadow=" + shadowReady + "/" + shadowOutlines + "; corner hook=" + cornerReady + "; error=" + error + "."; }
 }

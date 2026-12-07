@@ -3,7 +3,7 @@
     <item>
         <shape android:shape="rectangle">
             <solid android:color="@color/offStateColor" />
-            <corners android:radius="24dp" />
+            <corners android:radius="12dp" />
         </shape>
     </item>
     <item>
@@ -13,7 +13,7 @@
                 android:centerColor="#00000000"
                 android:endColor="#00000000"
                 android:startColor="@color/shadow" />
-            <corners android:radius="24dp" />
+            <corners android:radius="12dp" />
         </shape>
     </item>
     <item
@@ -23,7 +23,7 @@
         android:top="4.0dp">
         <shape android:shape="rectangle">
             <solid android:color="@color/offStateColor" />
-            <corners android:radius="20dp" />
+            <corners android:radius="10dp" />
         </shape>
     </item>
     <item
@@ -37,7 +37,7 @@
                 android:centerColor="#00000000"
                 android:endColor="#00000000"
                 android:startColor="@color/shadow" />
-            <corners android:radius="20dp" />
+            <corners android:radius="10dp" />
         </shape>
     </item>
 </layer-list>

@@ -26,7 +26,7 @@ final class NubiaNotificationNeon extends Drawable {
         transparency = number(parts, 3, 20);
         boolean dark = (resources.getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         card.setColor(dark ? 0xff303030 : Color.WHITE);
-        card.setCornerRadius(24f * density);
+        card.setCornerRadius(NubiaNotificationCorners.radiusDp(dual ? 22 : 21) * density);
     }
     private static int color(String[] parts, int index, int fallback) {
         try { return Color.parseColor(parts[index]); } catch (Exception e) { return fallback; }

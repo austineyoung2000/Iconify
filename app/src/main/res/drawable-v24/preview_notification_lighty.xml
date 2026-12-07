@@ -7,7 +7,7 @@
                 android:angle="315.0"
                 android:endColor="@color/holo_blue_dark"
                 android:startColor="@color/holo_blue_light" />
-            <corners android:radius="24dp" />
+            <corners android:radius="12dp" />
         </shape>
     </item>
     <item
@@ -19,7 +19,7 @@
             <gradient
                 android:endColor="#B3FFFFFF"
                 android:startColor="#99FFFFFF" />
-            <corners android:radius="22dp" />
+            <corners android:radius="11dp" />
         </shape>
     </item>
 </ripple>

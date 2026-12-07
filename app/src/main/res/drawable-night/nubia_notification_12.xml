@@ -16,7 +16,7 @@
         android:top="6dp">
         <shape android:shape="rectangle">
             <solid android:color="#ff303030" />
-            <corners android:radius="24dp" />
+            <corners android:radius="8dp" />
         </shape>
     </item>
     <item
@@ -24,7 +24,7 @@
         android:start="120dp">
         <shape android:shape="rectangle">
             <solid android:color="#ff303030" />
-            <corners android:radius="24dp" />
+            <corners android:radius="8dp" />
         </shape>
     </item>
     <item
@@ -35,7 +35,7 @@
                 android:angle="0.0"
                 android:endColor="@android:color/holo_blue_dark"
                 android:startColor="@android:color/holo_blue_light" />
-            <corners android:radius="20dp" />
+            <corners android:radius="6.67dp" />
             <size
                 android:width="70dp"
                 android:height="3dp" />
@@ -49,7 +49,7 @@
                 android:angle="0.0"
                 android:endColor="@android:color/holo_blue_dark"
                 android:startColor="@android:color/holo_blue_light" />
-            <corners android:radius="20dp" />
+            <corners android:radius="6.67dp" />
             <size
                 android:width="70dp"
                 android:height="3dp" />

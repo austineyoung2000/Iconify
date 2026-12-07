@@ -4,13 +4,13 @@
     <item>
         <shape android:shape="rectangle">
             <solid android:color="@color/colorContainer" />
-            <corners android:radius="@dimen/preview_notification_corner_radius" />
+            <corners android:radius="12dp" />
         </shape>
     </item>
     <item>
         <shape android:shape="rectangle">
             <solid android:color="@color/colorContainerOverlay" />
-            <corners android:radius="@dimen/preview_notification_corner_radius" />
+            <corners android:radius="12dp" />
         </shape>
     </item>
 </ripple>

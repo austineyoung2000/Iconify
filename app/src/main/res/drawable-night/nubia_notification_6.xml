@@ -20,10 +20,10 @@
                 android:endColor="@android:color/holo_blue_dark"
                 android:startColor="@android:color/holo_blue_light" />
             <corners
-                android:bottomLeftRadius="24dp"
-                android:bottomRightRadius="24dp"
-                android:topLeftRadius="20dp"
-                android:topRightRadius="20dp" />
+                android:bottomLeftRadius="12dp"
+                android:bottomRightRadius="12dp"
+                android:topLeftRadius="10dp"
+                android:topRightRadius="10dp" />
         </shape>
     </item>
     <item
@@ -32,10 +32,10 @@
         <shape android:shape="rectangle">
             <solid android:color="#40000000" />
             <corners
-                android:bottomLeftRadius="24dp"
-                android:bottomRightRadius="24dp"
-                android:topLeftRadius="20dp"
-                android:topRightRadius="20dp" />
+                android:bottomLeftRadius="12dp"
+                android:bottomRightRadius="12dp"
+                android:topLeftRadius="10dp"
+                android:topRightRadius="10dp" />
         </shape>
     </item>
     <item
@@ -48,10 +48,10 @@
                 android:endColor="@android:color/holo_blue_dark"
                 android:startColor="@android:color/holo_blue_light" />
             <corners
-                android:bottomLeftRadius="24dp"
-                android:bottomRightRadius="24dp"
-                android:topLeftRadius="20dp"
-                android:topRightRadius="20dp" />
+                android:bottomLeftRadius="12dp"
+                android:bottomRightRadius="12dp"
+                android:topLeftRadius="10dp"
+                android:topRightRadius="10dp" />
         </shape>
     </item>
     <item
@@ -61,16 +61,16 @@
         <shape android:shape="rectangle">
             <solid android:color="#1A000000" />
             <corners
-                android:bottomLeftRadius="24dp"
-                android:bottomRightRadius="24dp"
-                android:topLeftRadius="20dp"
-                android:topRightRadius="20dp" />
+                android:bottomLeftRadius="12dp"
+                android:bottomRightRadius="12dp"
+                android:topLeftRadius="10dp"
+                android:topRightRadius="10dp" />
         </shape>
     </item>
     <item android:bottom="8dp">
         <shape android:shape="rectangle">
             <solid android:color="#ff303030" />
-            <corners android:radius="24dp" />
+            <corners android:radius="12dp" />
         </shape>
     </item>
 </ripple>
