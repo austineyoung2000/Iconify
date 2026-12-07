@@ -2,6 +2,7 @@ package com.drdisagree.iconify.xposed.modules.quicksettings;
 
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.Outline;
 import android.graphics.drawable.Drawable;
 import android.os.Looper;
 import android.view.View;
@@ -22,7 +23,8 @@ public final class NubiaNotificationStyle {
     private static final Map<View, Drawable> artwork = new WeakHashMap<>();
     private static Context app;
     private static boolean ready;
-    private static int style, draws, lastMode = -1, resourceId;
+    private static int style, draws, shadowOutlines, lastMode = -1, resourceId;
+    private static boolean shadowReady;
     private static String error = "none";
     private NubiaNotificationStyle() { }
     public static void install(Context context, ClassLoader loader) {
@@ -60,7 +62,31 @@ public final class NubiaNotificationStyle {
                 }
             });
             ready = true;
+            installShadow(loader);
         } catch (Throwable e) { error = e.getClass().getSimpleName(); }
+    }
+    private static void installShadow(ClassLoader loader) {
+        try {
+            Class<?> provider = XposedHelpers.findClass("com.android.systemui.statusbar.notification.FakeShadowView$1", loader);
+            XposedBridge.hookMethod(provider.getDeclaredMethod("getOutline", View.class, Outline.class), new XC_MethodHook() {
+                @Override protected void afterHookedMethod(MethodHookParam p) {
+                    if (style == 0 || p.hasThrowable() || Looper.myLooper() != Looper.getMainLooper() || !(p.args[0] instanceof View shadow) || !(p.args[1] instanceof Outline outline)) return;
+                    try {
+                        Object container = XposedHelpers.getObjectField(p.thisObject, "this$0");
+                        if (!(container instanceof View wrapper) || !(wrapper.getParent() instanceof View owner) || !owner.getClass().getName().equals(ROW)
+                                || XposedHelpers.getObjectField(wrapper, "mFakeShadow") != shadow) return;
+                        int width = wrapper.getWidth(), height = shadow.getHeight();
+                        if (width <= 0 || height <= 0) return;
+                        float radius = Math.min(24f * wrapper.getResources().getDisplayMetrics().density, Math.min(width, height) / 2f);
+                        float alpha = outline.getAlpha();
+                        outline.setRoundRect(0, 0, width, height, radius);
+                        outline.setAlpha(alpha);
+                        shadowOutlines++;
+                    } catch (Throwable e) { error = "shadow: " + e.getClass().getSimpleName(); }
+                }
+            });
+            shadowReady = true;
+        } catch (Throwable ignored) { shadowReady = false; }
     }
     private static boolean eligible(View view) {
         if (!view.isAttachedToWindow()) return false;
@@ -74,7 +100,17 @@ public final class NubiaNotificationStyle {
     public static void update(int selected) {
         if (Looper.myLooper() != Looper.getMainLooper()) return;
         style = Math.max(0, Math.min(20, selected)); draws = 0; resourceId = 0; artwork.clear();
-        for (View view : new ArrayList<>(observed.keySet())) view.invalidate();
+        for (View view : new ArrayList<>(observed.keySet())) {
+            view.invalidate();
+            try {
+                ViewParent parent = view.getParent();
+                if (parent instanceof View owner && owner.getClass().getName().equals(ROW)) {
+                    Object container = XposedHelpers.getObjectField(owner, "mFakeShadow");
+                    Object shadow = XposedHelpers.getObjectField(container, "mFakeShadow");
+                    if (shadow instanceof View v) v.invalidateOutline();
+                }
+            } catch (Throwable ignored) { }
+        }
     }
-    public static String status() { return "RedMagic notification style: ready=" + ready + "; style=" + style + "; draws=" + draws + "; error=" + error + "."; }
+    public static String status() { return "RedMagic notification style: ready=" + ready + "; style=" + style + "; draws=" + draws + "; rounded shadow=" + shadowReady + "/" + shadowOutlines + "; error=" + error + "."; }
 }

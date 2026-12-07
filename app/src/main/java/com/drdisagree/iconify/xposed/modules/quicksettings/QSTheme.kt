@@ -85,9 +85,9 @@ class QSTheme(context: Context) : ModPack(context) {
     private fun updateTileStyles() = Xprefs.run {
         fun number(key: XposedKey) = getString(key).toIntOrNull() ?: 0
         NubiaQsTileStyles.update(
-            intArrayOf(number(XposedKey.NUBIA_QS_SMALL_STYLE), number(XposedKey.NUBIA_QS_SMALL_ACTIVE_GLOW), number(XposedKey.NUBIA_QS_SMALL_INACTIVE_GLOW), getFloat(XposedKey.NUBIA_QS_SMALL_GLOW_INTENSITY).toInt(), getFloat(XposedKey.NUBIA_QS_SMALL_FILL_OPACITY).toInt()),
+            intArrayOf(number(XposedKey.NUBIA_QS_SMALL_STYLE), if (getBoolean(XposedKey.NUBIA_QS_SMALL_NEON_ACTIVE)) 1 else 0, if (getBoolean(XposedKey.NUBIA_QS_SMALL_NEON_INACTIVE)) 1 else 0, getFloat(XposedKey.NUBIA_QS_SMALL_GLOW_INTENSITY).toInt(), getFloat(XposedKey.NUBIA_QS_SMALL_FILL_OPACITY).toInt()),
             getString(XposedKey.NUBIA_QS_SMALL_GLOW_PRIMARY), getString(XposedKey.NUBIA_QS_SMALL_GLOW_INACTIVE_COLOR), getString(XposedKey.NUBIA_QS_SMALL_GLOW_SECONDARY),
-            intArrayOf(number(XposedKey.NUBIA_QS_LARGE_STYLE), number(XposedKey.NUBIA_QS_LARGE_ACTIVE_GLOW), number(XposedKey.NUBIA_QS_LARGE_INACTIVE_GLOW), getFloat(XposedKey.NUBIA_QS_LARGE_GLOW_INTENSITY).toInt(), getFloat(XposedKey.NUBIA_QS_LARGE_FILL_OPACITY).toInt()),
+            intArrayOf(number(XposedKey.NUBIA_QS_LARGE_STYLE), if (getBoolean(XposedKey.NUBIA_QS_LARGE_NEON_ACTIVE)) 1 else 0, if (getBoolean(XposedKey.NUBIA_QS_LARGE_NEON_INACTIVE)) 1 else 0, getFloat(XposedKey.NUBIA_QS_LARGE_GLOW_INTENSITY).toInt(), getFloat(XposedKey.NUBIA_QS_LARGE_FILL_OPACITY).toInt()),
             getString(XposedKey.NUBIA_QS_LARGE_GLOW_PRIMARY), getString(XposedKey.NUBIA_QS_LARGE_GLOW_INACTIVE_COLOR), getString(XposedKey.NUBIA_QS_LARGE_GLOW_SECONDARY)
         )
     }
