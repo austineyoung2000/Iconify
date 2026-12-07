@@ -395,7 +395,7 @@ class ImportExportViewModel @Inject constructor(
                             .bufferedReader(Charsets.UTF_8)
                             .readLines()
                             .map { it.trim() }
-                            .filter { it.isNotBlank() }
+                            .filter { it.isNotBlank() && it != "IconifyComponentSIS.overlay" }
 
                         if (overlayNames.isNotEmpty()) {
                             overlayNames.forEach { name -> commands.add(enableOverlayCmd(name)) }
@@ -543,7 +543,6 @@ class ImportExportViewModel @Inject constructor(
         OnDemandOverlays("WIFI", CustomizationKey.WIFI_ICON_STYLE, SYSTEMUI_PACKAGE),
         OnDemandOverlays("NFN", CustomizationKey.NOTIFICATION_STYLE, SYSTEMUI_PACKAGE),
         OnDemandOverlays("TSTFRM", CustomizationKey.TOAST_FRAME_STYLE, FRAMEWORK_PACKAGE),
-        OnDemandOverlays("SIS", CustomizationKey.ICON_SHAPE_STYLE, FRAMEWORK_PACKAGE),
     )
 
     companion object {

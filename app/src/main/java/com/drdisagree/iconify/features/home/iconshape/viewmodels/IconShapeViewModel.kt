@@ -45,6 +45,8 @@ class IconShapeViewModel @Inject constructor() : ViewModel() {
     }
 
     fun togglePack(packId: String) {
+        // Temporarily unavailable while launcher customization is deferred.
+        if (!ICON_SHAPE_ENABLED) return
         viewModelScope.launch(Dispatchers.IO) {
             if (_isLoading.value) return@launch
 
@@ -87,5 +89,9 @@ class IconShapeViewModel @Inject constructor() : ViewModel() {
                 _uiEvent.emit(ToastUiEvent.Error)
             }
         }
+    }
+
+    private companion object {
+        const val ICON_SHAPE_ENABLED = false
     }
 }

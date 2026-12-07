@@ -43,6 +43,7 @@ class QSTheme(context: Context) : ModPack(context) {
     private var nubiaIconPack = 0
     private var nubiaWifiStyle = 0
     private var nubiaNotificationStyle = 0
+    private var nubiaToastStyle = 0
     @Volatile private var lastIconPack = -1
     @Volatile private var lastWifiStyle = -1
     @Volatile private var lastNotificationStyle = -1
@@ -56,6 +57,7 @@ class QSTheme(context: Context) : ModPack(context) {
             nubiaIconPack = getInt(XposedKey.NUBIA_HOME_ICON_PACK.name, 0)
             nubiaWifiStyle = getString(CustomizationKey.WIFI_ICON_STYLE).toIntOrNull() ?: 0
             nubiaNotificationStyle = getString(CustomizationKey.NOTIFICATION_STYLE).toIntOrNull() ?: 0
+            nubiaToastStyle = getString(CustomizationKey.TOAST_FRAME_STYLE).toIntOrNull() ?: 0
 
             activeBgColor = getString(XposedKey.ACTIVE_QS_TILE_BACKGROUND_COLOR)
             activeIconColor = getString(XposedKey.ACTIVE_QS_TILE_ICON_COLOR)
@@ -77,7 +79,7 @@ class QSTheme(context: Context) : ModPack(context) {
             unavailableSecondaryLabelColor =
                 getString(XposedKey.UNAVAILABLE_QS_TILE_SECONDARY_LABEL_COLOR)
         }
-        if (nubia) { updateNubia(); updateNubiaIcons(); updateNubiaNotification() }
+        if (nubia) { updateNubia(); updateNubiaIcons(); updateNubiaNotification(); NubiaToastStyle.update(nubiaToastStyle) }
     }
 
     private fun updateNubiaNotification() {
@@ -124,9 +126,11 @@ class QSTheme(context: Context) : ModPack(context) {
             NubiaSystemIcons.install(loadPackageParam.classLoader)
             NubiaConnectivityIcons.install(loadPackageParam.classLoader)
             NubiaNotificationStyle.install(mContext, loadPackageParam.classLoader)
+            NubiaToastStyle.install(mContext, loadPackageParam.classLoader)
             updateNubia()
             updateNubiaIcons()
             updateNubiaNotification()
+            NubiaToastStyle.update(nubiaToastStyle)
             return
         }
         val tileDefaultsClass =

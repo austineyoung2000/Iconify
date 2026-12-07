@@ -1,5 +1,6 @@
 package com.drdisagree.iconify.features.home.toastframe.screens
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -9,6 +10,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -17,6 +20,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -61,6 +65,7 @@ fun ToastFrameScreen(toastFrameViewModel: ToastFrameViewModel = hiltViewModel())
     val toastFrames by rememberSaveable { mutableStateOf(toastFrameList) }
     val toastFrameStyle by toastFrameViewModel.toastFrameStyle.collectAsStateWithLifecycle()
     val isApplying by toastFrameViewModel.isLoading.collectAsStateWithLifecycle()
+    val context = LocalContext.current
 
     LaunchedEffect(toastFrames) {
         toastFrameViewModel.refreshState()
@@ -89,6 +94,12 @@ fun ToastFrameScreen(toastFrameViewModel: ToastFrameViewModel = hiltViewModel())
                 .verticalScroll(scrollState)
                 .padding(padding)
         ) {
+            Button(
+                onClick = { Toast.makeText(context, context.getString(R.string.toast_test_message), Toast.LENGTH_SHORT).show() },
+                modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)
+            ) {
+                Text(stringResource(R.string.toast_test_button))
+            }
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),

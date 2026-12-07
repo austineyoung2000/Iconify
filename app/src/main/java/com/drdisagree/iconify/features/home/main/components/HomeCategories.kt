@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.res.stringResource
@@ -15,6 +16,9 @@ import com.drdisagree.iconify.R
 import com.drdisagree.iconify.app.navigation.NavRoutes
 import com.drdisagree.iconify.core.common.LocalNavController
 import com.drdisagree.iconify.core.ui.components.others.PreviewComposable
+import com.drdisagree.iconify.core.utils.overlay.OverlayUtils
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private data class CategoryItem(
     val title: Int,
@@ -27,6 +31,16 @@ private data class CategoryItem(
 @Composable
 fun HomeCategories(modifier: Modifier = Modifier) {
     val navController = LocalNavController.current
+
+    LaunchedEffect(Unit) {
+        withContext(Dispatchers.IO) {
+            runCatching {
+                if (OverlayUtils.isOverlayEnabled("IconifyComponentSIS.overlay")) {
+                    OverlayUtils.disableOverlay("IconifyComponentSIS.overlay")
+                }
+            }
+        }
+    }
 
     val categories = listOf(
         CategoryItem(
@@ -70,12 +84,6 @@ fun HomeCategories(modifier: Modifier = Modifier) {
             subtitle = R.string.activity_desc_toast_frame,
             icon = R.drawable.ic_styles_toast_frame,
             route = NavRoutes.MainGraph.Home.ToastFrame
-        ),
-        CategoryItem(
-            title = R.string.activity_title_icon_shape,
-            subtitle = R.string.activity_desc_icon_shape,
-            icon = R.drawable.ic_styles_icon_shape,
-            route = NavRoutes.MainGraph.Home.IconShape
         )
     )
 

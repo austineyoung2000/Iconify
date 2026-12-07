@@ -1300,6 +1300,8 @@
     <string name="custom_battery_title">Custom Battery</string>
     <string name="custom_battery_desc">Enable custom battery style</string>
     <string name="toast_message">Toast Message</string>
+    <string name="toast_test_button">Test toast</string>
+    <string name="toast_test_message">This is a test toast</string>
     <string name="created_by_drdisagree">Made with \u2764\uFE0E by DrDisagree</string>
     <string name="hello_blank_fragment">Hello blank fragment</string>
     <string name="lockscreen_customization_title">Lockscreen Customization</string>

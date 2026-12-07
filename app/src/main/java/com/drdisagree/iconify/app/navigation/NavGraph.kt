@@ -28,7 +28,6 @@ import com.drdisagree.iconify.features.changelog.screens.ChangelogScreen
 import com.drdisagree.iconify.features.common.viewmodels.BottomNavViewModel
 import com.drdisagree.iconify.features.home.cellularicons.screens.CellularIconScreen
 import com.drdisagree.iconify.features.home.iconpack.screens.IconPackScreen
-import com.drdisagree.iconify.features.home.iconshape.screens.IconShapeScreen
 import com.drdisagree.iconify.features.home.main.screens.HomeScreen
 import com.drdisagree.iconify.features.home.notification.screens.NotificationScreen
 import com.drdisagree.iconify.features.home.settingsicons.screens.SettingsIconsScreen
@@ -237,8 +236,13 @@ fun NavGraph(
                     composable<NavRoutes.MainGraph.Home.WifiIcons> { WifiIconScreen() }
                     composable<NavRoutes.MainGraph.Home.SettingsIcons> { SettingsIconsScreen() }
                     composable<NavRoutes.MainGraph.Home.Notification> { NotificationScreen() }
-                    composable<NavRoutes.MainGraph.Home.IconShape> { IconShapeScreen() }
                     composable<NavRoutes.MainGraph.Home.ToastFrame> { ToastFrameScreen() }
+                    // Keep old saved navigation states valid while this feature is unavailable.
+                    composable<NavRoutes.MainGraph.Home.IconShape> {
+                        LaunchedEffect(Unit) {
+                            if (!navController.popBackStack()) navController.navigate(NavRoutes.MainGraph.Home.Tab)
+                        }
+                    }
 
                     navigation<NavRoutes.MainGraph.Home.More.Root>(startDestination = NavRoutes.MainGraph.Home.More.Main) {
                         composable<NavRoutes.MainGraph.Home.More.Main> { TweaksScreen() }
