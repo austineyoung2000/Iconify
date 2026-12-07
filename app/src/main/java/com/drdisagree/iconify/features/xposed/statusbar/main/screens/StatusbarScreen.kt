@@ -1,5 +1,6 @@
 package com.drdisagree.iconify.features.xposed.statusbar.main.screens
 
+import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -76,6 +77,10 @@ val xposedStatusbarPreferences = preferenceScreen {
     }
 
     category(title = stringRes(R.string.section_title_icons)) {
+        if (Build.DEVICE.equals("NX809J", true) || Build.MODEL.equals("NX809J", true)) {
+            switch(key = XposedKey.NUBIA_HIDE_COOLING_FAN, title = stringRes("Hide cooling fan icon"))
+            switch(key = XposedKey.NUBIA_HIDE_COOLING_PUMP, title = stringRes("Hide cooling pump icon"))
+        }
         twoTargetSwitch(
             key = XposedKey.STATUSBAR_LOGO,
             title = stringRes(R.string.status_bar_logo_title),

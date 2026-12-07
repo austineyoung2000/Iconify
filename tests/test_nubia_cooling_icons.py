@@ -1,0 +1,28 @@
+"""Exercise RedMagic indicator hiding, native updates, scope and restoration."""
+from pathlib import Path
+import tempfile,subprocess
+root=Path(__file__).resolve().parents[1]
+base=root/'tests/test_nubia_volume_style.py';ns={'__file__':str(base)}
+exec(base.read_text().split('\nwith tempfile.TemporaryDirectory()')[0],ns)
+s=ns['s']
+s['de/robv/android/xposed/XposedBridge.java']=s['de/robv/android/xposed/XposedBridge.java'].replace('((com.zte.mifavor.widget.ColorSeekBarZTE)o).nativeDraws++;','')
+# The baseline percentage harness is not relevant to this test.
+for k in list(s):
+ if k.startswith('com/') and not k.startswith('com/drdisagree/iconify/xposed/modules/quicksettings/'):del s[k]
+s['android/content/res/Resources.java']='''package android.content.res;public class Resources {public String getResourcePackageName(int id){return id==3?"other":"com.android.systemui";}public String getResourceEntryName(int id){return id==1?"cooling_fan_view":id==2?"liquid_cooling_view":"cooling_fan_view";}}'''
+s['android/view/View.java']='''package android.view;import android.graphics.Canvas;import de.robv.android.xposed.*;public class View implements ViewParent {public static final int NO_ID=-1,VISIBLE=0,GONE=8;public ViewParent parent;public int id=-1,visibility;public ViewParent getParent(){return parent;}public int getId(){return id;}public int getVisibility(){return visibility;}public android.content.res.Resources getResources(){return new android.content.res.Resources();}public void setVisibility(int v){Object[] a={v};XposedBridge.run(this,View.class,"setVisibility",new Class[]{int.class},a,()->{visibility=(Integer)a[0];return null;});}public void draw(Canvas c){XposedBridge.run(this,View.class,"draw",new Class[]{Canvas.class},new Object[]{c},()->null);}}'''
+s['android/view/ViewGroup.java']='''package android.view;import java.util.*;public class ViewGroup extends View {public java.util.List<View> children=new ArrayList<>();public void add(View v){children.add(v);v.parent=this;}public int getChildCount(){return children.size();}public View getChildAt(int n){return children.get(n);}}'''
+s['android/widget/ImageView.java']='package android.widget;public class ImageView extends android.view.View {}'
+s['com/android/systemui/statusbar/phone/PhoneStatusBarView.java']='package com.android.systemui.statusbar.phone;public class PhoneStatusBarView extends android.view.ViewGroup {}'
+s['com/zte/feature/statusbar/RedMagicFunctionIconFeature.java']='''package com.zte.feature.statusbar;import android.widget.ImageView;import com.android.systemui.statusbar.phone.PhoneStatusBarView;import de.robv.android.xposed.*;public class RedMagicFunctionIconFeature {public ImageView coolingFanView=new ImageView(),liquidCoolingView=new ImageView();public void onStatusBarInflate(PhoneStatusBarView root,boolean b){XposedBridge.run(this,RedMagicFunctionIconFeature.class,"onStatusBarInflate",new Class[]{PhoneStatusBarView.class,boolean.class},new Object[]{root,b},()->{coolingFanView.id=1;liquidCoolingView.id=2;root.add(coolingFanView);root.add(liquidCoolingView);return null;});}public class CoolingFanIcon {public void initCoolingFanView(){coolingFanView.getId();}public void updateCoolingFansState(){}}public class LiquidCoolingIcon {public void initLiquidCoolingView(){liquidCoolingView.getId();}public void updateLiquidCoolingState(){}}}'''
+s['com/drdisagree/iconify/xposed/modules/statusbar/CoolingTest.java']='''package com.drdisagree.iconify.xposed.modules.statusbar;import com.zte.feature.statusbar.RedMagicFunctionIconFeature;import com.android.systemui.statusbar.phone.PhoneStatusBarView;import android.view.View;public class CoolingTest {static void ok(boolean b){if(!b)throw new AssertionError(NubiaCoolingIcons.status());}public static void main(String[] args){NubiaCoolingIcons.install(CoolingTest.class.getClassLoader());ok(NubiaCoolingIcons.status().contains("ready=true"));var root=new PhoneStatusBarView();var vendor=new RedMagicFunctionIconFeature();vendor.onStatusBarInflate(root,false);NubiaCoolingIcons.update(true,false);android.os.Handler.drain();ok(vendor.coolingFanView.getVisibility()==View.GONE&&vendor.liquidCoolingView.getVisibility()==View.VISIBLE);vendor.coolingFanView.setVisibility(View.VISIBLE);ok(vendor.coolingFanView.getVisibility()==View.GONE);vendor.liquidCoolingView.setVisibility(View.GONE);NubiaCoolingIcons.update(false,true);android.os.Handler.drain();ok(vendor.coolingFanView.getVisibility()==View.VISIBLE&&vendor.liquidCoolingView.getVisibility()==View.GONE);vendor.liquidCoolingView.setVisibility(View.VISIBLE);ok(vendor.liquidCoolingView.getVisibility()==View.GONE);NubiaCoolingIcons.update(false,false);android.os.Handler.drain();ok(vendor.liquidCoolingView.getVisibility()==View.VISIBLE);var unrelated=new android.widget.ImageView();unrelated.id=1;unrelated.setVisibility(View.VISIBLE);NubiaCoolingIcons.update(true,true);android.os.Handler.drain();ok(unrelated.getVisibility()==View.VISIBLE);}}'''
+# Remove stubs for non-cooling modules that depend on the original View API.
+for k in list(s):
+ if k in ('android/widget/SeekBar.java','android/widget/TextView.java'):del s[k]
+with tempfile.TemporaryDirectory() as d:
+ w=Path(d)
+ for k,v in s.items():p=w/k;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(v)
+ source=root/'app/src/main/java/com/drdisagree/iconify/xposed/modules/statusbar/NubiaCoolingIcons.java'
+ subprocess.run(['java','com.sun.tools.javac.Main','-d',d,*map(str,w.rglob('*.java')),str(source)],check=True)
+ subprocess.run(['java','-cp',d,'com.drdisagree.iconify.xposed.modules.statusbar.CoolingTest'],check=True)
+print('Cooling icons: independent hiding, latest native state, restore and scope passed')

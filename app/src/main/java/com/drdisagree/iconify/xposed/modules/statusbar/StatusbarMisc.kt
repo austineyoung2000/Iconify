@@ -74,6 +74,8 @@ class StatusbarMisc(context: Context) : ModPack(context) {
     private var dualStatusbarEnabled = false
     private var linkToCustomColor = false
     private var darkIconDispatcherImplInstance: Any? = null
+    private var hideNubiaFan = false
+    private var hideNubiaPump = false
 
     override fun updatePrefs(vararg key: String) {
         Xprefs.apply {
@@ -87,7 +89,10 @@ class StatusbarMisc(context: Context) : ModPack(context) {
             dualStatusbarEnabled = getBoolean(XposedKey.DUAL_STATUSBAR)
             mClockClickable = getBoolean(XposedKey.STATUSBAR_CLOCK_CLICKABLE)
             linkToCustomColor = getBoolean(XposedKey.STATUSBAR_LINK_TO_CUSTOM_COLOR)
+            hideNubiaFan = getBoolean(XposedKey.NUBIA_HIDE_COOLING_FAN)
+            hideNubiaPump = getBoolean(XposedKey.NUBIA_HIDE_COOLING_PUMP)
         }
+        NubiaCoolingIcons.update(hideNubiaFan, hideNubiaPump)
 
         when (key.firstOrNull()) {
             in setOf(
@@ -106,6 +111,8 @@ class StatusbarMisc(context: Context) : ModPack(context) {
     }
 
     override fun handleLoadPackage(loadPackageParam: LoadPackageParam) {
+        NubiaCoolingIcons.install(loadPackageParam.classLoader)
+        NubiaCoolingIcons.update(hideNubiaFan, hideNubiaPump)
         hideLockscreenCarrierOrStatusbar()
         applyClockSize()
         setClockPosition()

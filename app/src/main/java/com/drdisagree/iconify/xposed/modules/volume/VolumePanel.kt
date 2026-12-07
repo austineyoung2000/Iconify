@@ -31,15 +31,25 @@ class VolumePanel(context: Context) : ModPack(context) {
     private var showWarning = true
     private var nubiaVolume = false
     private var nubiaVolumeStyle = 0
+    private var neonPrimary = "#FF2196F3"
+    private var neonSecondary = "#FF9C27B0"
+    private var neonIntensity = 65
+    private var neonTransparency = 20
 
     override fun updatePrefs(vararg key: String) {
         Xprefs.apply {
             showPercentage = getBoolean(XposedKey.VOLUME_PANEL_PERCENTAGE)
             showWarning = getBoolean(XposedKey.VOLUME_PANEL_SAFETY_WARNING)
             nubiaVolumeStyle = getString(XposedKey.NUBIA_VOLUME_STYLE).toIntOrNull() ?: 0
+            neonPrimary = getString(XposedKey.NUBIA_VOLUME_NEON_PRIMARY)
+            neonSecondary = getString(XposedKey.NUBIA_VOLUME_NEON_SECONDARY)
+            neonIntensity = getFloat(XposedKey.NUBIA_VOLUME_NEON_INTENSITY).toInt()
+            neonTransparency = getFloat(XposedKey.NUBIA_VOLUME_NEON_TRANSPARENCY).toInt()
         }
-        if (nubiaVolume) { NubiaVolumePercentage.update(showPercentage); NubiaVolumeStyle.update(nubiaVolumeStyle) }
+        if (nubiaVolume) { NubiaVolumePercentage.update(showPercentage); updateNubiaStyle() }
     }
+
+    private fun updateNubiaStyle() = NubiaVolumeStyle.update(nubiaVolumeStyle, neonPrimary, neonSecondary, neonIntensity, neonTransparency)
 
     override fun handleLoadPackage(loadPackageParam: LoadPackageParam) {
         if (de.robv.android.xposed.XposedHelpers.findClassIfExists(
@@ -48,7 +58,7 @@ class VolumePanel(context: Context) : ModPack(context) {
             nubiaVolume = true
             NubiaVolumePercentage.update(showPercentage)
             NubiaVolumeStyle.install(loadPackageParam.classLoader)
-            NubiaVolumeStyle.update(nubiaVolumeStyle)
+            updateNubiaStyle()
         } else showVolumePercentage()
         showSafetyWarning()
     }
