@@ -63,6 +63,7 @@ import com.drdisagree.iconify.features.xposed.quicksettings.headerimage.screens.
 import com.drdisagree.iconify.features.xposed.quicksettings.main.screens.QuickSettingsScreen
 import com.drdisagree.iconify.features.xposed.quicksettings.margins.screens.QsMarginsScreen
 import com.drdisagree.iconify.features.xposed.quicksettings.themes.screens.QsThemesScreen
+import com.drdisagree.iconify.features.xposed.quicksettings.tilestyles.screens.QsTileStylesScreen
 import com.drdisagree.iconify.features.xposed.quicksettings.transparency.screens.QsTransparencyScreen
 import com.drdisagree.iconify.features.xposed.statusbar.batterystyle.screens.BatteryStyleScreen
 import com.drdisagree.iconify.features.xposed.statusbar.clockchip.screens.ClockChipScreen
@@ -273,6 +274,7 @@ fun NavGraph(
                         composable<NavRoutes.MainGraph.Xposed.QuickSettings.Clock> { HeaderClockScreen() }
                         composable<NavRoutes.MainGraph.Xposed.QuickSettings.Grid> { QsGridScreen() }
                         composable<NavRoutes.MainGraph.Xposed.QuickSettings.Themes> { QsThemesScreen() }
+                        composable<NavRoutes.MainGraph.Xposed.QuickSettings.TileStyles> { QsTileStylesScreen() }
                         composable<NavRoutes.MainGraph.Xposed.QuickSettings.Margins> { QsMarginsScreen() }
                     }
 

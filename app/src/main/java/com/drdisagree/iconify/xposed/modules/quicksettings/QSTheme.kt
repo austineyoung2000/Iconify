@@ -79,7 +79,17 @@ class QSTheme(context: Context) : ModPack(context) {
             unavailableSecondaryLabelColor =
                 getString(XposedKey.UNAVAILABLE_QS_TILE_SECONDARY_LABEL_COLOR)
         }
-        if (nubia) { updateNubia(); updateNubiaIcons(); updateNubiaNotification(); NubiaToastStyle.update(nubiaToastStyle) }
+        if (nubia) { updateNubia(); updateNubiaIcons(); updateNubiaNotification(); NubiaToastStyle.update(nubiaToastStyle); updateTileStyles() }
+    }
+
+    private fun updateTileStyles() = Xprefs.run {
+        fun number(key: XposedKey) = getString(key).toIntOrNull() ?: 0
+        NubiaQsTileStyles.update(
+            intArrayOf(number(XposedKey.NUBIA_QS_SMALL_STYLE), number(XposedKey.NUBIA_QS_SMALL_ACTIVE_GLOW), number(XposedKey.NUBIA_QS_SMALL_INACTIVE_GLOW), getFloat(XposedKey.NUBIA_QS_SMALL_GLOW_INTENSITY).toInt(), getFloat(XposedKey.NUBIA_QS_SMALL_FILL_OPACITY).toInt()),
+            getString(XposedKey.NUBIA_QS_SMALL_GLOW_PRIMARY), getString(XposedKey.NUBIA_QS_SMALL_GLOW_INACTIVE_COLOR), getString(XposedKey.NUBIA_QS_SMALL_GLOW_SECONDARY),
+            intArrayOf(number(XposedKey.NUBIA_QS_LARGE_STYLE), number(XposedKey.NUBIA_QS_LARGE_ACTIVE_GLOW), number(XposedKey.NUBIA_QS_LARGE_INACTIVE_GLOW), getFloat(XposedKey.NUBIA_QS_LARGE_GLOW_INTENSITY).toInt(), getFloat(XposedKey.NUBIA_QS_LARGE_FILL_OPACITY).toInt()),
+            getString(XposedKey.NUBIA_QS_LARGE_GLOW_PRIMARY), getString(XposedKey.NUBIA_QS_LARGE_GLOW_INACTIVE_COLOR), getString(XposedKey.NUBIA_QS_LARGE_GLOW_SECONDARY)
+        )
     }
 
     private fun updateNubiaNotification() {
@@ -127,10 +137,12 @@ class QSTheme(context: Context) : ModPack(context) {
             NubiaConnectivityIcons.install(loadPackageParam.classLoader)
             NubiaNotificationStyle.install(mContext, loadPackageParam.classLoader)
             NubiaToastStyle.install(mContext, loadPackageParam.classLoader)
+            NubiaQsTileStyles.install(loadPackageParam.classLoader)
             updateNubia()
             updateNubiaIcons()
             updateNubiaNotification()
             NubiaToastStyle.update(nubiaToastStyle)
+            updateTileStyles()
             return
         }
         val tileDefaultsClass =

@@ -177,7 +177,7 @@ public final class NubiaQsTheme {
         return null;
     }
 
-    private static boolean inQs(View tile) {
+    static boolean inQs(View tile) {
         String name = tile.getClass().getName();
         if (!name.equals(WIDE) && !name.equals(CIRCLE)) return false;
         if (!tile.isAttachedToWindow()) return false;

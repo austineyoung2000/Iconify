@@ -151,6 +151,9 @@ sealed class NavRoutes {
                 data object Themes : QuickSettings()
 
                 @Serializable
+                data object TileStyles : QuickSettings()
+
+                @Serializable
                 data object Margins : QuickSettings()
             }
 

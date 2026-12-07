@@ -243,6 +243,10 @@
 
     <!-- QS Panel Tiles -->
     <string name="qspanel_tile_styles">QS Panel Tile Styles</string>
+    <string name="nubia_qs_tile_styles">Tile Styles</string>
+    <string name="nubia_qs_tile_styles_desc">Small and large tile styles and glow effects</string>
+    <string name="nubia_qs_small_tiles">Small tiles</string>
+    <string name="nubia_qs_large_tiles">Large tiles</string>
 
     <!-- Notification -->
     <string name="notification_styles">Notification Styles</string>

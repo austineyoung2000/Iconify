@@ -1,5 +1,6 @@
 package com.drdisagree.iconify.features.xposed.quicksettings.main.screens
 
+import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -75,6 +76,17 @@ val quickSettingsPreferences = preferenceScreen {
                 it.navController.navigate(NavRoutes.MainGraph.Xposed.QuickSettings.Themes) {
                     launchSingleTop = true
                 }
+            }
+        )
+
+        action(
+            key = "xposedTileStyles",
+            icon = iconRes(R.drawable.ic_xposed_themes),
+            title = stringRes(R.string.nubia_qs_tile_styles),
+            summary = { stringRes(R.string.nubia_qs_tile_styles_desc) },
+            isVisible = { Build.DEVICE.equals("NX809J", true) || Build.MODEL.equals("NX809J", true) },
+            onClick = {
+                it.navController.navigate(NavRoutes.MainGraph.Xposed.QuickSettings.TileStyles) { launchSingleTop = true }
             }
         )
     }
