@@ -80,7 +80,13 @@ class QSTheme(context: Context) : ModPack(context) {
             unavailableSecondaryLabelColor =
                 getString(XposedKey.UNAVAILABLE_QS_TILE_SECONDARY_LABEL_COLOR)
         }
-        if (nubia) { updateNubia(); updateNubiaIcons(); updateNubiaNotification(); NubiaToastStyle.update(nubiaToastStyle); updateTileStyles() }
+        if (nubia) { updateNubia(); updateNubiaIcons(); updateNubiaNotification(); NubiaToastStyle.update(nubiaToastStyle); updateTileStyles(); updateBrightness() }
+    }
+
+    private fun updateBrightness() = Xprefs.run {
+        NubiaBrightness.update(getString(XposedKey.NUBIA_BRIGHTNESS_STYLE).toIntOrNull() ?: 0,
+            getBoolean(XposedKey.NUBIA_BRIGHTNESS_COLORS), getBoolean(XposedKey.NUBIA_BRIGHTNESS_TWO_TONE),
+            getString(XposedKey.NUBIA_BRIGHTNESS_TRACK), getString(XposedKey.NUBIA_BRIGHTNESS_FILL), getString(XposedKey.NUBIA_BRIGHTNESS_SECOND))
     }
 
     private fun updateTileStyles() = Xprefs.run {
@@ -145,9 +151,11 @@ class QSTheme(context: Context) : ModPack(context) {
             NubiaNotificationStyle.install(mContext, loadPackageParam.classLoader)
             NubiaToastStyle.install(mContext, loadPackageParam.classLoader)
             NubiaQsTileStyles.install(loadPackageParam.classLoader)
+            NubiaBrightness.install(loadPackageParam.classLoader)
             updateNubia()
             updateNubiaIcons()
             updateNubiaNotification()
+            updateBrightness()
             NubiaToastStyle.update(nubiaToastStyle)
             updateTileStyles()
             return

@@ -9,6 +9,7 @@ import com.drdisagree.iconify.R
 import com.drdisagree.iconify.app.navigation.NavRoutes
 import com.drdisagree.iconify.core.preferences.PreferenceListener
 import com.drdisagree.iconify.core.preferences.PreferenceScreen
+import com.drdisagree.iconify.core.preferences.arrayRes
 import com.drdisagree.iconify.core.preferences.iconRes
 import com.drdisagree.iconify.core.preferences.preferenceScreen
 import com.drdisagree.iconify.core.preferences.stringRes
@@ -89,6 +90,19 @@ val quickSettingsPreferences = preferenceScreen {
                 it.navController.navigate(NavRoutes.MainGraph.Xposed.QuickSettings.TileStyles) { launchSingleTop = true }
             }
         )
+    }
+
+    if (Build.DEVICE.equals("NX809J", true) || Build.MODEL.equals("NX809J", true)) category(title = stringRes("Brightness slider")) {
+        listPref(key = XposedKey.NUBIA_BRIGHTNESS_STYLE, title = stringRes("Slider style"),
+            entries = arrayRes(listOf("Stock", "Outline", "Neumorph", "Thin", "Neon", "Dual Neon", "Glass")),
+            entryValues = arrayRes(listOf("0", "1", "2", "3", "4", "5", "6")),
+            isVisible = { Build.DEVICE.equals("NX809J", true) || Build.MODEL.equals("NX809J", true) })
+        switch(key = XposedKey.NUBIA_BRIGHTNESS_COLORS, title = stringRes("Custom slider colors"),
+            isVisible = { Build.DEVICE.equals("NX809J", true) || Build.MODEL.equals("NX809J", true) })
+        colorPicker(key = XposedKey.NUBIA_BRIGHTNESS_TRACK, title = stringRes("Track color"), isVisible = { it.getBoolean(XposedKey.NUBIA_BRIGHTNESS_COLORS) })
+        colorPicker(key = XposedKey.NUBIA_BRIGHTNESS_FILL, title = stringRes("Progress / glow color"), isVisible = { it.getBoolean(XposedKey.NUBIA_BRIGHTNESS_COLORS) || it.getString(XposedKey.NUBIA_BRIGHTNESS_STYLE) in listOf("4", "5") })
+        switch(key = XposedKey.NUBIA_BRIGHTNESS_TWO_TONE, title = stringRes("Two-color progress"), isVisible = { it.getBoolean(XposedKey.NUBIA_BRIGHTNESS_COLORS) })
+        colorPicker(key = XposedKey.NUBIA_BRIGHTNESS_SECOND, title = stringRes("Second progress / glow color"), isVisible = { (it.getBoolean(XposedKey.NUBIA_BRIGHTNESS_COLORS) && it.getBoolean(XposedKey.NUBIA_BRIGHTNESS_TWO_TONE)) || it.getString(XposedKey.NUBIA_BRIGHTNESS_STYLE) == "5" })
     }
 
     category(title = stringRes(R.string.section_title_qs_margin)) {

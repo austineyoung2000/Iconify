@@ -19,7 +19,8 @@ private fun PreferenceCategoryScope.tileSection(
     activeColor: XposedKey, inactiveColor: XposedKey, second: XposedKey,
     intensity: XposedKey, opacity: XposedKey
 ) {
-    listPref(key = style, title = stringRes("Tile style"), entries = arrayRes(styleNames), entryValues = arrayRes(styleValues))
+    val names = if (style == XposedKey.NUBIA_QS_SMALL_STYLE) styleNames + "Glass" else styleNames
+    listPref(key = style, title = stringRes("Tile style"), entries = arrayRes(names), entryValues = arrayRes(names.indices.map { it.toString() }))
     switch(key = active, title = stringRes("Glow on active tiles"), isVisible = { it.getString(style) == "15" || it.getString(style) == "16" })
     switch(key = inactive, title = stringRes("Glow on inactive tiles"), isVisible = { it.getString(style) == "15" || it.getString(style) == "16" })
     colorPicker(key = activeColor, title = stringRes("Active glow color"), isVisible = { (it.getString(style) == "15" || it.getString(style) == "16") && it.getBoolean(active) })
@@ -28,7 +29,7 @@ private fun PreferenceCategoryScope.tileSection(
     slider(key = intensity, title = stringRes("Glow intensity"), min = 0f, max = 100f,
         valueLabel = { "${it.roundToInt()}%" }, isVisible = { (it.getString(style) == "15" || it.getString(style) == "16") && (it.getBoolean(active) || it.getBoolean(inactive)) })
     slider(key = opacity, title = stringRes("Tile fill opacity"), min = 0f, max = 100f,
-        valueLabel = { "${it.roundToInt()}%" }, isVisible = { (it.getString(style) == "15" || it.getString(style) == "16") && (it.getBoolean(active) || it.getBoolean(inactive)) })
+        valueLabel = { "${it.roundToInt()}%" }, isVisible = { it.getString(style) == "17" || ((it.getString(style) == "15" || it.getString(style) == "16") && (it.getBoolean(active) || it.getBoolean(inactive))) })
 }
 
 val qsTileStylesPreferences = preferenceScreen {
