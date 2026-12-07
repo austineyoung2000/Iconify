@@ -11,6 +11,7 @@ import android.os.Looper;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
+import android.view.ViewTreeObserver;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Map;
@@ -24,6 +25,7 @@ public final class NubiaQsTileStyles {
     private static final String WIDE="com.zte.qs.tileimpl.QSTileViewWide", CIRCLE="com.zte.qs.tileimpl.QSTileViewCircle";
     private static final Map<GradientDrawable, WeakReference<View>> owners = new WeakHashMap<>();
     private static final Map<View, Integer> tileStates = new WeakHashMap<>();
+    private static final Map<ViewGroup, HaloObserver> observers = new WeakHashMap<>();
     private static final Handler main = new Handler(Looper.getMainLooper());
     private static final ArrayList<XC_MethodHook.Unhook> hooks = new ArrayList<>();
     private record Config(int style, int active, int inactive, int primary, int inactiveColor, int secondary, int intensity, int opacity) {
@@ -47,6 +49,7 @@ public final class NubiaQsTileStyles {
             WeakReference<View> previous=owners.get(g);
             if (previous!=null && previous.get()!=null && previous.get()!=v) { error="shared drawable"; return; }
             if (previous==null || previous.get()!=v) { owners.put(g,new WeakReference<>(v)); tracked++; if(v.getClass().getName().equals(WIDE))largeTracked++;else smallTracked++; if(config(v).enabled()){v.invalidate();invalidatePanel(v);} }
+            if(config(v).style()>=15) watchPanel(v);
         } catch(Throwable e) { error="track: "+e.getClass().getSimpleName(); }
     }
     public static void install(ClassLoader loader) {
@@ -102,7 +105,7 @@ public final class NubiaQsTileStyles {
                 @Override protected void beforeHookedMethod(MethodHookParam p) {
                     if ((!small.enabled() && !large.enabled()) || !main() || !(p.thisObject instanceof ViewGroup panel)) return;
                     if (!isContainer(panel) && (!isPanel(panel) || hasContainer(panel))) return;
-                    try { drawHalos(panel,(Canvas)p.args[0]); }
+                    try { watchRoot(panel); drawHalos(panel,(Canvas)p.args[0]); }
                     catch(Throwable e) { error="halo: "+e.getClass().getSimpleName(); }
                 }
             }));
@@ -146,14 +149,72 @@ public final class NubiaQsTileStyles {
         }
         return false;
     }
-    private static void invalidatePanel(View owner) {
-        View current=owner, fallback=null;
+    private static ViewGroup haloRoot(View owner) {
+        View current=owner; ViewGroup fallback=null;
         for(int i=0;i<40 && current!=null;i++) {
-            if(fallback==null && isPanel(current)) fallback=current;
-            if(isContainer(current)) { current.invalidate(); return; }
+            if(current instanceof ViewGroup group) {
+                if(fallback==null && isPanel(current)) fallback=group;
+                if(isContainer(current)) return group;
+            }
             ViewParent parent=current.getParent(); current=parent instanceof View ? (View)parent : null;
         }
-        if(fallback!=null) fallback.invalidate();
+        return fallback;
+    }
+    private static void invalidatePanel(View owner) { ViewGroup root=haloRoot(owner); if(root!=null) root.invalidate(); }
+    private static void watchPanel(View owner) { ViewGroup root=haloRoot(owner); if(root!=null) watchRoot(root); }
+    private static void watchRoot(ViewGroup root) {
+        if((small.style()<15 && large.style()<15) || !root.isAttachedToWindow()) return;
+        ViewTreeObserver observer=root.getViewTreeObserver();
+        if(!observer.isAlive()) return;
+        HaloObserver old=observers.get(root);
+        if(old!=null && old.observer.get()==observer) return;
+        if(old!=null) old.remove();
+        HaloObserver watch=new HaloObserver(root,observer);
+        observers.put(root,watch); observer.addOnPreDrawListener(watch);
+    }
+    private static final class HaloObserver implements ViewTreeObserver.OnPreDrawListener {
+        final WeakReference<ViewGroup> root;
+        final WeakReference<ViewTreeObserver> observer;
+        long previous; boolean initialized;
+        HaloObserver(ViewGroup root,ViewTreeObserver observer) { this.root=new WeakReference<>(root);this.observer=new WeakReference<>(observer); }
+        void remove() { ViewTreeObserver o=observer.get(); if(o!=null && o.isAlive()) o.removeOnPreDrawListener(this); }
+        @Override public boolean onPreDraw() {
+            ViewGroup panel=root.get();
+            if(panel==null || !panel.isAttachedToWindow() || (isPanel(panel) && hasContainer(panel)) || (small.style()<15 && large.style()<15)) {
+                remove(); if(panel!=null) observers.remove(panel); return true;
+            }
+            try {
+                long signature=haloSignature(panel);
+                if(!initialized || signature!=previous) { previous=signature;initialized=true;panel.invalidate(); }
+            } catch(Throwable e) { error="halo tracking: "+e.getClass().getSimpleName(); }
+            return true;
+        }
+    }
+    private static long mix(long hash,int value) { return hash*31+value; }
+    // The container's hardware display list is cached independently of moving descendants.
+    // Re-record it only when a visible halo's position, clipping, alpha, or state changes.
+    private static long haloSignature(ViewGroup panel) {
+        long hash=1;
+        for(Map.Entry<GradientDrawable,WeakReference<View>> entry:new ArrayList<>(owners.entrySet())) {
+            GradientDrawable d=entry.getKey(); View owner=entry.getValue().get();
+            if(d==null || owner==null || !owner.isShown() || !NubiaQsTheme.inQs(owner)) continue;
+            Config c=config(owner); if(c.style()<15) continue;
+            try {
+                if(XposedHelpers.callMethod(owner,"getColorBackgroundDrawable")!=d) continue;
+                int state=((Number)XposedHelpers.callMethod(owner,"getLastState")).intValue();
+                if((state==2?c.active():state==1?c.inactive():0)==0) continue;
+                View host=drawableHost(d); if(host==null || !host.isShown()) continue;
+                float alpha=alphaWithin(host,owner,panel); Rect visible=new Rect();
+                if(alpha<=0 || !host.getGlobalVisibleRect(visible)) continue;
+                Matrix matrix=new Matrix(); host.transformMatrixToGlobal(matrix);panel.transformMatrixToLocal(matrix);
+                float[] values=new float[9];matrix.getValues(values);
+                hash=mix(hash,System.identityHashCode(d));hash=mix(hash,state);hash=mix(hash,Float.floatToIntBits(alpha));
+                for(float value:values) hash=mix(hash,Float.floatToIntBits(value));
+                Rect b=d.getBounds();
+                for(int value:new int[]{b.left,b.top,b.right,b.bottom,visible.left,visible.top,visible.right,visible.bottom}) hash=mix(hash,value);
+            } catch(Throwable e) { error="halo tracking tile: "+e.getClass().getSimpleName(); }
+        }
+        return hash;
     }
     static void onTileState(View tile,int state) {
         if(!main() || !tile(tile) || !NubiaQsTheme.inQs(tile)) return;
@@ -192,7 +253,7 @@ public final class NubiaQsTileStyles {
     }
     public static void update(int[] smallValues,String smallFirst,String smallInactive,String smallSecond,int[] largeValues,String largeFirst,String largeInactive,String largeSecond) {
         Config s=make(smallValues,smallFirst,smallInactive,smallSecond),l=make(largeValues,largeFirst,largeInactive,largeSecond);
-        main.post(()->{ if(s.equals(small)&&l.equals(large))return; small=s;large=l;NubiaQsNeonRenderer.clear();for(WeakReference<View> ref:new ArrayList<>(owners.values())){View v=ref.get();if(v!=null){v.invalidate();invalidatePanel(v);}} });
+        main.post(()->{ if(s.equals(small)&&l.equals(large))return; small=s;large=l;NubiaQsNeonRenderer.clear();for(WeakReference<View> ref:new ArrayList<>(owners.values())){View v=ref.get();if(v!=null){v.invalidate();invalidatePanel(v);if(config(v).style()>=15)watchPanel(v);}} });
     }
     public static String status() { return "RedMagic QS tile styles: ready="+ready+"; small="+small.style()+"; large="+large.style()+"; neon states small="+small.active()+"/"+small.inactive()+"; large="+large.active()+"/"+large.inactive()+"; draws="+draws+"; glow fills="+neonDraws+"; outside halos="+haloDraws+"; halo hook="+haloReady+"; missing halo hosts="+haloHostsMissing+"; tracking="+tracked+" (small="+smallTracked+", large="+largeTracked+"); attempts="+attempts+"; rejected="+rejected+"; last="+lastSample+"; error="+error+"."; }
 }
