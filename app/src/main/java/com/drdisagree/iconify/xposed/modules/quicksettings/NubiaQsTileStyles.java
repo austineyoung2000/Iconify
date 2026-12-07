@@ -2,10 +2,15 @@ package com.drdisagree.iconify.xposed.modules.quicksettings;
 
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Matrix;
+import android.graphics.Rect;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.ViewParent;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Map;
@@ -18,6 +23,7 @@ import de.robv.android.xposed.XposedHelpers;
 public final class NubiaQsTileStyles {
     private static final String WIDE="com.zte.qs.tileimpl.QSTileViewWide", CIRCLE="com.zte.qs.tileimpl.QSTileViewCircle";
     private static final Map<GradientDrawable, WeakReference<View>> owners = new WeakHashMap<>();
+    private static final Map<View, Integer> tileStates = new WeakHashMap<>();
     private static final Handler main = new Handler(Looper.getMainLooper());
     private static final ArrayList<XC_MethodHook.Unhook> hooks = new ArrayList<>();
     private record Config(int style, int active, int inactive, int primary, int inactiveColor, int secondary, int intensity, int opacity) {
@@ -25,8 +31,9 @@ public final class NubiaQsTileStyles {
     }
     private static volatile Config small = new Config(0,0,0,Color.BLUE,Color.GRAY,Color.MAGENTA,60,100), large = small;
     private static volatile boolean ready;
+    private static boolean haloReady;
     private static String error="none";
-    private static int draws, neonDraws, tracked, smallTracked, largeTracked, attempts, rejected;
+    private static int draws, neonDraws, haloDraws, haloHostsMissing, tracked, smallTracked, largeTracked, attempts, rejected;
     private static String lastSample = "none";
     private NubiaQsTileStyles() { }
     private static boolean main() { return Looper.myLooper()==Looper.getMainLooper(); }
@@ -39,7 +46,7 @@ public final class NubiaQsTileStyles {
             if (!(d instanceof GradientDrawable g)) return;
             WeakReference<View> previous=owners.get(g);
             if (previous!=null && previous.get()!=null && previous.get()!=v) { error="shared drawable"; return; }
-            if (previous==null || previous.get()!=v) { owners.put(g,new WeakReference<>(v)); tracked++; if(v.getClass().getName().equals(WIDE))largeTracked++;else smallTracked++; if(config(v).enabled())v.invalidate(); }
+            if (previous==null || previous.get()!=v) { owners.put(g,new WeakReference<>(v)); tracked++; if(v.getClass().getName().equals(WIDE))largeTracked++;else smallTracked++; if(config(v).enabled()){v.invalidate();invalidatePanel(v);} }
         } catch(Throwable e) { error="track: "+e.getClass().getSimpleName(); }
     }
     public static void install(ClassLoader loader) {
@@ -91,10 +98,91 @@ public final class NubiaQsTileStyles {
                     } catch(Throwable e) { error="draw: "+e.getClass().getSimpleName(); }
                 }
             }));
+            hooks.add(XposedBridge.hookMethod(ViewGroup.class.getDeclaredMethod("dispatchDraw", Canvas.class),new XC_MethodHook(){
+                @Override protected void beforeHookedMethod(MethodHookParam p) {
+                    if ((!small.enabled() && !large.enabled()) || !main() || !(p.thisObject instanceof ViewGroup panel)) return;
+                    if (!isContainer(panel) && (!isPanel(panel) || hasContainer(panel))) return;
+                    try { drawHalos(panel,(Canvas)p.args[0]); }
+                    catch(Throwable e) { error="halo: "+e.getClass().getSimpleName(); }
+                }
+            }));
+            haloReady=true;
             ready=true; error="none";
         } catch(Throwable e) {
             for (XC_MethodHook.Unhook h:hooks) try {h.unhook();}catch(Throwable ignored){}
             hooks.clear(); error="install: "+e.getClass().getSimpleName();
+        }
+    }
+    private static View drawableHost(GradientDrawable drawable) {
+        Drawable.Callback callback=drawable.getCallback();
+        for(int i=0;i<8 && callback!=null;i++) {
+            if(callback instanceof View view) return view;
+            if(callback instanceof Drawable parent) callback=parent.getCallback(); else break;
+        }
+        return null;
+    }
+    private static float alphaWithin(View host,View owner,ViewGroup panel) {
+        float alpha=1f; boolean ownerSeen=false;
+        View current=host;
+        for(int i=0;i<40 && current!=null && current!=panel;i++) {
+            if(current!=host && current!=owner && !isContainer(panel) && isPanel(current)) return 0f;
+            if(current==owner) ownerSeen=true;
+            if(current.getVisibility()!=View.VISIBLE) return 0f;
+            alpha*=current.getAlpha();
+            ViewParent parent=current.getParent(); current=parent instanceof View ? (View)parent : null;
+        }
+        return current==panel && ownerSeen ? alpha : 0f;
+    }
+    private static boolean isPanel(View v) {
+        String name=v.getClass().getName();
+        return name.equals("com.zte.mifavor.qs.MfvQSPanel") || name.equals("com.zte.mifavor.qs.MfvQuickQSPanel");
+    }
+    private static boolean isContainer(View v) { return v.getClass().getName().equals("com.zte.mifavor.qs.MfvQSContainerImpl"); }
+    private static boolean hasContainer(View v) {
+        View current=v;
+        for(int i=0;i<40 && current!=null;i++) {
+            if(isContainer(current)) return true;
+            ViewParent parent=current.getParent(); current=parent instanceof View ? (View)parent : null;
+        }
+        return false;
+    }
+    private static void invalidatePanel(View owner) {
+        View current=owner, fallback=null;
+        for(int i=0;i<40 && current!=null;i++) {
+            if(fallback==null && isPanel(current)) fallback=current;
+            if(isContainer(current)) { current.invalidate(); return; }
+            ViewParent parent=current.getParent(); current=parent instanceof View ? (View)parent : null;
+        }
+        if(fallback!=null) fallback.invalidate();
+    }
+    static void onTileState(View tile,int state) {
+        if(!main() || !tile(tile) || !NubiaQsTheme.inQs(tile)) return;
+        Integer previous=tileStates.put(tile,state);
+        if((previous==null || previous!=state) && config(tile).style()>=15) invalidatePanel(tile);
+    }
+    private static void drawHalos(ViewGroup panel,Canvas canvas) {
+        if(!panel.isAttachedToWindow() || !panel.isShown()) return;
+        for(Map.Entry<GradientDrawable,WeakReference<View>> entry:new ArrayList<>(owners.entrySet())) {
+            GradientDrawable drawable=entry.getKey(); View owner=entry.getValue().get();
+            if(drawable==null || owner==null || !owner.isShown() || !NubiaQsTheme.inQs(owner)) continue;
+            Config c=config(owner); if(c.style()<15) continue;
+            try {
+                if(XposedHelpers.callMethod(owner,"getColorBackgroundDrawable")!=drawable) continue;
+                int state=((Number)XposedHelpers.callMethod(owner,"getLastState")).intValue();
+                if((state==2?c.active():state==1?c.inactive():0)==0) continue;
+                View host=drawableHost(drawable);
+                if(host==null) { haloHostsMissing++; continue; }
+                float alpha=alphaWithin(host,owner,panel);
+                if(alpha<=0 || !host.isShown() || !host.getGlobalVisibleRect(new Rect())) continue;
+                int first=state==1?c.inactiveColor():c.primary();
+                int second=c.style()==16?c.secondary():first;
+                Matrix matrix=new Matrix(); host.transformMatrixToGlobal(matrix); panel.transformMatrixToLocal(matrix);
+                int save=canvas.save();
+                try {
+                    canvas.concat(matrix);
+                    if(NubiaQsNeonRenderer.drawOuter(canvas,drawable,owner.getResources().getDisplayMetrics().density,first,second,c.intensity(),alpha)) haloDraws++;
+                } finally { canvas.restoreToCount(save); }
+            } catch(Throwable e) { error="halo tile: "+e.getClass().getSimpleName(); }
         }
     }
     private static int parseColor(String value,int fallback) { try{return Color.parseColor(value);}catch(Throwable e){return fallback;} }
@@ -104,7 +192,7 @@ public final class NubiaQsTileStyles {
     }
     public static void update(int[] smallValues,String smallFirst,String smallInactive,String smallSecond,int[] largeValues,String largeFirst,String largeInactive,String largeSecond) {
         Config s=make(smallValues,smallFirst,smallInactive,smallSecond),l=make(largeValues,largeFirst,largeInactive,largeSecond);
-        main.post(()->{ if(s.equals(small)&&l.equals(large))return; small=s;large=l;NubiaQsNeonRenderer.clear();for(WeakReference<View> ref:new ArrayList<>(owners.values())){View v=ref.get();if(v!=null)v.invalidate();} });
+        main.post(()->{ if(s.equals(small)&&l.equals(large))return; small=s;large=l;NubiaQsNeonRenderer.clear();for(WeakReference<View> ref:new ArrayList<>(owners.values())){View v=ref.get();if(v!=null){v.invalidate();invalidatePanel(v);}} });
     }
-    public static String status() { return "RedMagic QS tile styles: ready="+ready+"; small="+small.style()+"; large="+large.style()+"; neon states small="+small.active()+"/"+small.inactive()+"; large="+large.active()+"/"+large.inactive()+"; draws="+draws+"; glow draws="+neonDraws+"; tracking="+tracked+" (small="+smallTracked+", large="+largeTracked+"); attempts="+attempts+"; rejected="+rejected+"; last="+lastSample+"; error="+error+"."; }
+    public static String status() { return "RedMagic QS tile styles: ready="+ready+"; small="+small.style()+"; large="+large.style()+"; neon states small="+small.active()+"/"+small.inactive()+"; large="+large.active()+"/"+large.inactive()+"; draws="+draws+"; glow fills="+neonDraws+"; outside halos="+haloDraws+"; halo hook="+haloReady+"; missing halo hosts="+haloHostsMissing+"; tracking="+tracked+" (small="+smallTracked+", large="+largeTracked+"); attempts="+attempts+"; rejected="+rejected+"; last="+lastSample+"; error="+error+"."; }
 }

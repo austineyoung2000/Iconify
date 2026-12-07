@@ -70,6 +70,7 @@ public final class NubiaQsTheme {
                             tiles.add(tile);
                             int state = (Integer) p.args[0];
                             if (p.args.length > 1 && Boolean.TRUE.equals(p.args[1])) state = 0;
+                            NubiaQsTileStyles.onTileState(tile, state);
                             if (enabled && ready && state >= 0 && state <= 2) {
                                 p.setResult(colors[state][part]);
                                 backgrounds++;
