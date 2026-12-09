@@ -35,7 +35,7 @@ final class NubiaSplitQsGrid {
     private static int portraitScale = 100, landscapeScale = 100;
     private static int largeLayout, largeRebuilds;
     private static boolean ready, active;
-    private static String last = "waiting", error = "none";
+    private static String last = "waiting", largeSample = "none", error = "none";
     private NubiaSplitQsGrid() {}
 
     private static boolean main() { return Looper.myLooper() == Looper.getMainLooper(); }
@@ -85,6 +85,16 @@ final class NubiaSplitQsGrid {
             int y = ((Number) XposedHelpers.callMethod(top, "getTileTop", i)).intValue();
             tile.layout(x, y, x + tile.getMeasuredWidth(), y + tile.getMeasuredHeight());
         }
+        StringBuilder sample = new StringBuilder();
+        for (int i = 0; i < count; i++) {
+            Object child = XposedHelpers.getObjectField(list.get(i), "tileView");
+            if (!(child instanceof View tile)) continue;
+            if (sample.length() > 0) sample.append(',');
+            sample.append(i).append(':').append(tile.getLeft()).append('/').append(tile.getTop())
+                .append('/').append(tile.getWidth()).append('x').append(tile.getHeight())
+                .append('/').append(Math.round(tile.getAlpha() * 100));
+        }
+        largeSample = sample.toString();
     }
     private static void rebuildLarge(ViewGroup host) {
         if (host == null || !host.isAttachedToWindow()) return;
@@ -93,6 +103,18 @@ final class NubiaSplitQsGrid {
         try {
             XposedHelpers.callMethod(top, "onTilesChanged");
             XposedHelpers.callMethod(small, "onTilesChanged");
+            Object controller = XposedHelpers.callMethod(host, "getPanelViewController");
+            Object animator = XposedHelpers.callMethod(controller, "getPanelAnimator");
+            XposedHelpers.callMethod(animator, "updateViews");
+            // Native tile callbacks reset animation alpha to zero while open. Restore
+            // only the newly rebuilt large views if the panel is already expanded.
+            if (Boolean.TRUE.equals(XposedHelpers.callMethod(host, "isExpanded"))) {
+                Object records = XposedHelpers.getObjectField(top, "mRecords");
+                if (records instanceof java.util.List<?> list) for (Object record : list) {
+                    Object child = XposedHelpers.getObjectField(record, "tileView");
+                    if (child instanceof View tile) { tile.setAlpha(1f); tile.setScaleX(1f); tile.setScaleY(1f); }
+                }
+            }
             top.requestLayout(); small.requestLayout(); host.requestLayout(); largeRebuilds++;
         } catch (Throwable e) { error = "large rebuild: " + e.getClass().getSimpleName(); }
     }
@@ -246,7 +268,11 @@ final class NubiaSplitQsGrid {
                         ViewGroup host = panel(view);
                         View scroller = find(host, "content_scroller"), top = find(host, "top_panel");
                         int wanted = selectedRows(view);
-                        int viewport = scroller != null && top != null ? scroller.getHeight() - top.getHeight() : 0;
+                        // This is a scrolling control center: the header scrolls away,
+                        // so use the scroll viewport rather than subtracting its height.
+                        int viewport = scroller != null ? scroller.getHeight() : 0;
+                        if (viewport <= 0 && host != null) viewport = host.getHeight();
+                        if (viewport <= 0) viewport = view.getResources().getDisplayMetrics().heightPixels;
                         if (wanted > 0 && viewport > 0) {
                             pendingViewport.remove(view);
                             int verticalGap = Math.max(0, number(view, "mCellMarginVertical"));
@@ -306,5 +332,5 @@ final class NubiaSplitQsGrid {
             if (host != null && reconciledLarge.add(host)) rebuildLarge(host);
         }
     }
-    static String status() { return "RedMagic split QS grid: ready=" + ready + "; " + (active ? "enabled" : "stock") + "; hosts=" + nativeHeight.size() + "; scaled faces=" + tileScales.size() + "; large layout=" + largeLayout + "; large rebuilds=" + largeRebuilds + "; " + last + "; error=" + error + "."; }
+    static String status() { return "RedMagic split QS grid: ready=" + ready + "; " + (active ? "enabled" : "stock") + "; hosts=" + nativeHeight.size() + "; scaled faces=" + tileScales.size() + "; large layout=" + largeLayout + "; large rebuilds=" + largeRebuilds + "; large views=" + largeSample + "; " + last + "; error=" + error + "."; }
 }
