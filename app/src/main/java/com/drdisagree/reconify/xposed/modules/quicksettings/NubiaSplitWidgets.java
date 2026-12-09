@@ -107,8 +107,21 @@ public final class NubiaSplitWidgets {
         int range = slider.getMax() - slider.getMin();
         float progress = range > 0 ? Math.max(0f, Math.min(1f, (slider.getProgress() - slider.getMin()) / (float) range)) : 0f;
         int save = canvas.save();
-        try { canvas.clipRect(0f, bounds.bottom * (1f - progress), bounds.right, bounds.bottom); paint.setColor(volume.first()); canvas.drawRoundRect(bounds, radius, radius, paint); }
-        finally { canvas.restoreToCount(save); }
+        try {
+            // The vendor rotates this SeekBar on some firmwares. Resolve its local
+            // axes in screen coordinates so the fill always starts at the bottom.
+            android.graphics.Matrix matrix = new android.graphics.Matrix();
+            slider.transformMatrixToGlobal(matrix);
+            float[] axes = {1f, 0f, 0f, 1f};
+            matrix.mapVectors(axes);
+            switch (NubiaSplitVolumeDirection.bottomEdge(axes[1], axes[3])) {
+                case 0 -> canvas.clipRect(0f, 0f, bounds.right * progress, bounds.bottom);
+                case 1 -> canvas.clipRect(bounds.right * (1f - progress), 0f, bounds.right, bounds.bottom);
+                case 2 -> canvas.clipRect(0f, 0f, bounds.right, bounds.bottom * progress);
+                default -> canvas.clipRect(0f, bounds.bottom * (1f - progress), bounds.right, bounds.bottom);
+            }
+            paint.setColor(volume.first()); canvas.drawRoundRect(bounds, radius, radius, paint);
+        } finally { canvas.restoreToCount(save); }
         drawOutline(canvas, bounds, radius, volume, density); volumeDraws++;
     }
     private static void drawHalos(ViewGroup host, Canvas canvas) {
