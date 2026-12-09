@@ -11,7 +11,9 @@ class NubiaQsPolicyTest {
         assertFalse(NubiaQsPolicy.shouldTint(false, false, false))
         assertTrue(NubiaQsPolicy.shouldTint(true, false, true))
         assertTrue(NubiaQsPolicy.shouldTint(false, true, false))
-        assertFalse(NubiaQsPolicy.shouldTint(true, true, true))
+        assertTrue(NubiaQsPolicy.shouldTint(true, true, true))
+        assertTrue(NubiaQsPolicy.shouldTint(true, true, false))
+        assertFalse(NubiaQsPolicy.shouldTint(false, true, true))
     }
 
     @Test

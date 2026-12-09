@@ -4,7 +4,7 @@ import kotlin.math.roundToInt
 
 internal object NubiaQsPolicy {
     fun shouldTint(qs: Boolean, notificationsOnly: Boolean, qsVisible: Boolean): Boolean =
-        if (notificationsOnly) !qsVisible else qs
+        qs || (notificationsOnly && !qsVisible)
 
     fun shouldClearNativeBlur(
         qs: Boolean, notificationsOnly: Boolean, blurEnabled: Boolean, qsVisible: Boolean

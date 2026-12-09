@@ -113,7 +113,7 @@ class QSTransparency(context: Context) : ModPack(context) {
 
                     when (scrimName) {
                         "behind_scrim" -> {
-                            if (!onlyNotifTransparencyActive) {
+                            if (qsTransparencyActive) {
                                 param.args[alphaIndex] = param.args[alphaIndex] as Float * alpha
                             }
                         }
