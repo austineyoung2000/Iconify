@@ -36,6 +36,7 @@ class QSGrid(context: Context) : ModPack(context) {
     private var nubiaRowsP = 0
     private var nubiaColumnsL = 0
     private var nubiaRowsL = 0
+    private var splitRowSpacing = 0
     private var nubiaCompact = 0
     private var nubiaScaleP = 100
     private var nubiaScaleL = 100
@@ -65,6 +66,7 @@ class QSGrid(context: Context) : ModPack(context) {
             nubiaColumnsL = getInt(XposedKey.NUBIA_QS_LANDSCAPE_COLUMNS)
             nubiaRowsL = getInt(XposedKey.NUBIA_QS_LANDSCAPE_ROWS)
             nubiaScaleL = getInt(XposedKey.NUBIA_QS_LANDSCAPE_TILE_SCALE)
+            splitRowSpacing = getInt(XposedKey.NUBIA_SPLIT_SMALL_ROW_SPACING)
             nubiaCompact = getInt(XposedKey.NUBIA_QS_COMPACT_LAYOUT)
             splitLargeCustom = getBoolean(XposedKey.NUBIA_SPLIT_LARGE_CUSTOM)
             splitLargeColumns = getInt(XposedKey.NUBIA_SPLIT_LARGE_COLUMNS)
@@ -82,13 +84,13 @@ class QSGrid(context: Context) : ModPack(context) {
         fun columns(value: Int) = if (value in 1..5) value + 1 else 0
         val nextGrid = if (customQsGrid) listOf(
             columns(nubiaColumnsP), nubiaRowsP.coerceIn(0, 6),
-            columns(nubiaColumnsL), nubiaRowsL.coerceIn(0, 6)
-        ) else listOf(0, 0, 0, 0)
+            columns(nubiaColumnsL), nubiaRowsL.coerceIn(0, 6), splitRowSpacing.coerceIn(0, 41)
+        ) else listOf(0, 0, 0, 0, 0)
         val nextCompact = if (customQsGrid) nubiaCompact.coerceIn(0, 4) else 0
         try {
             if (nextGrid != lastGrid) {
                 NubiaQsGrid.begin(nextGrid[0], nextGrid[1], nextGrid[2], nextGrid[3])
-                NubiaSplitQsGrid.configure(nextGrid[0], nextGrid[1], nextGrid[2], nextGrid[3])
+                NubiaSplitQsGrid.configure(nextGrid[0], nextGrid[2], nextGrid[4])
                 lastGrid = nextGrid
                 lastScale = null
             }

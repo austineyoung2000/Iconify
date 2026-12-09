@@ -2,6 +2,7 @@ package com.drdisagree.reconify.features.xposed.quicksettings.main.screens
 
 import android.os.Build
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -16,9 +17,12 @@ import com.drdisagree.reconify.core.preferences.stringRes
 import com.drdisagree.reconify.core.ui.components.others.PreviewComposable
 import com.drdisagree.reconify.data.keys.XposedKey
 import com.drdisagree.reconify.features.common.viewmodels.SystemActionViewModel
+import com.drdisagree.reconify.features.xposed.quicksettings.rememberSplitControlCenterMode
 import kotlin.math.roundToInt
 
-val quickSettingsPreferences = preferenceScreen {
+val quickSettingsPreferences = buildQuickSettingsPreferences(true)
+
+private fun buildQuickSettingsPreferences(splitMode: Boolean) = preferenceScreen {
     category {
         action(
             key = "xposedTransparencyBlur",
@@ -109,7 +113,7 @@ val quickSettingsPreferences = preferenceScreen {
             valueLabel = { "${it.roundToInt()}%" }, isVisible = { it.getString(XposedKey.NUBIA_BRIGHTNESS_STYLE) in listOf("4", "5") })
     }
 
-    if (Build.MANUFACTURER.equals("nubia", true) || Build.BRAND.equals("nubia", true) || Build.DEVICE.startsWith("NX", true)) {
+    if (splitMode && (Build.MANUFACTURER.equals("nubia", true) || Build.BRAND.equals("nubia", true) || Build.DEVICE.startsWith("NX", true))) {
         category(title = stringRes("Split control center: Media widget")) {
             listPref(key = XposedKey.NUBIA_SPLIT_MEDIA_STYLE, title = stringRes("Media style"),
                 entries = arrayRes(listOf("Stock", "Colored", "Outline", "Neon", "Dual Neon")),
@@ -288,8 +292,10 @@ fun QuickSettingsScreen(
         }
     }
 
+    val splitMode = rememberSplitControlCenterMode()
+    val preferences = remember(splitMode) { buildQuickSettingsPreferences(splitMode == true) }
     PreferenceScreen(
-        items = quickSettingsPreferences,
+        items = preferences,
         title = stringResource(R.string.activity_title_quick_settings),
         showBackIcon = true
     )
