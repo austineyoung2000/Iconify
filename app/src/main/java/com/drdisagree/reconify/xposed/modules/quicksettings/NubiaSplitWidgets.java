@@ -47,11 +47,12 @@ public final class NubiaSplitWidgets {
         return null;
     }
     private static boolean scoped(View view) {
-        return view.isAttachedToWindow() && ancestor(view, TOP) != null && ancestor(view, PANEL) != null;
+        return view.isAttachedToWindow() && ancestor(view, PANEL) != null &&
+            (view.getClass().getName().equals(PANEL) || ancestor(view, TOP) != null);
     }
     private static void observe(View view) {
         if (observed.add(view)) {
-            View top = ancestor(view, TOP); if (top != null) top.postInvalidateOnAnimation();
+            View panel = ancestor(view, PANEL); if (panel != null) panel.postInvalidateOnAnimation();
         }
     }
     private static void invalidateTree(View view, int depth) {
@@ -70,6 +71,14 @@ public final class NubiaSplitWidgets {
         return new Config(Math.max(0, Math.min(4, style)), parse(base, Color.GRAY), parse(content, Color.WHITE),
             parse(first, Color.BLUE), parse(second, Color.MAGENTA), Math.max(0, Math.min(100, intensity)));
     }
+    private static float cornerRadius(View view) {
+        float max = Math.min(view.getWidth(), view.getHeight()) / 2f;
+        if (view.getBackground() instanceof GradientDrawable background && background.getShape() == GradientDrawable.RECTANGLE) {
+            float radius = background.getCornerRadius();
+            if (radius > 0) return Math.min(radius, max);
+        }
+        return Math.min(22f * view.getResources().getDisplayMetrics().density, max);
+    }
     private static void drawOutline(Canvas canvas, RectF bounds, float radius, Config config, float density) {
         if (config.style() < 2) return;
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG); paint.setStyle(Paint.Style.STROKE);
@@ -83,7 +92,7 @@ public final class NubiaSplitWidgets {
     private static void mediaBackground(View view, Canvas canvas) {
         if (media.style() == 0 || view.getWidth() <= 0 || view.getHeight() <= 0) return;
         float density = view.getResources().getDisplayMetrics().density;
-        float radius = Math.min(22f * density, Math.min(view.getWidth(), view.getHeight()) / 2f);
+        float radius = cornerRadius(view);
         RectF bounds = new RectF(0, 0, view.getWidth(), view.getHeight());
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG); paint.setColor(media.base());
         canvas.drawRoundRect(bounds, radius, radius, paint); drawOutline(canvas, bounds, radius, media, density);
@@ -92,7 +101,7 @@ public final class NubiaSplitWidgets {
     private static void volumeTrack(SeekBar slider, Canvas canvas) {
         if (volume.style() == 0 || slider.getWidth() <= 0 || slider.getHeight() <= 0) return;
         float density = slider.getResources().getDisplayMetrics().density;
-        float radius = Math.min(22f * density, Math.min(slider.getWidth(), slider.getHeight()) / 2f);
+        float radius = cornerRadius(slider);
         RectF bounds = new RectF(0, 0, slider.getWidth(), slider.getHeight());
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG); paint.setColor(volume.base()); canvas.drawRoundRect(bounds, radius, radius, paint);
         int range = slider.getMax() - slider.getMin();
@@ -104,16 +113,16 @@ public final class NubiaSplitWidgets {
     }
     private static void drawHalos(ViewGroup host, Canvas canvas) {
         for (View view : new ArrayList<>(observed)) {
-            if (view == null || !view.isShown() || ancestor(view, TOP) != host || !scoped(view)) continue;
+            if (view == null || !view.isShown() || ancestor(view, PANEL) != host || !scoped(view)) continue;
             Config c = view.getClass().getName().equals(MEDIA) ? media : view.getClass().getName().equals(VOLUME) ? volume : null;
             if (c == null || c.style() < 3 || view.getWidth() <= 0 || view.getHeight() <= 0) continue;
             GradientDrawable shape = new GradientDrawable(); shape.setShape(GradientDrawable.RECTANGLE);
-            shape.setCornerRadius(Math.min(22f * view.getResources().getDisplayMetrics().density, Math.min(view.getWidth(), view.getHeight()) / 2f));
+            shape.setCornerRadius(cornerRadius(view));
             shape.setBounds(0, 0, view.getWidth(), view.getHeight());
             android.graphics.Matrix matrix = new android.graphics.Matrix(); view.transformMatrixToGlobal(matrix); host.transformMatrixToLocal(matrix);
             int saved = canvas.save();
             try { canvas.concat(matrix); if (NubiaQsNeonRenderer.drawOuter(canvas, shape, view.getResources().getDisplayMetrics().density,
-                c.first(), c.style() == 4 ? c.second() : c.first(), c.intensity(), view.getAlpha())) halos++; }
+                c.first(), c.style() == 4 ? c.second() : c.first(), c.intensity(), view.getAlpha(), 5f)) halos++; }
             finally { canvas.restoreToCount(saved); }
         }
     }
@@ -127,10 +136,10 @@ public final class NubiaSplitWidgets {
                     if (!main() || !(p.thisObject instanceof ViewGroup view)) return;
                     try {
                         String name = view.getClass().getName();
-                        if ((!name.equals(MEDIA) && !name.equals(TOP)) || !scoped(view)) return;
+                        if ((!name.equals(MEDIA) && !name.equals(PANEL)) || !scoped(view)) return;
                         Canvas canvas = (Canvas) p.args[0];
                         if (name.equals(MEDIA)) { observe(view); mediaBackground(view, canvas); }
-                        else if (name.equals(TOP) && (media.style() >= 3 || volume.style() >= 3)) drawHalos(view, canvas);
+                        else if (name.equals(PANEL) && (media.style() >= 3 || volume.style() >= 3)) drawHalos(view, canvas);
                     } catch (Throwable e) { error = "media: " + e.getClass().getSimpleName(); }
                 }
             }));
@@ -175,7 +184,7 @@ public final class NubiaSplitWidgets {
             if (media.equals(nextMedia) && volume.equals(nextVolume)) return;
             media = nextMedia; volume = nextVolume;
             for (View v : new ArrayList<>(observed)) if (v != null) {
-                View top = ancestor(v, TOP); if (top != null) invalidateTree(top, 0); else v.invalidate();
+                View panel = ancestor(v, PANEL); if (panel != null) invalidateTree(panel, 0); else v.invalidate();
             }
         });
     }

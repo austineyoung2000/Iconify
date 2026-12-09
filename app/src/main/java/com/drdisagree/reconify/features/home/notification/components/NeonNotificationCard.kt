@@ -10,6 +10,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import com.drdisagree.reconify.R
 import androidx.compose.ui.window.Dialog
 import com.drdisagree.reconify.data.models.NotificationPreview
 import com.drdisagree.reconify.helpers.fromHexSafe
@@ -32,8 +35,8 @@ fun NeonNotificationCard(notification: NotificationPreview, isSelected: Boolean,
         onDisable = onDisable,
         extraContent = {
             Spacer(Modifier.height(12.dp))
-            ColorChoice("Glow color", primary) { choosing = 1 }
-            if (notification.id == "22") ColorChoice("Second glow color", secondary) { choosing = 2 }
+            ColorChoice("Glow color", primary, { primary = "#FF2196F3" }) { choosing = 1 }
+            if (notification.id == "22") ColorChoice("Second glow color", secondary, { secondary = "#FF9C27B0" }) { choosing = 2 }
             Text("Glow intensity: ${intensity.toInt()}%", style = MaterialTheme.typography.bodyMedium)
             Slider(value = intensity, onValueChange = { intensity = it }, valueRange = 0f..100f)
             Text("Background transparency: ${transparency.toInt()}%", style = MaterialTheme.typography.bodyMedium)
@@ -62,9 +65,14 @@ fun NeonNotificationCard(notification: NotificationPreview, isSelected: Boolean,
 }
 
 @Composable
-private fun ColorChoice(label: String, color: String, onClick: () -> Unit) {
-    TextButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-        Text(label, modifier = Modifier.weight(1f))
-        Box(Modifier.size(28.dp).background(Color.fromHexSafe(color) ?: Color.Blue, CircleShape))
+private fun ColorChoice(label: String, color: String, onReset: () -> Unit, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        TextButton(onClick = onClick, modifier = Modifier.weight(1f)) {
+            Text(label, modifier = Modifier.weight(1f))
+            Box(Modifier.size(28.dp).background(Color.fromHexSafe(color) ?: Color.Blue, CircleShape))
+        }
+        IconButton(onClick = onReset) {
+            Icon(painterResource(R.drawable.ic_reset), contentDescription = stringResource(R.string.btn_reset), modifier = Modifier.size(20.dp))
+        }
     }
 }

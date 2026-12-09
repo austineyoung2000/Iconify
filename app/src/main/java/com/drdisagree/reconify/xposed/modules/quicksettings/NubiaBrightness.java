@@ -79,7 +79,8 @@ public final class NubiaBrightness {
         View owner;try{owner=sliderOwner(slider);}catch(Throwable e){return null;}if(owner==null)return null;
         View current=owner;ViewGroup fallback=owner.getParent() instanceof ViewGroup?(ViewGroup)owner.getParent():null;
         for(int i=0;i<40&&current!=null;i++){
-            if(current instanceof ViewGroup group&&current.getClass().getName().equals("com.zte.mifavor.qs.MfvQSContainerImpl"))return group;
+            if(current instanceof ViewGroup group&&(current.getClass().getName().equals("com.zte.mifavor.qs.MfvQSContainerImpl") ||
+                current.getClass().getName().equals("com.zte.controlcenter.view.ControlCenterPanelView")))return group;
             ViewParent p=current.getParent();current=p instanceof View?(View)p:null;
         }return fallback;
     }
@@ -188,7 +189,8 @@ public final class NubiaBrightness {
                     Matrix transform=new Matrix();slider.transformMatrixToGlobal(transform);parent.transformMatrixToLocal(transform);
                     Canvas canvas=(Canvas)p.args[0];int save=canvas.save();
                     try {canvas.concat(transform);canvas.translate(slider.getPaddingLeft(),slider.getPaddingTop());
-                        if(NubiaQsNeonRenderer.drawOuter(canvas,parts[0],slider.getResources().getDisplayMetrics().density,fillColor,style==5?secondColor:fillColor,intensity,alpha))halos++;
+                        if(NubiaQsNeonRenderer.drawOuter(canvas,parts[0],slider.getResources().getDisplayMetrics().density,fillColor,style==5?secondColor:fillColor,intensity,alpha,
+                            slider.getClass().getName().equals(CC_SLIDER)?5f:12f))halos++;
                     } finally {canvas.restoreToCount(save);}
                     WeakReference<CompoundButton> ref=autoButtons.get(slider);CompoundButton button=ref==null?null:ref.get();
                     if(button!=null&&button.isShown()&&button.getGlobalVisibleRect(new android.graphics.Rect())&&alphaWithin(button,parent)>0){

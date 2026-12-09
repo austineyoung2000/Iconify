@@ -29,6 +29,12 @@ public final class NubiaQsNeonRenderer {
     /** Draw the colored halo on the panel, outside the tile's own clipping. */
     public static boolean drawOuter(Canvas canvas, GradientDrawable tile, float density,
             int first, int second, int intensity, float visibleAlpha) {
+        return drawOuter(canvas, tile, density, first, second, intensity, visibleAlpha, 12f);
+    }
+
+    /** Limit widget halos independently of the tile rendering. */
+    public static boolean drawOuter(Canvas canvas, GradientDrawable tile, float density,
+            int first, int second, int intensity, float visibleAlpha, float maxSpreadDp) {
         Rect bounds = tile.getBounds();
         if (bounds.isEmpty() || !Float.isFinite(density) || density <= 0 || intensity <= 0 || intensity > 100
                 || visibleAlpha <= 0 || bounds.width() > 2048 || bounds.height() > 2048
@@ -38,14 +44,14 @@ public final class NubiaQsNeonRenderer {
         if (radii.length != 8) return false;
         for (float radius : radii) if (!Float.isFinite(radius) || radius < 0) return false;
         int width = bounds.width(), height = bounds.height();
-        float spread = Math.min(12f * density, Math.min(width, height) * .12f);
+        float spread = Math.min(Math.max(0f, maxSpreadDp) * density, Math.min(width, height) * .12f);
         float blur = Math.max(.5f, spread * (.45f + .35f * intensity / 100f));
         int padding = (int) Math.ceil(Math.max(spread, blur * 2f));
         int bw = Math.max(1, (int) Math.ceil((width + 2f * padding) * .5f));
         int bh = Math.max(1, (int) Math.ceil((height + 2f * padding) * .5f));
         if ((long) bw * bh * 4 > MAX_BITMAP_BYTES) return false;
         String key = width + ":" + height + ":" + tile.getShape() + ":" + Arrays.toString(radii)
-                + ":" + density + ":" + first + ":" + second + ":" + intensity;
+                + ":" + density + ":" + spread + ":" + first + ":" + second + ":" + intensity;
         Bitmap bitmap = CACHE.get(key);
         if (bitmap == null) {
             bitmap = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888);
