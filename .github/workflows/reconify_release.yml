@@ -1,6 +1,7 @@
 name: Reconify 1.0.0 release
 
 on:
+  workflow_dispatch:
   push:
     branches: [Redmagic]
 
@@ -9,7 +10,7 @@ permissions:
 
 jobs:
   release:
-    if: github.event.head_commit.message == 'Release Reconify 1.0.0'
+    if: github.ref == 'refs/heads/Redmagic' && (github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Release Reconify 1.0.0')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
