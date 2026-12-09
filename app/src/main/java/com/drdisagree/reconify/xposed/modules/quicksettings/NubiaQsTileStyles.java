@@ -140,7 +140,8 @@ public final class NubiaQsTileStyles {
     }
     private static boolean isPanel(View v) {
         String name=v.getClass().getName();
-        return name.equals("com.zte.mifavor.qs.MfvQSPanel") || name.equals("com.zte.mifavor.qs.MfvQuickQSPanel");
+        return name.equals("com.zte.mifavor.qs.MfvQSPanel") || name.equals("com.zte.mifavor.qs.MfvQuickQSPanel")
+            || name.equals("com.zte.controlcenter.view.ControlCenterPanelView");
     }
     private static boolean isContainer(View v) { return v.getClass().getName().equals("com.zte.mifavor.qs.MfvQSContainerImpl"); }
     private static boolean hasContainer(View v) {

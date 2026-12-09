@@ -26,9 +26,13 @@ import de.robv.android.xposed.XposedHelpers;
 public final class NubiaQsTheme {
     private static final String WIDE = "com.zte.qs.tileimpl.QSTileViewWide";
     private static final String CIRCLE = "com.zte.qs.tileimpl.QSTileViewCircle";
+    private static final String CONTROL_PANEL = "com.zte.controlcenter.view.ControlCenterPanelView";
+    private static final String CONTROL_TILES = "com.zte.controlcenter.view.ControlCenterTileLayout";
+    private static final String CONTROL_TOP = "com.zte.controlcenter.view.ControlCenterTopPanel";
     private static final String EXTRA = "reconify.nubia.qs.theme.layer";
     private static final Set<View> tiles = Collections.newSetFromMap(new WeakHashMap<>());
     private static final java.util.Map<View, Integer> observed = new WeakHashMap<>();
+    private static final java.util.Map<View, String> observedPanels = new WeakHashMap<>();
     private static int generation;
     private static final Handler main = new Handler(Looper.getMainLooper());
     private static volatile boolean ready;
@@ -183,17 +187,29 @@ public final class NubiaQsTheme {
         if (!name.equals(WIDE) && !name.equals(CIRCLE)) return false;
         if (!tile.isAttachedToWindow()) return false;
         View view = tile;
+        boolean controlTiles = false;
         for (int i = 0; i < 30 && view.getParent() instanceof View; i++) {
             view = (View) view.getParent();
             name = view.getClass().getName();
-            if (name.equals("com.zte.mifavor.qs.MfvQSPanel") || name.equals("com.zte.mifavor.qs.MfvQuickQSPanel")) return true;
+            if (name.equals("com.zte.mifavor.qs.MfvQSPanel") || name.equals("com.zte.mifavor.qs.MfvQuickQSPanel")) {
+                observedPanels.put(tile, "combined");
+                return true;
+            }
+            if (name.equals(CONTROL_TILES) || name.equals(CONTROL_TOP)) controlTiles = true;
+            if (name.equals(CONTROL_PANEL) && controlTiles) {
+                observedPanels.put(tile, "split");
+                return true;
+            }
         }
+        observedPanels.remove(tile);
         return false;
     }
 
     public static String status() {
         return "RedMagic QS themes: " + message + "; " + (enabled ? "enabled" : "stock")
                 + "; background callbacks=" + backgrounds + "; content draws=" + contents
-                + "; refreshed tiles=" + refreshes + ".";
+                + "; refreshed tiles=" + refreshes
+                + "; attached tiles combined=" + observedPanels.entrySet().stream().filter(e -> e.getKey().isAttachedToWindow() && e.getValue().equals("combined")).count()
+                + ", split=" + observedPanels.entrySet().stream().filter(e -> e.getKey().isAttachedToWindow() && e.getValue().equals("split")).count() + ".";
     }
 }

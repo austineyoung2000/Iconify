@@ -2,7 +2,7 @@ name: Build Debug APK
 
 on:
   push:
-    branches: [ "beta", "Redmagic" ]
+    branches: [ "beta", "Redmagic", "split-control-center-test" ]
   workflow_dispatch:
 
 jobs:
@@ -65,7 +65,7 @@ jobs:
           fi
 
       - name: Configure Redmagic signing
-        if: github.ref_name == 'Redmagic'
+        if: github.ref_name == 'Redmagic' || github.ref_name == 'split-control-center-test'
         env:
           REDMAGIC_KEYSTORE: ${{ secrets.ICONIFY_REDMAGIC_KEYSTORE }}
         run: |
@@ -87,7 +87,7 @@ jobs:
         run: ./gradlew assembleDebug
 
       - name: Verify Redmagic APK signature
-        if: github.ref_name == 'Redmagic'
+        if: github.ref_name == 'Redmagic' || github.ref_name == 'split-control-center-test'
         run: |
           set -euo pipefail
           apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
