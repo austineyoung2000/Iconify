@@ -86,6 +86,7 @@ import java.util.Locale
 class HeaderClock(context: Context) : ModPack(context) {
 
     private var nubiaHeaderClock: NubiaHeaderClock? = null
+    private var nubiaSplitHeaderClock: NubiaHeaderClock? = null
     private var showHeaderClock = false
     private var clockStyle = 0
     private var customColorEnabled = false
@@ -216,6 +217,11 @@ class HeaderClock(context: Context) : ModPack(context) {
         val nubia = NubiaHeaderClock(mContext) { showHeaderClock }
         if (nubia.install(loadPackageParam.classLoader)) {
             nubiaHeaderClock = nubia
+            val split = NubiaHeaderClock(mContext) { showHeaderClock }
+            if (split.installSplit(loadPackageParam.classLoader)) {
+                nubiaSplitHeaderClock = split
+                nubia.setSplitClock(split)
+            }
             updateClockView()
             BootCallback.registerBootListener { updateClockView() }
             return
@@ -527,41 +533,39 @@ class HeaderClock(context: Context) : ModPack(context) {
     }
 
     private fun updateClockView() {
-        nubiaHeaderClock?.let { nubia ->
+        nubiaHeaderClock?.let { primary ->
             Handler(Looper.getMainLooper()).post {
-                try {
-                    if (!showHeaderClock) {
-                        nubia.setClock(null)
-                        nubia.setInitializationStatus("Disabled")
-                        return@post
-                    }
-                    val replacement = clockView
-                    if (replacement == null) {
-                        nubia.setInitializationStatus("Clock layout unavailable; preferences not initialized")
-                        return@post
-                    }
-                    replacement.tag = RECONIFY_HEADER_CLOCK_TAG
-                    replacement.layoutParams = FrameLayout.LayoutParams(
-                        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
-                    )
-                    // TextClock content is populated when attached; setting its text
-                    // before then can leave a manually hosted clock empty.
-                    var stylingStatus = "ready"
+                listOfNotNull(primary, nubiaSplitHeaderClock).forEach { nubia ->
                     try {
-                        modifyClockView(replacement)
+                        if (!showHeaderClock) {
+                            nubia.setClock(null)
+                            nubia.setInitializationStatus("Disabled")
+                            return@forEach
+                        }
+                        val replacement = clockView
+                        if (replacement == null) {
+                            nubia.setInitializationStatus("Clock layout unavailable; preferences not initialized")
+                            return@forEach
+                        }
+                        replacement.tag = RECONIFY_HEADER_CLOCK_TAG
+                        replacement.layoutParams = FrameLayout.LayoutParams(
+                            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                        )
+                        var stylingStatus = "ready"
+                        try {
+                            modifyClockView(replacement)
+                        } catch (error: Throwable) {
+                            stylingStatus = "default colors; ${error.javaClass.simpleName}"
+                            log(this@HeaderClock, error)
+                        }
+                        setOnClickListener(replacement)
+                        nubia.setClock(replacement)
+                        nubia.setInitializationStatus("Layout $clockStyle created; styling=$stylingStatus")
                     } catch (error: Throwable) {
-                        // Vendor themes may omit AOSP color resources. Keep the layout's
-                        // own colors and continue instead of abandoning the clock.
-                        stylingStatus = "default colors; ${error.javaClass.simpleName}"
+                        nubia.setClock(null)
+                        nubia.setInitializationStatus("Clock initialization failed: ${error.javaClass.simpleName}")
                         log(this@HeaderClock, error)
                     }
-                    setOnClickListener(replacement)
-                    nubia.setClock(replacement)
-                    nubia.setInitializationStatus("Layout $clockStyle created; styling=$stylingStatus")
-                } catch (error: Throwable) {
-                    nubia.setClock(null)
-                    nubia.setInitializationStatus("Clock initialization failed: ${error.javaClass.simpleName}")
-                    log(this@HeaderClock, error)
                 }
             }
             return

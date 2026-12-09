@@ -26,6 +26,7 @@ import java.util.ArrayDeque
 import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
+import java.util.WeakHashMap
 
 /** Places the custom clock over the clock in RedMagic's own QS header. */
 internal class NubiaHeaderClock(private val context: Context, private val enabled: () -> Boolean) {
@@ -39,6 +40,8 @@ internal class NubiaHeaderClock(private val context: Context, private val enable
             main.postDelayed(this, 1000)
         }
     }
+    private var splitClock: NubiaHeaderClock? = null
+    private val splitControllers = WeakHashMap<View, WeakReference<Any>>()
     private var container = WeakReference<View>(null)
     private var target = WeakReference<TextView>(null)
     private var root = WeakReference<ViewGroup>(null)
@@ -108,6 +111,67 @@ internal class NubiaHeaderClock(private val context: Context, private val enable
             return false
         }
     }
+
+    /** Installs an independent binding for the separate control-center window. */
+    fun installSplit(loader: ClassLoader): Boolean {
+        try {
+            val panelClass = XposedHelpers.findClass("com.zte.controlcenter.view.ControlCenterPanelView", loader)
+            val headerClass = XposedHelpers.findClass("com.zte.controlcenter.widget.CCHeaderView", loader)
+            val nativeClockField = XposedHelpers.findField(headerClass, "mClockView")
+            hooks += XposedBridge.hookAllConstructors(panelClass, object : XC_MethodHook() {
+                override fun afterHookedMethod(param: MethodHookParam) {
+                    if (param.hasThrowable() || Looper.myLooper() != Looper.getMainLooper()) return
+                    val panel = param.thisObject as? View ?: return
+                    val controller = param.args.firstOrNull { arg ->
+                        arg != null && runCatching {
+                            arg.javaClass.interfaces.any { it.name == "com.android.systemui.plugins.statusbar.StatusBarStateController" } ||
+                                Class.forName("com.android.systemui.plugins.statusbar.StatusBarStateController", false, loader).isInstance(arg)
+                        }.getOrDefault(false)
+                    } ?: return
+                    splitControllers[panel] = WeakReference(controller)
+                }
+            })
+            hooks += XposedBridge.hookMethod(headerClass.getDeclaredMethod("onAttachedToWindow"), object : XC_MethodHook() {
+                override fun afterHookedMethod(param: MethodHookParam) {
+                    if (param.hasThrowable() || Looper.myLooper() != Looper.getMainLooper()) return
+                    try {
+                        val header = param.thisObject as? View ?: return
+                        var parent = header.parent
+                        var panel: View? = null
+                        while (parent is View) {
+                            if (panelClass.isInstance(parent)) { panel = parent; break }
+                            parent = parent.parent
+                        }
+                        val owner = panel ?: return
+                        stateController = splitControllers[owner] ?: WeakReference(null)
+                        bind(owner, header, nativeClockField.get(header) as? TextView)
+                    } catch (error: Throwable) {
+                        lastError = "Split observation: ${error.javaClass.simpleName}"
+                        log(this@NubiaHeaderClock, error)
+                    }
+                }
+            })
+            hooks += XposedBridge.hookMethod(TextView::class.java.getDeclaredMethod("onDraw", Canvas::class.java),
+                object : XC_MethodHook() {
+                    override fun beforeHookedMethod(param: MethodHookParam) {
+                        if (enabled() && custom?.visibility == View.VISIBLE && param.thisObject === target.get()) param.result = null
+                    }
+                })
+            return true
+        } catch (error: Throwable) {
+            hooks.forEach { runCatching { it.unhook() } }
+            hooks.clear()
+            lastError = "Split install: ${error.javaClass.simpleName}"
+            log(this, error)
+            return false
+        }
+    }
+
+    fun setSplitClock(clock: NubiaHeaderClock?) { splitClock = clock }
+
+    private fun splitStatus(): String = "RedMagic split header clock: " +
+        "initialization=$initializationStatus; pre-draw=$preDrawCount; $lastPreDraw; " +
+        "open=$lastOpenSample; error=$lastError."
 
     fun setClock(view: View?) {
         main.removeCallbacks(ticker)
@@ -286,6 +350,7 @@ internal class NubiaHeaderClock(private val context: Context, private val enable
                     "Last open-shade sample: $lastOpenSample\n" +
                     "Last QS text view identifiers: $lastCandidates\n" +
                     "Last hook error: $lastError\n" +
+                    (splitClock?.splitStatus() ?: "RedMagic split header clock: unavailable.") + "\n" +
                     NubiaQsGrid.status() + "\n" + NubiaSplitQsGrid.status() + "\n" + NubiaQsLayout.status() + "\n" + NubiaQsTheme.status() + "\n" + NubiaQsMargins.status() + "\n" +
                     NubiaQsElements.status() + "\n" + NubiaQsMedia.status() + "\n" + NubiaQsTransparency.status() + "\n" + NubiaLockscreenClock.status() + "\n" + NubiaLockscreenWidgets.status() + "\n" + com.drdisagree.reconify.xposed.modules.lockscreen.NubiaNotificationSpace.status() + "\n" +
                     com.drdisagree.reconify.xposed.modules.volume.NubiaVolumePercentage.status() + "\n" + com.drdisagree.reconify.xposed.modules.volume.NubiaVolumeStyle.status() + "\n" + com.drdisagree.reconify.xposed.modules.volume.NubiaVolumePanelStyle.status() + "\n" + com.drdisagree.reconify.xposed.modules.statusbar.NubiaCoolingIcons.status() + "\n" +
