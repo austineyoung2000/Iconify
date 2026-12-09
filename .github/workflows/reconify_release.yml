@@ -32,7 +32,9 @@ jobs:
       - name: Build and test
         run: |
           chmod +x gradlew
-          python3 -m unittest discover -s tests -p 'test_*.py'
+          for test in tests/test_*.py; do
+            python3 "$test"
+          done
           ./gradlew assembleRelease testDebugUnitTest
       - name: Verify and publish
         env:
