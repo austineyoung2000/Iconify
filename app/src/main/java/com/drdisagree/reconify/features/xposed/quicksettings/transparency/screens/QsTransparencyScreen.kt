@@ -65,7 +65,8 @@ val qsTransparencyPreferences = preferenceScreen {
             min = 0f,
             max = 100f,
             valueLabel = { "${it.roundToInt()}%" },
-            isVisible = { pref -> isNubiaDevice && pref.getBoolean(XposedKey.QUICK_SETTINGS_TRANSPARENCY) }
+            isVisible = { pref -> isNubiaDevice && (pref.getBoolean(XposedKey.QUICK_SETTINGS_TRANSPARENCY) ||
+                    pref.getBoolean(XposedKey.NOTIFICATION_TRANSPARENCY)) }
         )
     }
 

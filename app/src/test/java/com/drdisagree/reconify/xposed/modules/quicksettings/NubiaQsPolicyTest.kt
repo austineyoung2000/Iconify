@@ -43,5 +43,8 @@ class NubiaQsPolicyTest {
         assertEquals(0, NubiaQsPolicy.qsBlur(0, 100f, 0f))
         assertEquals(75, NubiaQsPolicy.qsBlur(0, 100f, 0.5f))
         assertEquals(150, NubiaQsPolicy.qsBlur(150, 200f, 1f))
+        // The split notification shade uses the vendor's closing radius as-is.
+        assertEquals(0, NubiaQsPolicy.qsBlur(0, 100f, 0f))
+        assertEquals(9, NubiaQsPolicy.qsBlur(150, 6f, 0f))
     }
 }

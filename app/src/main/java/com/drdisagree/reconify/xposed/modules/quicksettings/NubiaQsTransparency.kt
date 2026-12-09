@@ -132,11 +132,20 @@ internal class NubiaQsTransparency(
                     if (!unlockedShade()) return
                     val settings = prefs()
                     inShade.set(true)
-                    if (shouldControlQsBlur(showQs, settings)) {
-                        val adjusted = NubiaQsPolicy.qsBlur(radius, settings.blurPercent, panelFraction)
+                    val splitNotification = splitMode() && settings.notificationsOnly
+                    if (splitNotification || shouldControlQsBlur(showQs, settings)) {
+                        // The notification shade's native radius already follows its expansion.
+                        // Do not force a fallback there: a zero radius also occurs while closing.
+                        val fraction = if (splitNotification) 0f else panelFraction
+                        val adjusted = NubiaQsPolicy.qsBlur(radius, settings.blurPercent, fraction)
                         clearNativeBlur.set(adjusted == 0)
                         param.args[1] = adjusted
                         if (adjusted > 0) param.args[2] = false
+                        if (splitNotification) {
+                            notificationBlurUpdates++
+                            notificationNativeRadius = radius
+                            notificationAdjustedRadius = adjusted
+                        }
                     }
                 }
 
@@ -351,6 +360,9 @@ internal class NubiaQsTransparency(
         private var splitTints = 0
         private var shadeTransactions = 0
         private var shadeTints = 0
-        fun status() = "RedMagic split transparency: $splitStatus; transactions=$splitTransactions; adjusted=$splitAdjusted; tint updates=$splitTints; notification shade transactions=$shadeTransactions; tint updates=$shadeTints."
+        private var notificationBlurUpdates = 0
+        private var notificationNativeRadius = 0
+        private var notificationAdjustedRadius = 0
+        fun status() = "RedMagic split transparency: $splitStatus; transactions=$splitTransactions; adjusted=$splitAdjusted; tint updates=$splitTints; notification shade transactions=$shadeTransactions; tint updates=$shadeTints; blur updates=$notificationBlurUpdates; native/adjusted radius=$notificationNativeRadius/$notificationAdjustedRadius."
     }
 }
