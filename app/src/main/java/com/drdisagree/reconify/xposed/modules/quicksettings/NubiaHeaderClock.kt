@@ -286,7 +286,7 @@ internal class NubiaHeaderClock(private val context: Context, private val enable
                     "Last open-shade sample: $lastOpenSample\n" +
                     "Last QS text view identifiers: $lastCandidates\n" +
                     "Last hook error: $lastError\n" +
-                    NubiaQsGrid.status() + "\n" + NubiaQsLayout.status() + "\n" + NubiaQsTheme.status() + "\n" + NubiaQsMargins.status() + "\n" +
+                    NubiaQsGrid.status() + "\n" + NubiaSplitQsGrid.status() + "\n" + NubiaQsLayout.status() + "\n" + NubiaQsTheme.status() + "\n" + NubiaQsMargins.status() + "\n" +
                     NubiaQsElements.status() + "\n" + NubiaQsMedia.status() + "\n" + NubiaQsTransparency.status() + "\n" + NubiaLockscreenClock.status() + "\n" + NubiaLockscreenWidgets.status() + "\n" + com.drdisagree.reconify.xposed.modules.lockscreen.NubiaNotificationSpace.status() + "\n" +
                     com.drdisagree.reconify.xposed.modules.volume.NubiaVolumePercentage.status() + "\n" + com.drdisagree.reconify.xposed.modules.volume.NubiaVolumeStyle.status() + "\n" + com.drdisagree.reconify.xposed.modules.volume.NubiaVolumePanelStyle.status() + "\n" + com.drdisagree.reconify.xposed.modules.statusbar.NubiaCoolingIcons.status() + "\n" +
                     NubiaSystemIcons.status() + "\n" + NubiaConnectivityIcons.status() + "\n" + NubiaNotificationStyle.status() + "\n" + NubiaToastStyle.status() + "\n" + NubiaQsTileStyles.status() + "\n" + NubiaBrightness.status() + "\n" +

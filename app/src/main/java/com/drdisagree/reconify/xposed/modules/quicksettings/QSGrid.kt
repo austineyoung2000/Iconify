@@ -79,6 +79,7 @@ class QSGrid(context: Context) : ModPack(context) {
         try {
             if (nextGrid != lastGrid) {
                 NubiaQsGrid.begin(nextGrid[0], nextGrid[1], nextGrid[2], nextGrid[3])
+                NubiaSplitQsGrid.configure(nextGrid[0], nextGrid[1], nextGrid[2], nextGrid[3])
                 lastGrid = nextGrid
                 lastScale = null
             }
@@ -106,6 +107,7 @@ class QSGrid(context: Context) : ModPack(context) {
     override fun handleLoadPackage(loadPackageParam: LoadPackageParam) {
         if (XposedHelpers.findClassIfExists("com.zte.mifavor.qs.MfvPagedTileLayout", loadPackageParam.classLoader) != null) {
             NubiaQsGrid.install(loadPackageParam.classLoader)
+            NubiaSplitQsGrid.install(loadPackageParam.classLoader)
             NubiaQsLayout.install(loadPackageParam.classLoader)
             nubiaEnabled = true
             main.post(applyNubia)
