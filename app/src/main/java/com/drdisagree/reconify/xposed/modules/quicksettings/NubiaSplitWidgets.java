@@ -117,11 +117,13 @@ public final class NubiaSplitWidgets {
             Class.forName(MEDIA, false, loader); Class.forName(VOLUME, false, loader); Class.forName(TOP, false, loader);
             hooks.add(XposedBridge.hookMethod(ViewGroup.class.getDeclaredMethod("dispatchDraw", Canvas.class), new XC_MethodHook() {
                 @Override protected void beforeHookedMethod(MethodHookParam p) {
-                    if (!main() || !(p.thisObject instanceof ViewGroup view) || !scoped(view)) return;
+                    if (!main() || !(p.thisObject instanceof ViewGroup view)) return;
                     try {
-                        String name = view.getClass().getName(); Canvas canvas = (Canvas) p.args[0];
+                        String name = view.getClass().getName();
+                        if ((!name.equals(MEDIA) && !name.equals(TOP)) || !scoped(view)) return;
+                        Canvas canvas = (Canvas) p.args[0];
                         if (name.equals(MEDIA)) { observe(view); mediaBackground(view, canvas); }
-                        else if (name.equals(TOP)) drawHalos(view, canvas);
+                        else if (name.equals(TOP) && (media.style() >= 3 || volume.style() >= 3)) drawHalos(view, canvas);
                     } catch (Throwable e) { error = "media: " + e.getClass().getSimpleName(); }
                 }
             }));
@@ -134,7 +136,7 @@ public final class NubiaSplitWidgets {
             }));
             XC_MethodHook tint = new XC_MethodHook() {
                 @Override protected void beforeHookedMethod(MethodHookParam p) {
-                    if (!main() || !(p.thisObject instanceof View view) || !scoped(view)) return;
+                    if (!main() || (media.style() == 0 && volume.style() == 0) || !(p.thisObject instanceof View view) || !scoped(view)) return;
                     try {
                         int color;
                         View mediaOwner = ancestor(view, MEDIA);
