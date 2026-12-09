@@ -54,6 +54,13 @@ public final class NubiaSplitWidgets {
             View top = ancestor(view, TOP); if (top != null) top.postInvalidateOnAnimation();
         }
     }
+    private static void invalidateTree(View view, int depth) {
+        if (view == null || depth > 20) return;
+        view.invalidate();
+        if (view instanceof ViewGroup group) {
+            for (int i = 0; i < group.getChildCount(); i++) invalidateTree(group.getChildAt(i), depth + 1);
+        }
+    }
     private static String id(View v) {
         try { return v.getId() == View.NO_ID ? "" : v.getResources().getResourceEntryName(v.getId()); }
         catch (Throwable ignored) { return ""; }
@@ -168,7 +175,7 @@ public final class NubiaSplitWidgets {
             if (media.equals(nextMedia) && volume.equals(nextVolume)) return;
             media = nextMedia; volume = nextVolume;
             for (View v : new ArrayList<>(observed)) if (v != null) {
-                v.invalidate(); View top = ancestor(v, TOP); if (top != null) top.invalidate();
+                View top = ancestor(v, TOP); if (top != null) invalidateTree(top, 0); else v.invalidate();
             }
         });
     }
