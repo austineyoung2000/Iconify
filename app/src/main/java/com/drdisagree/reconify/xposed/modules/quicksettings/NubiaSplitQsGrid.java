@@ -39,7 +39,7 @@ final class NubiaSplitQsGrid {
     private static boolean customLarge;
     private static int customLargeColumns = 2, customLargeRows = 2, customLargeSize = 100;
     private static boolean ready, active;
-    private static String last = "waiting", largeSample = "none", error = "none";
+    private static String last = "waiting", largeSample = "none", headerSample = "none", error = "none";
     private NubiaSplitQsGrid() {}
 
     private static boolean main() { return Looper.myLooper() == Looper.getMainLooper(); }
@@ -214,6 +214,7 @@ final class NubiaSplitQsGrid {
             Class<?> wide = XposedHelpers.findClass("com.zte.qs.tileimpl.QSTileViewWide", loader);
             Class<?> top = XposedHelpers.findClass("com.zte.controlcenter.view.ControlCenterTopPanel", loader);
             Class<?> dimensions = XposedHelpers.findClass("com.zte.utils.QsDimenUtils$Companion", loader);
+            Class<?> dimensionFacade = XposedHelpers.findClass("com.zte.utils.QsDimenUtils", loader);
             if (layout.getSuperclass() != base) throw new IllegalStateException("unexpected control center layout");
             for (String field : new String[]{"mColumns", "mResourceColumns", "mMaxAllowedRows", "mCellHeight"})
                 if (base.getDeclaredField(field).getType() != int.class) throw new IllegalStateException(field);
@@ -261,9 +262,37 @@ final class NubiaSplitQsGrid {
                 }
             }));
             hooks.add(XposedBridge.hookMethod(top.getDeclaredMethod("onLayout", boolean.class, int.class, int.class, int.class, int.class), new XC_MethodHook() {
+                @Override protected void beforeHookedMethod(MethodHookParam p) {
+                    if (!main() || !(p.thisObject instanceof View view)) return;
+                    try {
+                        if (!customGeometryReady(view)) return;
+                        int nativeWidth = ((Number) XposedHelpers.callStaticMethod(dimensionFacade, "getQSTileViewWideWidth")).intValue();
+                        if (nativeWidth <= 0) return;
+                        int[] original = {number(view, "mColumns"), number(view, "mCellWidth")};
+                        p.setObjectExtra("reconify.large-header.original", original);
+                        // The vendor positions the media and sliders through these
+                        // shared grid fields. Let its header pass use stock geometry.
+                        set(view, "mColumns", 2); set(view, "mCellWidth", nativeWidth);
+                    } catch (Throwable e) { error = "header layout: " + e.getClass().getSimpleName(); }
+                }
                 @Override protected void afterHookedMethod(MethodHookParam p) {
-                    if (!main() || p.hasThrowable() || !(p.thisObject instanceof View view)) return;
-                    try { placeCustomLarge(view); } catch (Throwable e) { error = "custom large layout: " + e.getClass().getSimpleName(); }
+                    if (!main() || !(p.thisObject instanceof View view)) return;
+                    try {
+                        Object saved = p.getObjectExtra("reconify.large-header.original");
+                        if (saved instanceof int[] fields && fields.length == 2) {
+                            set(view, "mColumns", fields[0]); set(view, "mCellWidth", fields[1]);
+                            StringBuilder sample = new StringBuilder();
+                            for (String name : new String[]{"player", "brightness", "volume"}) {
+                                Object value = XposedHelpers.getObjectField(view, name);
+                                if (!(value instanceof View child)) continue;
+                                if (sample.length() > 0) sample.append(',');
+                                sample.append(name).append(':').append(child.getLeft()).append('/').append(child.getTop())
+                                    .append('/').append(child.getWidth()).append('x').append(child.getHeight());
+                            }
+                            headerSample = sample.toString();
+                        }
+                        if (!p.hasThrowable()) placeCustomLarge(view);
+                    } catch (Throwable e) { error = "custom large layout: " + e.getClass().getSimpleName(); }
                 }
             }));
             hooks.add(XposedBridge.hookMethod(top.getDeclaredMethod("onConfigurationChanged", android.content.res.Configuration.class), new XC_MethodHook() {
@@ -384,6 +413,17 @@ final class NubiaSplitQsGrid {
                     } catch (Throwable e) { error = "cell width: " + e.getClass().getSimpleName(); }
                 }
             }));
+            hooks.add(XposedBridge.hookMethod(adapt.getDeclaredMethod("updateCellMarginHorizontalQuick", int.class, int.class, int.class), new XC_MethodHook() {
+                @Override protected void beforeHookedMethod(MethodHookParam p) {
+                    View view = largeMeasuring.get();
+                    if (!main() || view == null) return;
+                    try {
+                        if (XposedHelpers.getObjectField(p.thisObject, "mOwner") != view) return;
+                        int nativeWidth = ((Number) XposedHelpers.callStaticMethod(dimensionFacade, "getQSTileViewWideWidth")).intValue();
+                        if (nativeWidth > 0) { p.args[1] = nativeWidth; p.args[2] = 2; }
+                    } catch (Throwable e) { error = "header spacing: " + e.getClass().getSimpleName(); }
+                }
+            }));
             hooks.add(XposedBridge.hookMethod(layout.getDeclaredMethod("onMeasure", int.class, int.class), new XC_MethodHook() {
                 @Override protected void beforeHookedMethod(MethodHookParam p) {
                     if (!main() || !(p.thisObject instanceof ViewGroup view) || !owned(view)) return;
@@ -486,5 +526,5 @@ final class NubiaSplitQsGrid {
             if (host != null && reconciledLarge.add(host)) rebuildLarge(host);
         }
     }
-    static String status() { return "RedMagic split QS grid: ready=" + ready + "; " + (active ? "enabled" : "stock") + "; hosts=" + nativeHeight.size() + "; scaled faces=" + tileScales.size() + "; large layout=" + largeLayout + "; custom=" + customLarge + "; large grid=" + largeColumns() + "x" + largeRows() + " @ " + largeScale() + "%" + "; large rebuilds=" + largeRebuilds + "; animation maps=" + animationMaps + "; large views=" + largeSample + "; " + last + "; error=" + error + "."; }
+    static String status() { return "RedMagic split QS grid: ready=" + ready + "; " + (active ? "enabled" : "stock") + "; hosts=" + nativeHeight.size() + "; scaled faces=" + tileScales.size() + "; large layout=" + largeLayout + "; custom=" + customLarge + "; large grid=" + largeColumns() + "x" + largeRows() + " @ " + largeScale() + "%" + "; large rebuilds=" + largeRebuilds + "; animation maps=" + animationMaps + "; header=" + headerSample + "; large views=" + largeSample + "; " + last + "; error=" + error + "."; }
 }
