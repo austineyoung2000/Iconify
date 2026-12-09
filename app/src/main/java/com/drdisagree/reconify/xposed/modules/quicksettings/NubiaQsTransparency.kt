@@ -33,6 +33,7 @@ internal class NubiaQsTransparency(
 
     private val main = Handler(Looper.getMainLooper())
     private val inShade = ThreadLocal<Boolean>()
+    private val inSplit = ThreadLocal<Boolean>()
     private val clearNativeBlur = ThreadLocal<Boolean>()
     private val masks = Collections.newSetFromMap(WeakHashMap<View, Boolean>())
     private val hooks = mutableListOf<XC_MethodHook.Unhook>()
@@ -43,6 +44,9 @@ internal class NubiaQsTransparency(
     private var originalRadius = 0
     private var originalOpaque = false
     private var panelFraction = 0f
+    private var splitController = WeakReference<Any>(null)
+    private var splitState = WeakReference<Any>(null)
+    private var splitFraction = 0f
     private lateinit var applyBlur: Method
 
     fun install(loader: ClassLoader): Boolean {
@@ -100,10 +104,25 @@ internal class NubiaQsTransparency(
             hooks += XposedBridge.hookMethod(applyBlur, object : XC_MethodHook() {
                 override fun beforeHookedMethod(param: MethodHookParam) {
                     inShade.remove()
+                    inSplit.remove()
                     clearNativeBlur.remove()
-                    if (!onMain() || !isShadeRoot(param.args.getOrNull(0))) return
+                    if (!onMain()) return
+                    val split = isSplitRoot(param.args.getOrNull(0))
+                    if (!split && !isShadeRoot(param.args.getOrNull(0))) return
                     val radius = param.args.getOrNull(1) as? Int ?: return
                     val opaque = param.args.getOrNull(2) as? Boolean ?: return
+                    if (split) {
+                        splitTransactions++
+                        val settings = prefs()
+                        if (!settings.qs || settings.notificationsOnly || !unlockedSplit()) return
+                        inSplit.set(true)
+                        val adjusted = NubiaQsPolicy.qsBlur(radius, settings.blurPercent, splitFraction)
+                        clearNativeBlur.set(adjusted == 0)
+                        param.args[1] = adjusted
+                        if (adjusted > 0) param.args[2] = false
+                        splitAdjusted++
+                        return
+                    }
                     blurOwner = WeakReference(param.thisObject)
                     blurRoot = WeakReference(param.args[0])
                     originalRadius = radius
@@ -121,16 +140,19 @@ internal class NubiaQsTransparency(
 
                 override fun afterHookedMethod(param: MethodHookParam) {
                     inShade.remove()
+                    inSplit.remove()
                     clearNativeBlur.remove()
                 }
             })
             hooks += XposedBridge.hookMethod(tintMethod, object : XC_MethodHook() {
                 override fun beforeHookedMethod(param: MethodHookParam) {
-                    if (inShade.get() != true || !tintAllowed(showQs)) return
+                    val split = inSplit.get() == true
+                    if (!split && (inShade.get() != true || !tintAllowed(showQs))) return
                     val color = param.args.getOrNull(3) as? Int ?: return
                     val opacity = prefs().opacity.coerceIn(0f, 1f)
                     val alpha = NubiaQsPolicy.scaleAlpha(color ushr 24, opacity)
                     param.args[3] = (color and 0x00ffffff) or (alpha shl 24)
+                    if (split) splitTints++
                 }
             })
             hooks += XposedBridge.hookMethod(drawBackground, object : XC_MethodHook() {
@@ -168,7 +190,7 @@ internal class NubiaQsTransparency(
                 if (gradient != null) {
                     hooks += XposedBridge.hookMethod(gradient, object : XC_MethodHook() {
                         override fun beforeHookedMethod(param: MethodHookParam) {
-                            if (inShade.get() == true && clearNativeBlur.get() == true &&
+                            if ((inShade.get() == true || inSplit.get() == true) && clearNativeBlur.get() == true &&
                                 param.args.getOrNull(0) is Int
                             ) {
                                 param.args[0] = 0
@@ -179,6 +201,7 @@ internal class NubiaQsTransparency(
             } catch (error: Throwable) {
                 log(this, error)
             }
+            installSplit(loader)
             return true
         } catch (error: Throwable) {
             hooks.forEach { runCatching { it.unhook() } }
@@ -190,6 +213,10 @@ internal class NubiaQsTransparency(
 
     fun refresh() {
         main.post {
+            splitController.get()?.let { controller ->
+                try { XposedHelpers.callMethod(controller, "updateShadeBlur") }
+                catch (_: Throwable) { splitStatus = "refresh unavailable" }
+            }
             val owner = blurOwner.get()
             val root = blurRoot.get()
             if (owner != null && root != null && isShadeRoot(root)) {
@@ -203,6 +230,56 @@ internal class NubiaQsTransparency(
             masks.toList().forEach { if (it.isAttachedToWindow) it.invalidate() }
         }
     }
+
+    private fun installSplit(loader: ClassLoader) {
+        val added = mutableListOf<XC_MethodHook.Unhook>()
+        try {
+            val manager = XposedHelpers.findClass("com.zte.controlcenter.ControlPanelWindowManager", loader)
+            val depth = XposedHelpers.findClass("com.zte.controlcenter.CCDepthController", loader)
+            val window = XposedHelpers.findClass("com.zte.controlcenter.ControlPanelWindowView", loader)
+            val state = manager.getDeclaredField("mStatusBarStateController").apply { isAccessible = true }
+            val depthField = manager.getDeclaredField("ccDepthController").apply { isAccessible = true }
+            val add = manager.getDeclaredMethod("addControlPanel", window)
+            val expansion = depth.getDeclaredMethod("onPanelExpansionChange", Float::class.javaPrimitiveType, Boolean::class.javaPrimitiveType)
+            added += XposedBridge.hookMethod(add, object : XC_MethodHook() {
+                override fun afterHookedMethod(param: MethodHookParam) {
+                    if (!onMain() || param.hasThrowable()) return
+                    try {
+                        val stateValue = state.get(param.thisObject) ?: return
+                        val controller = depthField.get(param.thisObject) ?: return
+                        splitState = WeakReference(stateValue)
+                        splitController = WeakReference(controller)
+                        splitStatus = "window observed"
+                    } catch (_: Throwable) { splitStatus = "window unavailable" }
+                }
+            })
+            added += XposedBridge.hookMethod(expansion, object : XC_MethodHook() {
+                override fun beforeHookedMethod(param: MethodHookParam) {
+                    if (!onMain() || param.thisObject !== splitController.get()) return
+                    val fraction = param.args.getOrNull(0) as? Float ?: return
+                    splitFraction = if (fraction.isFinite()) fraction.coerceIn(0f, 1f) else 0f
+                }
+            })
+            hooks.addAll(added)
+            splitStatus = "installed"
+        } catch (_: Throwable) {
+            added.forEach { runCatching { it.unhook() } }
+            splitStatus = "unavailable"
+        }
+    }
+
+    private fun unlockedSplit(): Boolean {
+        val state = splitState.get() ?: return false
+        return try {
+            XposedHelpers.callMethod(state, "getState") == 0 &&
+                XposedHelpers.callMethod(state, "isDozing") == false
+        } catch (_: Throwable) { false }
+    }
+
+    private fun isSplitRoot(root: Any?): Boolean = try {
+        val view = root?.let { XposedHelpers.callMethod(it, "getView") } as? View
+        view != null && view.isAttachedToWindow && isClass(view, "com.zte.controlcenter.ControlPanelWindowView")
+    } catch (_: Throwable) { false }
 
     private fun unlockedShade(): Boolean {
         val state = stateController.get() ?: return false
@@ -253,8 +330,13 @@ internal class NubiaQsTransparency(
 
     private fun onMain() = Looper.myLooper() == Looper.getMainLooper()
 
-    private companion object {
+    companion object {
         const val SHADE_ROOT = "com.android.systemui.shade.NotificationShadeWindowView"
         const val CANVAS_SAVE = "reconify:redmagic-shade-mask"
+        @Volatile private var splitStatus = "not installed"
+        private var splitTransactions = 0
+        private var splitAdjusted = 0
+        private var splitTints = 0
+        fun status() = "RedMagic split transparency: $splitStatus; transactions=$splitTransactions; adjusted=$splitAdjusted; tint updates=$splitTints."
     }
 }
