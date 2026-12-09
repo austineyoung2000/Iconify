@@ -45,6 +45,11 @@ final class NubiaNotificationNeon extends Drawable {
         card.setAlpha(Math.round(alpha * (100 - transparency) / 100f));
         card.draw(canvas);
     }
+    boolean drawOutside(Canvas canvas, float visibleAlpha) {
+        if (card.getBounds().isEmpty()) return false;
+        return NubiaQsNeonRenderer.drawOuter(canvas, card, density, first, second, intensity, visibleAlpha);
+    }
+    int haloBoundsSignature() { return card.getBounds().hashCode(); }
     @Override public void setAlpha(int alpha) { this.alpha = alpha; invalidateSelf(); }
     @Override public int getAlpha() { return alpha; }
     @Override public void setColorFilter(ColorFilter filter) { card.setColorFilter(filter); }
