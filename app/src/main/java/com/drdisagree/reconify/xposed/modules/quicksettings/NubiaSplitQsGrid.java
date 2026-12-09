@@ -19,6 +19,7 @@ final class NubiaSplitQsGrid {
     private static final String TILE_LAYOUT = "com.zte.controlcenter.view.ControlCenterTileLayout";
     private static final String PANEL = "com.zte.controlcenter.view.ControlCenterPanelView";
     private static final Map<ViewGroup, Integer> nativeHeight = new WeakHashMap<>();
+    private static final Map<View, Integer> nativeLargeHeight = new WeakHashMap<>();
     private static final Map<ViewGroup, Boolean> pendingViewport = new WeakHashMap<>();
     private static final Set<ViewGroup> changed = Collections.newSetFromMap(new WeakHashMap<>());
     private static final Set<ViewGroup> reconciledLarge = Collections.newSetFromMap(new WeakHashMap<>());
@@ -31,9 +32,12 @@ final class NubiaSplitQsGrid {
     }
     private static final ThreadLocal<ViewGroup> measuring = new ThreadLocal<>();
     private static final ThreadLocal<Integer> largeScope = new ThreadLocal<>();
+    private static final ThreadLocal<View> largeMeasuring = new ThreadLocal<>();
     private static int columns, rows, landscapeColumns, landscapeRows;
     private static int portraitScale = 100, landscapeScale = 100;
     private static int largeLayout, largeRebuilds, animationMaps;
+    private static boolean customLarge;
+    private static int customLargeColumns = 2, customLargeRows = 2, customLargeSize = 100;
     private static boolean ready, active;
     private static String last = "waiting", largeSample = "none", error = "none";
     private NubiaSplitQsGrid() {}
@@ -67,14 +71,52 @@ final class NubiaSplitQsGrid {
         ViewGroup host = panel(view);
         return host == null ? null : find(host, "top_panel");
     }
+    private static boolean customLargeGeometry() { return customLarge || largeLayout == 1 || largeLayout == 3; }
+    private static int largeColumns() { return customLarge ? customLargeColumns : largeLayout == 3 ? 1 : 2; }
+    private static int largeRows() { return customLarge ? customLargeRows : largeLayout == 1 ? 1 : largeLayout == 2 ? 3 : 4; }
+    private static int largeScale() { return customLarge ? customLargeSize : 100; }
     private static int largeCount(View view) {
-        if (!main() || view == null || view.getResources().getConfiguration().orientation != 1 || (largeLayout != 2 && largeLayout != 4)) return 0;
+        if (!main() || view == null || view.getResources().getConfiguration().orientation != 1 || (!customLarge && largeLayout == 0)) return 0;
         View top = topPanel(view);
         if (top == null || !top.getClass().getName().equals("com.zte.controlcenter.view.ControlCenterTopPanel")) return 0;
-        try { return Boolean.TRUE.equals(XposedHelpers.callMethod(top, "getHasPlayer")) ? (largeLayout == 2 ? 6 : 8) : 0; }
+        try {
+            if (!Boolean.TRUE.equals(XposedHelpers.callMethod(top, "getHasPlayer"))) return 0;
+            int cols = largeColumns(), width = top.getWidth() - top.getPaddingStart() - top.getPaddingEnd();
+            int minimum = (int) Math.ceil(48f * top.getResources().getDisplayMetrics().density);
+            if (width > 0 && width / cols < minimum) return 0;
+            return NubiaSplitLargeGridPolicy.count(cols, largeRows());
+        }
         catch (Throwable ignored) { return 0; }
     }
+    private static boolean customGeometryReady(View top) {
+        if (!customLargeGeometry()) return false;
+        int count = largeCount(top); Object records = XposedHelpers.getObjectField(top, "mRecords");
+        return count > 0 && records instanceof java.util.List<?> list && !list.isEmpty() && list.size() <= count;
+    }
+    private static void placeCustomLarge(View top) {
+        if (!customGeometryReady(top)) return;
+        java.util.List<?> list = (java.util.List<?>) XposedHelpers.getObjectField(top, "mRecords");
+        int cols = largeColumns(), width = top.getWidth() - top.getPaddingStart() - top.getPaddingEnd();
+        if (width <= 0) return;
+        int slot = width / cols;
+        int startY = number(top, "firstRowHeight") + number(top, "ccWideTileVertical") + number(top, "mCellMarginTop");
+        int step = number(top, "mCellHeight") + number(top, "mCellMarginVertical");
+        if (step <= 0) return;
+        boolean rtl = top.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+        StringBuilder sample = new StringBuilder();
+        for (int i = 0; i < list.size(); i++) {
+            Object child = XposedHelpers.getObjectField(list.get(i), "tileView");
+            if (!(child instanceof View tile) || tile.getMeasuredWidth() <= 0 || tile.getMeasuredHeight() <= 0) continue;
+            int x = NubiaSplitLargeGridPolicy.left(i, cols, top.getPaddingStart(), slot, tile.getMeasuredWidth(), rtl);
+            int y = startY + (i / cols) * step;
+            tile.layout(x, y, x + tile.getMeasuredWidth(), y + tile.getMeasuredHeight());
+            if (sample.length() > 0) sample.append(',');
+            sample.append(i).append(':').append(x).append('/').append(y).append('/').append(tile.getWidth()).append('x').append(tile.getHeight());
+        }
+        largeSample = sample.toString();
+    }
     private static void placeExtraLarge(View top) {
+        if (customLargeGeometry()) return;
         int count = largeCount(top); if (count == 0) return;
         Object records = XposedHelpers.getObjectField(top, "mRecords");
         if (!(records instanceof java.util.List<?> list) || list.size() != count) return;
@@ -101,6 +143,7 @@ final class NubiaSplitQsGrid {
         View top = find(host, "top_panel"), small = find(host, "control_center_all_tiles");
         if (top == null || small == null) return;
         try {
+            XposedHelpers.callMethod(top, "updateResources");
             XposedHelpers.callMethod(top, "onTilesChanged");
             XposedHelpers.callMethod(small, "onTilesChanged");
             Object controller = XposedHelpers.callMethod(host, "getPanelViewController");
@@ -168,11 +211,67 @@ final class NubiaSplitQsGrid {
             Class<?> base = XposedHelpers.findClass("com.zte.mifavor.qs.MfvTileLayout", loader);
             Class<?> adapt = XposedHelpers.findClass("com.zte.adapt.mifavor.qs.MfvTileLayoutAdapt", loader);
             Class<?> circle = XposedHelpers.findClass("com.zte.qs.tileimpl.QSTileViewCircle", loader);
+            Class<?> wide = XposedHelpers.findClass("com.zte.qs.tileimpl.QSTileViewWide", loader);
             Class<?> top = XposedHelpers.findClass("com.zte.controlcenter.view.ControlCenterTopPanel", loader);
             Class<?> dimensions = XposedHelpers.findClass("com.zte.utils.QsDimenUtils$Companion", loader);
             if (layout.getSuperclass() != base) throw new IllegalStateException("unexpected control center layout");
             for (String field : new String[]{"mColumns", "mResourceColumns", "mMaxAllowedRows", "mCellHeight"})
                 if (base.getDeclaredField(field).getType() != int.class) throw new IllegalStateException(field);
+            hooks.add(XposedBridge.hookMethod(top.getDeclaredMethod("onMeasure", int.class, int.class), new XC_MethodHook() {
+                @Override protected void beforeHookedMethod(MethodHookParam p) {
+                    if (!main() || !(p.thisObject instanceof View view)) return;
+                    try {
+                        if (!customGeometryReady(view)) return;
+                        int baseline = nativeLargeHeight.computeIfAbsent(view, v -> number(v, "mCellHeight"));
+                        int minimum = (int) Math.ceil(48f * view.getResources().getDisplayMetrics().density);
+                        int height = Math.max(minimum, NubiaSplitLargeGridPolicy.scaled(baseline, largeScale()));
+                        set(view, "mColumns", largeColumns()); set(view, "mResourceColumns", largeColumns()); set(view, "mCellHeight", height);
+                        p.setObjectExtra("reconify.large-measure.armed", true);
+                        p.setObjectExtra("reconify.large-measure.previous", largeMeasuring.get()); largeMeasuring.set(view);
+                    } catch (Throwable e) { error = "large measure: " + e.getClass().getSimpleName(); }
+                }
+                @Override protected void afterHookedMethod(MethodHookParam p) {
+                    if (!Boolean.TRUE.equals(p.getObjectExtra("reconify.large-measure.armed"))) return;
+                    Object previous = p.getObjectExtra("reconify.large-measure.previous");
+                    if (previous instanceof View view) largeMeasuring.set(view); else largeMeasuring.remove();
+                    if (p.hasThrowable()) error = "native large measure failed";
+                }
+            }));
+            hooks.add(XposedBridge.hookMethod(wide.getDeclaredMethod("onMeasure", int.class, int.class), new XC_MethodHook() {
+                @Override protected void beforeHookedMethod(MethodHookParam p) {
+                    if (!main() || !(p.thisObject instanceof View tile)) return;
+                    View owner = largeMeasuring.get();
+                    if (owner == null || tile.getParent() != owner) return;
+                    try {
+                        int w = (Integer) p.args[0], h = (Integer) p.args[1];
+                        if (View.MeasureSpec.getMode(w) != View.MeasureSpec.EXACTLY || View.MeasureSpec.getMode(h) != View.MeasureSpec.EXACTLY) return;
+                        int slot = View.MeasureSpec.getSize(w), height = View.MeasureSpec.getSize(h);
+                        int minimum = (int) Math.ceil(48f * tile.getResources().getDisplayMetrics().density);
+                        if (slot < minimum || height < minimum) return;
+                        int width = Math.min(slot, Math.max(minimum, NubiaSplitLargeGridPolicy.scaled(slot, largeScale())));
+                        p.args[0] = View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY);
+                        p.setObjectExtra("reconify.large-size.width", width); p.setObjectExtra("reconify.large-size.height", height);
+                    } catch (Throwable e) { error = "large tile size: " + e.getClass().getSimpleName(); }
+                }
+                @Override protected void afterHookedMethod(MethodHookParam p) {
+                    if (p.hasThrowable() || !(p.thisObject instanceof View tile)) return;
+                    Object w = p.getObjectExtra("reconify.large-size.width"), h = p.getObjectExtra("reconify.large-size.height");
+                    if (w instanceof Integer width && h instanceof Integer height) try { XposedHelpers.callMethod(tile, "setMeasuredDimension", width, height); }
+                    catch (Throwable e) { error = "large tile measure: " + e.getClass().getSimpleName(); }
+                }
+            }));
+            hooks.add(XposedBridge.hookMethod(top.getDeclaredMethod("onLayout", boolean.class, int.class, int.class, int.class, int.class), new XC_MethodHook() {
+                @Override protected void afterHookedMethod(MethodHookParam p) {
+                    if (!main() || p.hasThrowable() || !(p.thisObject instanceof View view)) return;
+                    try { placeCustomLarge(view); } catch (Throwable e) { error = "custom large layout: " + e.getClass().getSimpleName(); }
+                }
+            }));
+            hooks.add(XposedBridge.hookMethod(top.getDeclaredMethod("onConfigurationChanged", android.content.res.Configuration.class), new XC_MethodHook() {
+                @Override protected void afterHookedMethod(MethodHookParam p) {
+                    if (!main() || p.hasThrowable() || !(p.thisObject instanceof View view)) return;
+                    ViewGroup host = panel(view); if (host != null) view.post(() -> rebuildLarge(host));
+                }
+            }));
             hooks.add(XposedBridge.hookMethod(circle.getDeclaredMethod("onMeasure", int.class, int.class), new XC_MethodHook() {
                 @Override protected void afterHookedMethod(MethodHookParam p) {
                     if (!main() || p.hasThrowable() || !(p.thisObject instanceof View tile)) return;
@@ -191,7 +290,8 @@ final class NubiaSplitQsGrid {
                 @Override protected void beforeHookedMethod(MethodHookParam p) {
                     if (!(p.thisObject instanceof View view) || !(p.args[0] instanceof java.util.Collection<?> tiles)) return;
                     int count = largeCount(view); ViewGroup host = panel(view);
-                    if (count == 0 || tiles.size() < count || host == null || (view != find(host, "top_panel") && view != find(host, "control_center_all_tiles"))) return;
+                    if (count == 0 || tiles.isEmpty() || (!customLarge && tiles.size() < count) || host == null || (view != find(host, "top_panel") && view != find(host, "control_center_all_tiles"))) return;
+                    if (customLarge) count = Math.min(count, tiles.size());
                     p.setObjectExtra("reconify.split-large.armed", true);
                     p.setObjectExtra("reconify.split-large.previous", largeScope.get()); largeScope.set(count);
                 }
@@ -209,9 +309,14 @@ final class NubiaSplitQsGrid {
                     if (p.hasThrowable() || !(p.thisObject instanceof View view)) return;
                     try {
                         int count = largeCount(view); Object records = XposedHelpers.getObjectField(view, "mRecords");
-                        if (count < 6 || !(records instanceof java.util.List<?> list) || list.size() != count) return;
+                        if (count <= 0 || !(records instanceof java.util.List<?> list)) return;
                         int step = number(view, "mCellHeight") + number(view, "mCellMarginVertical");
-                        if (step > 0) p.setResult(((Number) p.getResult()).intValue() + ((count / 2) - 2) * step);
+                        if (step <= 0) return;
+                        if (customLargeGeometry() && !list.isEmpty() && list.size() <= count) {
+                            int actualRows = (list.size() + largeColumns() - 1) / largeColumns();
+                            p.setResult(actualRows * step);
+                        } else if (count >= 6 && list.size() == count)
+                            p.setResult(((Number) p.getResult()).intValue() + ((count / 2) - 2) * step);
                     } catch (Throwable e) { error = "large height: " + e.getClass().getSimpleName(); }
                 }
             }));
@@ -220,19 +325,21 @@ final class NubiaSplitQsGrid {
                     if (!main() || p.hasThrowable() || !(p.thisObject instanceof View view) || !(p.getResult() instanceof java.util.Map<?, ?> original)) return;
                     try {
                         int count = largeCount(view); Object records = XposedHelpers.getObjectField(view, "mRecords");
-                        if (count < 6 || !(records instanceof java.util.List<?> list) || list.size() != count || !(original.get(0) instanceof java.util.List<?> header)) return;
+                        if (count <= 0 || !(records instanceof java.util.List<?> list) || list.isEmpty() || list.size() > count ||
+                            (!customLargeGeometry() && (count < 6 || list.size() != count)) || !(original.get(0) instanceof java.util.List<?> header)) return;
                         java.util.LinkedHashMap<Integer, java.util.List<View>> groups = new java.util.LinkedHashMap<>();
                         java.util.ArrayList<View> headerViews = new java.util.ArrayList<>();
                         for (Object item : header) { if (!(item instanceof View v)) return; headerViews.add(v); }
                         groups.put(0, headerViews);
-                        for (int i = 0; i < count; i += 2) {
+                        int cols = customLargeGeometry() ? largeColumns() : 2;
+                        for (int i = 0; i < list.size(); i += cols) {
                             java.util.ArrayList<View> row = new java.util.ArrayList<>();
-                            for (int j = i; j < i + 2; j++) {
+                            for (int j = i; j < Math.min(i + cols, list.size()); j++) {
                                 Object item = XposedHelpers.getObjectField(list.get(j), "tileView");
                                 if (!(item instanceof View tile)) return;
                                 row.add(tile);
                             }
-                            groups.put(1 + i / 2, row);
+                            groups.put(1 + i / cols, row);
                         }
                         p.setResult(groups); animationMaps++;
                     } catch (Throwable e) { error = "large animation: " + e.getClass().getSimpleName(); }
@@ -246,13 +353,27 @@ final class NubiaSplitQsGrid {
             }));
             hooks.add(XposedBridge.hookMethod(layout.getDeclaredMethod("updateResources"), new XC_MethodHook() {
                 @Override protected void afterHookedMethod(MethodHookParam p) {
-                    if (!main() || p.hasThrowable() || !(p.thisObject instanceof ViewGroup view) || !owned(view)) return;
-                    try { nativeHeight.put(view, number(view, "mCellHeight")); }
+                    if (!main() || p.hasThrowable() || !(p.thisObject instanceof ViewGroup view)) return;
+                    try {
+                        if (owned(view)) nativeHeight.put(view, number(view, "mCellHeight"));
+                        else if (topPanel(view) == view) nativeLargeHeight.put(view, number(view, "mCellHeight"));
+                    }
                     catch (Throwable e) { error = "resources: " + e.getClass().getSimpleName(); }
                 }
             }));
             hooks.add(XposedBridge.hookMethod(adapt.getDeclaredMethod("getCellWidth", int.class), new XC_MethodHook() {
                 @Override protected void afterHookedMethod(MethodHookParam p) {
+                    View large = largeMeasuring.get();
+                    if (!p.hasThrowable() && large != null) {
+                        try {
+                            if (XposedHelpers.getObjectField(p.thisObject, "mOwner") == large) {
+                                int available = (Integer) p.args[0];
+                                int minimum = (int) Math.ceil(48f * large.getResources().getDisplayMetrics().density);
+                                if (available >= minimum) p.setResult(available);
+                                return;
+                            }
+                        } catch (Throwable e) { error = "large cell width: " + e.getClass().getSimpleName(); }
+                    }
                     ViewGroup view = measuring.get();
                     if (p.hasThrowable() || !applies(view) || selectedColumns(view) < 5) return;
                     try {
@@ -269,7 +390,7 @@ final class NubiaSplitQsGrid {
                     try {
                         nativeHeight.putIfAbsent(view, number(view, "mCellHeight"));
                         ViewGroup parentPanel = panel(view);
-                        if (largeLayout != 0 && parentPanel != null && reconciledLarge.add(parentPanel))
+                        if ((customLarge || largeLayout != 0) && parentPanel != null && reconciledLarge.add(parentPanel))
                             view.post(() -> rebuildLarge(parentPanel));
                         if (!applies(view)) {
                             if (changed.remove(view)) XposedHelpers.callMethod(view, "updateResources");
@@ -355,5 +476,15 @@ final class NubiaSplitQsGrid {
             if (host != null && reconciledLarge.add(host)) rebuildLarge(host);
         }
     }
-    static String status() { return "RedMagic split QS grid: ready=" + ready + "; " + (active ? "enabled" : "stock") + "; hosts=" + nativeHeight.size() + "; scaled faces=" + tileScales.size() + "; large layout=" + largeLayout + "; large rebuilds=" + largeRebuilds + "; animation maps=" + animationMaps + "; large views=" + largeSample + "; " + last + "; error=" + error + "."; }
+    static void setCustomLarge(boolean enabled, int cols, int rowCount, int size) {
+        if (!main() || !ready || !NubiaSplitLargeGridPolicy.valid(cols, rowCount, size)) return;
+        if (customLarge == enabled && customLargeColumns == cols && customLargeRows == rowCount && customLargeSize == size) return;
+        customLarge = enabled; customLargeColumns = cols; customLargeRows = rowCount; customLargeSize = size;
+        reconciledLarge.clear();
+        for (ViewGroup view : new ArrayList<>(nativeHeight.keySet())) if (view != null) {
+            ViewGroup host = panel(view);
+            if (host != null && reconciledLarge.add(host)) rebuildLarge(host);
+        }
+    }
+    static String status() { return "RedMagic split QS grid: ready=" + ready + "; " + (active ? "enabled" : "stock") + "; hosts=" + nativeHeight.size() + "; scaled faces=" + tileScales.size() + "; large layout=" + largeLayout + "; custom=" + customLarge + "; large grid=" + largeColumns() + "x" + largeRows() + " @ " + largeScale() + "%" + "; large rebuilds=" + largeRebuilds + "; animation maps=" + animationMaps + "; large views=" + largeSample + "; " + last + "; error=" + error + "."; }
 }

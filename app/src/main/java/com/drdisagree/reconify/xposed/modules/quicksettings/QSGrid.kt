@@ -39,6 +39,11 @@ class QSGrid(context: Context) : ModPack(context) {
     private var nubiaCompact = 0
     private var nubiaScaleP = 100
     private var nubiaScaleL = 100
+    private var splitLargeCustom = false
+    private var splitLargeColumns = 2
+    private var splitLargeRows = 2
+    private var splitLargeSize = 100
+    private var lastSplitLarge: List<Int>? = null
     private var lastScale: List<Int>? = null
     private var lastGrid: List<Int>? = null
     private var lastCompact: Int? = null
@@ -61,6 +66,10 @@ class QSGrid(context: Context) : ModPack(context) {
             nubiaRowsL = getInt(XposedKey.NUBIA_QS_LANDSCAPE_ROWS)
             nubiaScaleL = getInt(XposedKey.NUBIA_QS_LANDSCAPE_TILE_SCALE)
             nubiaCompact = getInt(XposedKey.NUBIA_QS_COMPACT_LAYOUT)
+            splitLargeCustom = getBoolean(XposedKey.NUBIA_SPLIT_LARGE_CUSTOM)
+            splitLargeColumns = getInt(XposedKey.NUBIA_SPLIT_LARGE_COLUMNS)
+            splitLargeRows = getInt(XposedKey.NUBIA_SPLIT_LARGE_ROWS)
+            splitLargeSize = getInt(XposedKey.NUBIA_SPLIT_LARGE_SIZE)
         }
         if (nubiaEnabled) {
             main.removeCallbacks(applyNubia)
@@ -104,6 +113,14 @@ class QSGrid(context: Context) : ModPack(context) {
             lastCompact = null
             log(this, error)
         }
+        val nextSplitLarge = listOf(if (customQsGrid && splitLargeCustom) 1 else 0,
+            splitLargeColumns.coerceIn(1, 4), splitLargeRows.coerceIn(1, 4), splitLargeSize.coerceIn(60, 100))
+        try {
+            if (nextSplitLarge != lastSplitLarge) {
+                NubiaSplitQsGrid.setCustomLarge(nextSplitLarge[0] != 0, nextSplitLarge[1], nextSplitLarge[2], nextSplitLarge[3])
+                lastSplitLarge = nextSplitLarge
+            }
+        } catch (error: Throwable) { lastSplitLarge = null; log(this, error) }
     }
 
     override fun handleLoadPackage(loadPackageParam: LoadPackageParam) {

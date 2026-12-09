@@ -68,6 +68,20 @@ val qsGridPreferences = preferenceScreen {
                 isEnabled = { it.getBoolean(XposedKey.CUSTOM_QS_GRID) },
             )
         }
+        category(title = stringRes("Split control center: Custom large tiles")) {
+            switch(key = XposedKey.NUBIA_SPLIT_LARGE_CUSTOM, title = stringRes("Custom large-tile grid"),
+                summary = { stringRes("Overrides the large-tile preset in the split control center") },
+                isEnabled = { it.getBoolean(XposedKey.CUSTOM_QS_GRID) })
+            slider(key = XposedKey.NUBIA_SPLIT_LARGE_COLUMNS, title = stringRes("Large tile columns"), min = 1f, max = 4f, steps = 2,
+                valueLabel = { "${it.roundToInt()}" }, isVisible = { it.getBoolean(XposedKey.NUBIA_SPLIT_LARGE_CUSTOM) },
+                isEnabled = { it.getBoolean(XposedKey.CUSTOM_QS_GRID) })
+            slider(key = XposedKey.NUBIA_SPLIT_LARGE_ROWS, title = stringRes("Large tile rows"), min = 1f, max = 4f, steps = 2,
+                valueLabel = { "${it.roundToInt()}" }, isVisible = { it.getBoolean(XposedKey.NUBIA_SPLIT_LARGE_CUSTOM) },
+                isEnabled = { it.getBoolean(XposedKey.CUSTOM_QS_GRID) })
+            slider(key = XposedKey.NUBIA_SPLIT_LARGE_SIZE, title = stringRes("Large tile size"), min = 60f, max = 100f, steps = 7,
+                valueLabel = { "${it.roundToInt()}%" }, isVisible = { it.getBoolean(XposedKey.NUBIA_SPLIT_LARGE_CUSTOM) },
+                isEnabled = { it.getBoolean(XposedKey.CUSTOM_QS_GRID) })
+        }
         category(title = stringRes(R.string.section_title_landscape)) {
             slider(
                 key = XposedKey.NUBIA_QS_LANDSCAPE_COLUMNS,
