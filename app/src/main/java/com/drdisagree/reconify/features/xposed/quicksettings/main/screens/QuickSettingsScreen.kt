@@ -109,6 +109,31 @@ val quickSettingsPreferences = preferenceScreen {
             valueLabel = { "${it.roundToInt()}%" }, isVisible = { it.getString(XposedKey.NUBIA_BRIGHTNESS_STYLE) in listOf("4", "5") })
     }
 
+    if (Build.MANUFACTURER.equals("nubia", true) || Build.BRAND.equals("nubia", true) || Build.DEVICE.startsWith("NX", true)) {
+        category(title = stringRes("Split control center: Media widget")) {
+            listPref(key = XposedKey.NUBIA_SPLIT_MEDIA_STYLE, title = stringRes("Media style"),
+                entries = arrayRes(listOf("Stock", "Colored", "Outline", "Neon", "Dual Neon")),
+                entryValues = arrayRes(listOf("0", "1", "2", "3", "4")))
+            colorPicker(key = XposedKey.NUBIA_SPLIT_MEDIA_BACKGROUND, title = stringRes("Background color"), isVisible = { it.getString(XposedKey.NUBIA_SPLIT_MEDIA_STYLE) != "0" })
+            colorPicker(key = XposedKey.NUBIA_SPLIT_MEDIA_CONTENT, title = stringRes("Text and control color"), isVisible = { it.getString(XposedKey.NUBIA_SPLIT_MEDIA_STYLE) != "0" })
+            colorPicker(key = XposedKey.NUBIA_SPLIT_MEDIA_GLOW, title = stringRes("Outline / glow color"), isVisible = { it.getString(XposedKey.NUBIA_SPLIT_MEDIA_STYLE) in listOf("2", "3", "4") })
+            colorPicker(key = XposedKey.NUBIA_SPLIT_MEDIA_GLOW_SECOND, title = stringRes("Second glow color"), isVisible = { it.getString(XposedKey.NUBIA_SPLIT_MEDIA_STYLE) == "4" })
+            slider(key = XposedKey.NUBIA_SPLIT_MEDIA_INTENSITY, title = stringRes("Glow intensity"), min = 0f, max = 100f,
+                valueLabel = { "${it.roundToInt()}%" }, isVisible = { it.getString(XposedKey.NUBIA_SPLIT_MEDIA_STYLE) in listOf("3", "4") })
+        }
+        category(title = stringRes("Split control center: Volume slider")) {
+            listPref(key = XposedKey.NUBIA_SPLIT_VOLUME_STYLE, title = stringRes("Volume slider style"),
+                entries = arrayRes(listOf("Stock", "Colored", "Outline", "Neon", "Dual Neon")),
+                entryValues = arrayRes(listOf("0", "1", "2", "3", "4")))
+            colorPicker(key = XposedKey.NUBIA_SPLIT_VOLUME_TRACK, title = stringRes("Track color"), isVisible = { it.getString(XposedKey.NUBIA_SPLIT_VOLUME_STYLE) != "0" })
+            colorPicker(key = XposedKey.NUBIA_SPLIT_VOLUME_FILL, title = stringRes("Progress / glow color"), isVisible = { it.getString(XposedKey.NUBIA_SPLIT_VOLUME_STYLE) != "0" })
+            colorPicker(key = XposedKey.NUBIA_SPLIT_VOLUME_ICON, title = stringRes("Volume icon color"), isVisible = { it.getString(XposedKey.NUBIA_SPLIT_VOLUME_STYLE) != "0" })
+            colorPicker(key = XposedKey.NUBIA_SPLIT_VOLUME_GLOW_SECOND, title = stringRes("Second glow color"), isVisible = { it.getString(XposedKey.NUBIA_SPLIT_VOLUME_STYLE) == "4" })
+            slider(key = XposedKey.NUBIA_SPLIT_VOLUME_INTENSITY, title = stringRes("Glow intensity"), min = 0f, max = 100f,
+                valueLabel = { "${it.roundToInt()}%" }, isVisible = { it.getString(XposedKey.NUBIA_SPLIT_VOLUME_STYLE) in listOf("3", "4") })
+        }
+    }
+
     category(title = stringRes(R.string.section_title_qs_margin)) {
         twoTargetSwitch(
             key = XposedKey.CUSTOM_QS_MARGINS,

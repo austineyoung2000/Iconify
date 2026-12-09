@@ -80,7 +80,18 @@ class QSTheme(context: Context) : ModPack(context) {
             unavailableSecondaryLabelColor =
                 getString(XposedKey.UNAVAILABLE_QS_TILE_SECONDARY_LABEL_COLOR)
         }
-        if (nubia) { updateNubia(); updateNubiaIcons(); updateNubiaNotification(); NubiaToastStyle.update(nubiaToastStyle); updateTileStyles(); updateBrightness() }
+        if (nubia) { updateNubia(); updateNubiaIcons(); updateNubiaNotification(); NubiaToastStyle.update(nubiaToastStyle); updateTileStyles(); updateBrightness(); updateSplitWidgets() }
+    }
+
+    private fun updateSplitWidgets() = Xprefs.run {
+        NubiaSplitWidgets.update(
+            getString(XposedKey.NUBIA_SPLIT_MEDIA_STYLE).toIntOrNull() ?: 0,
+            getString(XposedKey.NUBIA_SPLIT_MEDIA_BACKGROUND), getString(XposedKey.NUBIA_SPLIT_MEDIA_CONTENT),
+            getString(XposedKey.NUBIA_SPLIT_MEDIA_GLOW), getString(XposedKey.NUBIA_SPLIT_MEDIA_GLOW_SECOND), getFloat(XposedKey.NUBIA_SPLIT_MEDIA_INTENSITY).toInt(),
+            getString(XposedKey.NUBIA_SPLIT_VOLUME_STYLE).toIntOrNull() ?: 0,
+            getString(XposedKey.NUBIA_SPLIT_VOLUME_TRACK), getString(XposedKey.NUBIA_SPLIT_VOLUME_FILL),
+            getString(XposedKey.NUBIA_SPLIT_VOLUME_ICON), getString(XposedKey.NUBIA_SPLIT_VOLUME_GLOW_SECOND), getFloat(XposedKey.NUBIA_SPLIT_VOLUME_INTENSITY).toInt()
+        )
     }
 
     private fun updateBrightness() = Xprefs.run {
@@ -153,10 +164,12 @@ class QSTheme(context: Context) : ModPack(context) {
             NubiaToastStyle.install(mContext, loadPackageParam.classLoader)
             NubiaQsTileStyles.install(loadPackageParam.classLoader)
             NubiaBrightness.install(loadPackageParam.classLoader)
+            NubiaSplitWidgets.install(loadPackageParam.classLoader)
             updateNubia()
             updateNubiaIcons()
             updateNubiaNotification()
             updateBrightness()
+            updateSplitWidgets()
             NubiaToastStyle.update(nubiaToastStyle)
             updateTileStyles()
             return

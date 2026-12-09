@@ -289,7 +289,7 @@ internal class NubiaHeaderClock(private val context: Context, private val enable
                     NubiaQsGrid.status() + "\n" + NubiaSplitQsGrid.status() + "\n" + NubiaQsLayout.status() + "\n" + NubiaQsTheme.status() + "\n" + NubiaQsMargins.status() + "\n" +
                     NubiaQsElements.status() + "\n" + NubiaQsMedia.status() + "\n" + NubiaQsTransparency.status() + "\n" + NubiaLockscreenClock.status() + "\n" + NubiaLockscreenWidgets.status() + "\n" + com.drdisagree.reconify.xposed.modules.lockscreen.NubiaNotificationSpace.status() + "\n" +
                     com.drdisagree.reconify.xposed.modules.volume.NubiaVolumePercentage.status() + "\n" + com.drdisagree.reconify.xposed.modules.volume.NubiaVolumeStyle.status() + "\n" + com.drdisagree.reconify.xposed.modules.volume.NubiaVolumePanelStyle.status() + "\n" + com.drdisagree.reconify.xposed.modules.statusbar.NubiaCoolingIcons.status() + "\n" +
-                    NubiaSystemIcons.status() + "\n" + NubiaConnectivityIcons.status() + "\n" + NubiaNotificationStyle.status() + "\n" + NubiaToastStyle.status() + "\n" + NubiaQsTileStyles.status() + "\n" + NubiaBrightness.status() + "\n" +
+                    NubiaSystemIcons.status() + "\n" + NubiaConnectivityIcons.status() + "\n" + NubiaNotificationStyle.status() + "\n" + NubiaToastStyle.status() + "\n" + NubiaQsTileStyles.status() + "\n" + NubiaBrightness.status() + "\n" + NubiaSplitWidgets.status() + "\n" +
                     "Reconify lockscreen weather data: " + (com.drdisagree.reconify.xposed.modules.extras.views.CurrentWeatherView.getInstance(
                         com.drdisagree.reconify.xposed.modules.lockscreen.LockscreenWeather.LOCKSCREEN_WEATHER
                     )?.diagnosticStatus() ?: "not initialized") + "."

@@ -86,6 +86,7 @@ class QSGrid(context: Context) : ModPack(context) {
             val nextScale = if (customQsGrid) listOf(nubiaScaleP.coerceIn(60, 100), nubiaScaleL.coerceIn(60, 100)) else listOf(100, 100)
             if (nextScale != lastScale) {
                 NubiaQsGrid.setTileScale(nextScale[0], nextScale[1])
+                NubiaSplitQsGrid.setTileScale(nextScale[0], nextScale[1])
                 lastScale = nextScale
             }
         } catch (error: Throwable) {
@@ -96,6 +97,7 @@ class QSGrid(context: Context) : ModPack(context) {
         try {
             if (nextCompact != lastCompact) {
                 NubiaQsLayout.begin(nextCompact, 0, 0, 0, false)
+                NubiaSplitQsGrid.setLargeLayout(nextCompact)
                 lastCompact = nextCompact
             }
         } catch (error: Throwable) {
