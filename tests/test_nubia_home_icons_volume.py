@@ -2,8 +2,8 @@
 from pathlib import Path
 import subprocess, tempfile, xml.etree.ElementTree as ET
 root = Path(__file__).resolve().parents[1]
-base = root/'app/src/main/java/com/drdisagree/iconify/xposed/modules'
-java = '''package com.drdisagree.iconify.xposed.modules.quicksettings;
+base = root/'app/src/main/java/com/drdisagree/reconify/xposed/modules'
+java = '''package com.drdisagree.reconify.xposed.modules.quicksettings;
 public class PackTest {static void ok(boolean v){if(!v)throw new AssertionError();}
  public static void main(String[] a){
   ok("flashlight".equals(SystemIconPackPolicy.tileKey("flashlight",false,null)));
@@ -15,7 +15,7 @@ public class PackTest {static void ok(boolean v){if(!v)throw new AssertionError(
   ok(ConnectivityResourcePolicy.level(true,"statusbar_wifi_3")==3);
   ok(ConnectivityResourcePolicy.level(true,"not_connected_warning")==-1);
  }}'''
-volume = '''package com.drdisagree.iconify.xposed.modules.volume;
+volume = '''package com.drdisagree.reconify.xposed.modules.volume;
 public class VolumeTest {static void eq(int a,int b){if(a!=b)throw new AssertionError(a+" != "+b);}
  public static void main(String[] x){eq(NubiaVolumeMath.percent(0,15),0);eq(NubiaVolumeMath.percent(7,15),47);eq(NubiaVolumeMath.percent(15,15),100);eq(NubiaVolumeMath.percent(20,15),100);eq(NubiaVolumeMath.percent(-1,15),0);eq(NubiaVolumeMath.percent(2,0),0);}}
 '''
@@ -24,7 +24,7 @@ with tempfile.TemporaryDirectory() as d:
  files=[base/'quicksettings/SystemIconPackPolicy.java',base/'quicksettings/ConnectivityResourcePolicy.java',base/'volume/NubiaVolumeMath.java',p,v]
  subprocess.run(['java','com.sun.tools.javac.Main','-d',d,*map(str,files)],check=True)
  for name in ('quicksettings.PackTest','volume.VolumeTest'):
-  subprocess.run(['java','-cp',d,'com.drdisagree.iconify.xposed.modules.'+name],check=True)
+  subprocess.run(['java','-cp',d,'com.drdisagree.reconify.xposed.modules.'+name],check=True)
 for i in range(1,15):
  for name in ('airplane','flashlight','bluetooth','wifi_0','wifi_4','signal_0','signal_4'):
   path=root/f'app/src/main/res/drawable/nubia_home_{i}_{name}.xml'; data=path.read_bytes(); ET.fromstring(data)

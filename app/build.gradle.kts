@@ -14,7 +14,7 @@ plugins {
 }
 
 android {
-    namespace = "com.drdisagree.iconify"
+    namespace = "com.drdisagree.reconify"
 
     compileSdk {
         version = release(36) {
@@ -23,11 +23,11 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.drdisagree.iconify"
+        applicationId = "com.drdisagree.reconify"
         minSdk = 36
         targetSdk = 36
-        versionCode = 26
-        versionName = "8.0.0"
+        versionCode = 1
+        versionName = "1.0.0"
         multiDexEnabled = true
         buildConfigField("int", "MIN_SDK_VERSION", "$minSdk")
         buildConfigField("int", "OVERLAY_VERSION_CODE", "4")
@@ -59,7 +59,7 @@ android {
             isShrinkResources = isCiBuild
             applicationIdSuffix = ".debug"
             signingConfig = releaseSigning
-            resValue("string", "derived_app_name", "Iconify (Debug)")
+            resValue("string", "derived_app_name", "Reconify (Debug)")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro", "proguard-debug.pro"
@@ -70,7 +70,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             signingConfig = releaseSigning
-            resValue("string", "derived_app_name", "Iconify")
+            resValue("string", "derived_app_name", "Reconify")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro", "proguard-release.pro"
@@ -142,7 +142,7 @@ android {
 }
 
 base {
-    archivesName = "Iconify v${android.defaultConfig.versionName}"
+    archivesName = "Reconify v${android.defaultConfig.versionName}"
 }
 
 tasks.withType<KotlinCompile>().configureEach {
@@ -173,7 +173,7 @@ tasks.register("renameApks") {
                 ?: return@forEach
 
             val versionName = android.defaultConfig.versionName
-            val newName = "Iconify v${versionName}.apk"
+            val newName = "Reconify v${versionName}.apk"
 
             val renamed = File(apkDir, newName)
 

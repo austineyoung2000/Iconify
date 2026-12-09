@@ -15,11 +15,11 @@
     <string name="onboarding_subtitle_1">Du kannst alles nach deinen Wünschen anpassen.</string>
     <string name="onboarding_desc_1">Werde das langweilige Standard UI los – personalisiere jedes Detail, um deinen Anforderungen gerecht zu werden.</string>
     <string name="onboarding_title_2">Wird mein Gerät unterstützt?</string>
-    <string name="onboarding_subtitle_2">Iconify unterstützt alle Pixel und AOSP ROMs.</string>
-    <string name="onboarding_desc_2">Kompatibel mit allen Pixel und AOSP basierten ROMs für die Unterstützung der meisten Android-Geräte.</string>
+
+
     <string name="onboarding_title_3">Sollen wir jetzt beginnen?</string>
-    <string name="onboarding_subtitle_3">Iconify muss noch ein paar Sachen erledigen.</string>
-    <string name="onboarding_desc_3">Ein paar Sachen müssen noch von Iconify erledigt werden. Bereit loszulegen?</string>
+    <string name="onboarding_subtitle_3">Reconify muss noch ein paar Sachen erledigen.</string>
+    <string name="onboarding_desc_3">Ein paar Sachen müssen noch von Reconify erledigt werden. Bereit loszulegen?</string>
     <string name="grant_permission">Grant Permission</string>
     <string name="need_storage_perm_title">Speicherberechtigung benötigt</string>
     <string name="need_storage_perm_desc">Speicherzugriff benötigt, um die notwendigen Dateien zu bauen.</string>
@@ -42,7 +42,7 @@
     <string name="disclaimer_1_title">Root Access &amp; Environment</string>
     <string name="disclaimer_1_description">This application requires Root privileges via Magisk, KernelSU, or APatch to modify system resources.\nWhile LSPosed is optional, it is highly recommended for the best compatibility and advanced feature support.\nThe app will prompt for Superuser permissions; without them, no changes can be applied to your system.</string>
     <string name="disclaimer_2_title">System Overlays &amp; Modifications</string>
-    <string name="disclaimer_2_description">Iconify functions by generating and injecting dynamic Runtime Resource Overlays (RRO) directly into your system.\nThese modifications are designed for AOSP-based ROMs and may conflict with heavily modified OEM skins (like HyperOS, Realme UI or OneUI).\nChanging certain system values may cause UI freezes or \"System UI has stopped\" errors depending on your specific Android version.</string>
+
     <string name="disclaimer_3_title">Risk of Bootloop &amp; Recovery</string>
     <string name="disclaimer_3_description">Modifying system files carries an inherent risk of causing a bootloop where the device fails to start.\nBefore proceeding, ensure you have a custom recovery (like TWRP, OrangeFox) installed.\nAlways know the hardware key combination for your device to boot into \"Safe Mode,\" which can disable all modules in an emergency.</string>
     <string name="disclaimer_4_title">No Warranty &amp; Liability</string>
@@ -80,8 +80,8 @@
     <string name="activity_desc_toast_frame">Verändere Stil der Schnellbenachrichtigungen</string>
     <string name="activity_title_icon_shape">Symbolform</string>
     <string name="activity_desc_icon_shape">Verändere Form der Systemsymbole</string>
-    <string name="iconify_updated_title">Iconify wurde gerade aktualisiert!</string>
-    <string name="iconify_updated_desc">Starte neu, um neue Funktionen und Optionen zu nutzen.</string>
+    <string name="reconify_updated_title">Reconify wurde gerade aktualisiert!</string>
+    <string name="reconify_updated_desc">Starte neu, um neue Funktionen und Optionen zu nutzen.</string>
     <!-- Home Card View -->
     <string name="home_card_title">Design It Your Way</string>
     <string name="home_card_subtitle">Lass deinen Ideen freien Lauf</string>
@@ -155,12 +155,12 @@
     <string name="activity_title_experimental">Experimentell</string>
     <string name="activity_desc_experimental">Teste experimentelle Funktionen.</string>
     <string name="settings_disable_everything_title">Deaktiviere Alles</string>
-    <string name="settings_disable_everything_desc">Deaktiviere alle Iconify Overlays, Farben und sonstige Änderungen.</string>
+    <string name="settings_disable_everything_desc">Deaktiviere alle Reconify Overlays, Farben und sonstige Änderungen.</string>
     <string name="settings_section_title_about">Über</string>
     <string name="settings_github_repository_title">Github Repository</string>
     <string name="settings_telegram_group_title">Telegram Gruppe</string>
-    <string name="settings_translate_title">Iconify übersetzen</string>
-    <string name="settings_translate_desc">Helfe dabei Iconify in deiner Sprache zu übersetzen.</string>
+    <string name="settings_translate_title">Reconify übersetzen</string>
+    <string name="settings_translate_desc">Helfe dabei Reconify in deiner Sprache zu übersetzen.</string>
     <string name="settings_credits_title">Credits</string>
     <string name="settings_credits_desc">Danke an alle, die dieses Projekt ermöglicht haben.</string>
     <!-- Icon Pack -->
@@ -437,9 +437,9 @@
     <string name="enable_expressive_theme_title">Aktiviere Expressive Theme</string>
     <string name="enable_expressive_theme_desc">Enable the new settings expressive theme on Android 15 QPR2+</string>
     <!-- Xposed Menu -->
-    <string name="lsposed_warn">Vor dem Aktivieren von Iconify in LSPosed Modulen, lang gedrückt halten auf Iconify und dann auf Neuoptimieren. Danach aktiviere Iconify und starte SytemUI neu. Das ist für ein besseres Erlebnis nötig.</string>
+    <string name="lsposed_warn">Vor dem Aktivieren von Reconify in LSPosed Modulen, lang gedrückt halten auf Reconify und dann auf Neuoptimieren. Danach aktiviere Reconify und starte SytemUI neu. Das ist für ein besseres Erlebnis nötig.</string>
     <string name="lsposed_bootloop_warn">Eine der Funktionen, die Sie aktiviert haben, ist nicht mit Ihrem ROM kompatibel. Bitte deaktivieren Sie sie und starten Sie Ihr SystemUI neu.</string>
-    <string name="xposed_only_desc">Du bist aktuell im nur Xposed Modus. Dies erfordert die Aktivierung von Iconify in der LSPosed App. Gehe außerdem sicher, dass das Iconify Modul im Magisk Manager sichtbar ist. Um alle Funktionen nutzen zu können, lösche die Daten der Iconify App und führe den Installationsprozess durch!</string>
+    <string name="xposed_only_desc">Du bist aktuell im nur Xposed Modus. Dies erfordert die Aktivierung von Reconify in der LSPosed App. Gehe außerdem sicher, dass das Reconify Modul im Magisk Manager sichtbar ist. Um alle Funktionen nutzen zu können, lösche die Daten der Reconify App und führe den Installationsprozess durch!</string>
     <string name="xposed_module_disabled_title">Modul nicht aktiviert</string>
     <string name="xposed_module_disabled_desc">System Dienst nicht aktiviert</string>
     <string name="xposed_module_bootlooped_title">Bootloop erkannt</string>
@@ -1137,7 +1137,7 @@ transparent machen</string>
     <string name="toast_easter_egg_activated">Wieso machst du das immer noch?</string>
     <string name="toast_try_again_later">SystemUI wurde zu oft neu gestartet. Bitte probiere es später noch ein mal.</string>
     <string name="toast_storage_access">Startet \"Alle Dateien Zugriff\" Seite</string>
-    <string name="toast_clear_cache">Iconify Zwischenspeicher geleert</string>
+    <string name="toast_clear_cache">Reconify Zwischenspeicher geleert</string>
     <string name="toast_skipped_installation">Installation übersprungen. Manche Funktionen funktionieren möglicherweise nicht korrekt.</string>
     <string name="toast_import_settings_successfull">Einstellungen Importieren erfolgreich</string>
     <string name="toast_export_settings_successfull">Einstellungen Exportieren erfolgreich</string>
@@ -1148,7 +1148,7 @@ transparent machen</string>
     <string name="toast_reboot_and_try_again">Reboot device and try again</string>
     <!-- Push Notification -->
     <string name="new_update_title">Aktualisierung verfügbar</string>
-    <string name="new_update_desc">Eine neue Version von Iconify ist verfügbar.</string>
+    <string name="new_update_desc">Eine neue Version von Reconify ist verfügbar.</string>
     <string name="update_notification_channel_name">Aktualisierungen</string>
     <string name="update_notification_channel_desc">Dieser Kanal zeigt Benachrichtigungen über die letzten Aktualisierungen.</string>
     <!-- Other Activities -->
@@ -1165,7 +1165,7 @@ transparent machen</string>
     <string name="tile_pitch_black_dark">Dunkel</string>
     <string name="tile_pitch_black_amoled">Amoled</string>
     <string name="warning">Warnung</string>
-    <string name="iconify_logo">Iconify Logo</string>
+    <string name="reconify_logo">Reconify Logo</string>
     <string name="hey_there">Hallo da!</string>
     <string name="icon">Symbol</string>
     <string name="section_title_media_player_icons">Medienspieler Symbol</string>
@@ -1174,9 +1174,9 @@ transparent machen</string>
     <string name="clock_style_name">Uhrenstil %d</string>
     <string name="loading_dialog_wait">Bitte warten</string>
     <string name="rebooting_desc">Neustart in 5 Sekunden</string>
-    <string name="iconify_clipboard_label_version">Iconify Version</string>
-    <string name="iconify_clipboard_label_version_name">Versionsname:</string>
-    <string name="iconify_clipboard_label_version_code">Versionsnummer:</string>
+    <string name="reconify_clipboard_label_version">Reconify Version</string>
+    <string name="reconify_clipboard_label_version_name">Versionsname:</string>
+    <string name="reconify_clipboard_label_version_code">Versionsnummer:</string>
     <string name="info_version_title">Version</string>
     <string name="info_github_title">GitHub</string>
     <string name="info_github_desc">Check out github repository.</string>
@@ -1224,7 +1224,7 @@ transparent machen</string>
     <string name="list_title_use_light_accent">Hellen Akzent verwenden</string>
     <string name="list_desc_use_light_accent">Verwende helle Akzentfarbe im hellen Design</string>
     <string name="disable_animation_title">Animationen deaktivieren</string>
-    <string name="disable_animation_desc">Scrollanimation für Iconify deaktivieren</string>
+    <string name="disable_animation_desc">Scrollanimation für Reconify deaktivieren</string>
     <string name="custom_battery_title">Benutzerdefinierter Batterie</string>
     <string name="custom_battery_desc">Benutzerdefinierte Batteriestil</string>
     <string name="toast_message">Toast-Nachricht</string>
@@ -1237,7 +1237,7 @@ transparent machen</string>
     <string name="one_time_reboot_needed">Starte dein Gerät neu!</string>
     <string name="tap_to_select">Tippe auf Vorschau um auszuwählen</string>
     <string name="dont_show_again">Nicht erneut zeigen</string>
-    <string name="requires_lsposed_for_a14">Um eine korrekte Funktionalität zu gewährleisten, ist die Aktivierung des Iconify Moduls in LSPosed für Android 14 und höher zwingend.\n\nDanach aktivieren Sie die Anpassungen von: Tweaks &gt; Xposed-Menü &gt; Themen &gt; Andere.</string>
+    <string name="requires_lsposed_for_a14">Um eine korrekte Funktionalität zu gewährleisten, ist die Aktivierung des Reconify Moduls in LSPosed für Android 14 und höher zwingend.\n\nDanach aktivieren Sie die Anpassungen von: Tweaks &gt; Xposed-Menü &gt; Themen &gt; Andere.</string>
     <string name="file_picker_desc">Do not select file from Recent</string>
     <string name="btn_dismiss">Dismiss</string>
     <string name="btn_restart_device">Restart Device</string>
@@ -1460,7 +1460,7 @@ transparent machen</string>
     <string name="link_to_custom_color_title">Link to Custom Color</string>
     <string name="link_to_custom_color_desc">Use the color selected in Home screen &gt; More &gt; Statusbar</string>
     <string name="buy_a_coffee">Buy a coffee</string>
-    <string name="developer_intro_desc">Crafting beautiful Android customization experiences. If Iconify brings you joy, a coffee goes a long way! ☕</string>
+    <string name="developer_intro_desc">Crafting beautiful Android customization experiences. If Reconify brings you joy, a coffee goes a long way! ☕</string>
     <string name="lead_developer">Lead Developer</string>
     <string name="pick_a_color">Pick a color</string>
     <string name="section_title_appearance">Appearance</string>

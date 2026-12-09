@@ -2,8 +2,8 @@
 from pathlib import Path
 import subprocess, tempfile
 root = Path(__file__).resolve().parents[1]
-source = root / 'app/src/main/java/com/drdisagree/iconify/xposed/modules/lockscreen/NubiaNotificationBounds.java'
-test = '''package com.drdisagree.iconify.xposed.modules.lockscreen;
+source = root / 'app/src/main/java/com/drdisagree/reconify/xposed/modules/lockscreen/NubiaNotificationBounds.java'
+test = '''package com.drdisagree.reconify.xposed.modules.lockscreen;
 public class NotificationBoundsTest {
  static void eq(float actual, float expected) { if (actual != expected) throw new AssertionError(actual + " != " + expected); }
  public static void main(String[] args) {
@@ -24,5 +24,5 @@ public class NotificationBoundsTest {
 with tempfile.TemporaryDirectory() as tmp:
  p = Path(tmp) / 'NotificationBoundsTest.java'; p.write_text(test)
  subprocess.run(['java', 'com.sun.tools.javac.Main', '-d', tmp, str(source), str(p)], check=True)
- subprocess.run(['java', '-cp', tmp, 'com.drdisagree.iconify.xposed.modules.lockscreen.NotificationBoundsTest'], check=True)
+ subprocess.run(['java', '-cp', tmp, 'com.drdisagree.reconify.xposed.modules.lockscreen.NotificationBoundsTest'], check=True)
 print('Notification bounds passed: clock, fingerprint, limited space and missing fingerprint')

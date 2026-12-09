@@ -1,7 +1,7 @@
-id=Iconify
-name=Iconify
+id=Reconify
+name=Reconify
 version=1
 versionCode=1
 author=DrDisagree
-description=Systemless module for Iconify. Customize Boring Android UI.
+description=Systemless module for Reconify, based on Iconify and adapted for RedMagic.
 minMagisk=25000

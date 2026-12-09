@@ -15,10 +15,10 @@
     <string name="onboarding_subtitle_1">Налаштуймо все на свій смак.</string>
     <string name="onboarding_desc_1">Забудьте про одноманітність стандартного інтерфейсу – персоналізуйте кожну технічну деталь відповідно до свого стилю та вподобань.</string>
     <string name="onboarding_title_2">Чи підтримується мій пристрій?</string>
-    <string name="onboarding_subtitle_2">Iconify підтримує на всіх Pixel та AOSP прошивках.</string>
-    <string name="onboarding_desc_2">Сумісний з усіма прошивками на базі Pixel та AOSP, що забезпечує широку підтримку пристроїв на базі Android.</string>
+
+
     <string name="onboarding_title_3">Почнемо зараз?</string>
-    <string name="onboarding_subtitle_3">Настав час Iconify виконати деяку внутрішню роботу.</string>
+    <string name="onboarding_subtitle_3">Настав час Reconify виконати деяку внутрішню роботу.</string>
     <string name="onboarding_desc_3">Початок внутрішніх завдань, що знаменують початок важливої роботи. Готові розпочати?</string>
     <string name="grant_permission">Grant Permission</string>
     <string name="need_storage_perm_title">Потрібен дозвіл на доступ до сховища</string>
@@ -42,7 +42,7 @@
     <string name="disclaimer_1_title">Root Access &amp; Environment</string>
     <string name="disclaimer_1_description">This application requires Root privileges via Magisk, KernelSU, or APatch to modify system resources.\nWhile LSPosed is optional, it is highly recommended for the best compatibility and advanced feature support.\nThe app will prompt for Superuser permissions; without them, no changes can be applied to your system.</string>
     <string name="disclaimer_2_title">System Overlays &amp; Modifications</string>
-    <string name="disclaimer_2_description">Iconify functions by generating and injecting dynamic Runtime Resource Overlays (RRO) directly into your system.\nThese modifications are designed for AOSP-based ROMs and may conflict with heavily modified OEM skins (like HyperOS, Realme UI or OneUI).\nChanging certain system values may cause UI freezes or \"System UI has stopped\" errors depending on your specific Android version.</string>
+
     <string name="disclaimer_3_title">Risk of Bootloop &amp; Recovery</string>
     <string name="disclaimer_3_description">Modifying system files carries an inherent risk of causing a bootloop where the device fails to start.\nBefore proceeding, ensure you have a custom recovery (like TWRP, OrangeFox) installed.\nAlways know the hardware key combination for your device to boot into \"Safe Mode,\" which can disable all modules in an emergency.</string>
     <string name="disclaimer_4_title">No Warranty &amp; Liability</string>
@@ -59,7 +59,7 @@
     <string name="searchpreference_no_result">Нічого не знайдено</string>
     <string name="recent_searches">Recent searches</string>
     <!-- Home -->
-    <string name="activity_title_home_page">Iconify</string>
+    <string name="activity_title_home_page">Reconify</string>
     <string name="activity_title_icon_pack">Набір значків</string>
     <string name="activity_desc_icon_pack">Змінити системний набір значків</string>
     <string name="activity_title_cellular_icons">Стільникові іконки</string>
@@ -80,8 +80,8 @@
     <string name="activity_desc_toast_frame">Змінити стиль toast-сповіщень</string>
     <string name="activity_title_icon_shape">Форма значка</string>
     <string name="activity_desc_icon_shape">Змінити форми системних значків</string>
-    <string name="iconify_updated_title">Iconify тільки що оновлено!</string>
-    <string name="iconify_updated_desc">Перезавантажте телефон, щоби використовувати останні додані функції та налаштування.</string>
+    <string name="reconify_updated_title">Reconify тільки що оновлено!</string>
+    <string name="reconify_updated_desc">Перезавантажте телефон, щоби використовувати останні додані функції та налаштування.</string>
     <!-- Home Card View -->
     <string name="home_card_title">Оформте по-своєму</string>
     <string name="home_card_subtitle">Дайте волю своїй уяві, творіть як бажаєте</string>
@@ -159,8 +159,8 @@
     <string name="settings_section_title_about">Про застосунок</string>
     <string name="settings_github_repository_title">Репозиторій Github</string>
     <string name="settings_telegram_group_title">Група в Telegram</string>
-    <string name="settings_translate_title">Перекласти Iconify</string>
-    <string name="settings_translate_desc">Допоможіть перекласти Iconify на вашу мову.</string>
+    <string name="settings_translate_title">Перекласти Reconify</string>
+    <string name="settings_translate_desc">Допоможіть перекласти Reconify на вашу мову.</string>
     <string name="settings_credits_title">Подяка</string>
     <string name="settings_credits_desc">Дякую тим, хто зробив це можливим.</string>
     <!-- Icon Pack -->
@@ -437,9 +437,9 @@
     <string name="enable_expressive_theme_title">Enable Expressive Theme</string>
     <string name="enable_expressive_theme_desc">Enable the new settings expressive theme on Android 15 QPR2+</string>
     <!-- Xposed Menu -->
-    <string name="lsposed_warn">Перш ніж увімкнути Iconify з модулями LSPosed, натисніть і утримуйте кнопку Iconify, а потім натисніть «Re-optimize». Після цього увімкніть Iconify і перезапустіть SystemUI. Це необхідно для більш плавної роботи.</string>
+    <string name="lsposed_warn">Перш ніж увімкнути Reconify з модулями LSPosed, натисніть і утримуйте кнопку Reconify, а потім натисніть «Re-optimize». Після цього увімкніть Reconify і перезапустіть SystemUI. Це необхідно для більш плавної роботи.</string>
     <string name="lsposed_bootloop_warn">One of the features you enabled is not compatible with your ROM. Please disable it and restart your SystemUI.</string>
-    <string name="xposed_only_desc">Наразі ви перебуваєте у режимі «Тільки Xposed». Для цього потрібно, щоб в застосунку LSPosed була ввімкнений Iconify. Також переконайтеся, що модуль Iconify показується в Magisk manager. Щоб отримати доступ до всіх функцій, очистіть дані застосунку Iconify та пройдіть процес встановлення!</string>
+    <string name="xposed_only_desc">Наразі ви перебуваєте у режимі «Тільки Xposed». Для цього потрібно, щоб в застосунку LSPosed була ввімкнений Reconify. Також переконайтеся, що модуль Reconify показується в Magisk manager. Щоб отримати доступ до всіх функцій, очистіть дані застосунку Reconify та пройдіть процес встановлення!</string>
     <string name="xposed_module_disabled_title">Модуль не активовано</string>
     <string name="xposed_module_disabled_desc">Системна служба не працює</string>
     <string name="xposed_module_bootlooped_title">Bootloop Detected</string>
@@ -1136,7 +1136,7 @@
     <string name="toast_easter_egg_activated">Чому ти досі це робиш?</string>
     <string name="toast_try_again_later">Ви перезапускали SystemUI надто часто. Спробуйте пізніше.</string>
     <string name="toast_storage_access">Запуск сторінки «Доступ до всіх файлів»</string>
-    <string name="toast_clear_cache">Кеш Iconify очищено</string>
+    <string name="toast_clear_cache">Кеш Reconify очищено</string>
     <string name="toast_skipped_installation">Встановлення пропущено. Деякі функції можуть працювати не належним чином.</string>
     <string name="toast_import_settings_successfull">Налаштування успішно імпортовані</string>
     <string name="toast_export_settings_successfull">Налаштування експортовано успішно</string>
@@ -1147,7 +1147,7 @@
     <string name="toast_reboot_and_try_again">Reboot device and try again</string>
     <!-- Push Notification -->
     <string name="new_update_title">Доступне оновлення</string>
-    <string name="new_update_desc">Доступна нова версія Iconify.</string>
+    <string name="new_update_desc">Доступна нова версія Reconify.</string>
     <string name="update_notification_channel_name">Оновлення</string>
     <string name="update_notification_channel_desc">Цей канал показує сповіщення про останні оновлення.</string>
     <!-- Other Activities -->
@@ -1164,7 +1164,7 @@
     <string name="tile_pitch_black_dark">Темна</string>
     <string name="tile_pitch_black_amoled">Чорна</string>
     <string name="warning">Попередження</string>
-    <string name="iconify_logo">Логотип Iconify</string>
+    <string name="reconify_logo">Логотип Reconify</string>
     <string name="hey_there">Привіт!</string>
     <string name="icon">Значок</string>
     <string name="section_title_media_player_icons">Значки програвача</string>
@@ -1173,9 +1173,9 @@
     <string name="clock_style_name">Стиль годинника %d</string>
     <string name="loading_dialog_wait">Будь ласка, зачекайте</string>
     <string name="rebooting_desc">Перезавантаження через 5 секунд</string>
-    <string name="iconify_clipboard_label_version">Версія Iconify</string>
-    <string name="iconify_clipboard_label_version_name">Назва версії:</string>
-    <string name="iconify_clipboard_label_version_code">Код версії:</string>
+    <string name="reconify_clipboard_label_version">Версія Reconify</string>
+    <string name="reconify_clipboard_label_version_name">Назва версії:</string>
+    <string name="reconify_clipboard_label_version_code">Код версії:</string>
     <string name="info_version_title">Версія</string>
     <string name="info_github_title">GitHub</string>
     <string name="info_github_desc">Подивіться репозиторій на Githube.</string>
@@ -1223,7 +1223,7 @@
     <string name="list_title_use_light_accent">Використовувати світлий акцент</string>
     <string name="list_desc_use_light_accent">Використовувати світлий колір акценту у світлому режимі</string>
     <string name="disable_animation_title">Вимкнути анімації</string>
-    <string name="disable_animation_desc">Вимкнути анімацію прокрутки Iconify</string>
+    <string name="disable_animation_desc">Вимкнути анімацію прокрутки Reconify</string>
     <string name="custom_battery_title">Своя батарея</string>
     <string name="custom_battery_desc">Ввімкнути свій стиль батареї</string>
     <string name="toast_message">Toast-сповіщення</string>
@@ -1236,7 +1236,7 @@
     <string name="one_time_reboot_needed">Перезавантажте свій пристрій!</string>
     <string name="tap_to_select">Натисніть на передперегляд, щоб вибрати</string>
     <string name="dont_show_again">Більше не показувати</string>
-    <string name="requires_lsposed_for_a14">Для забезпечення належної функціональності увімкнення модуля Iconify в LSPosed є обов\'язковим для Android 14 і вище.\n\nПісля цього увімкніть виправлення з: Твіки &gt; Меню Xposed &gt; Теми &gt; Інші.</string>
+    <string name="requires_lsposed_for_a14">Для забезпечення належної функціональності увімкнення модуля Reconify в LSPosed є обов\'язковим для Android 14 і вище.\n\nПісля цього увімкніть виправлення з: Твіки &gt; Меню Xposed &gt; Теми &gt; Інші.</string>
     <string name="file_picker_desc">Не вибирати файл з нещодавніх</string>
     <string name="btn_dismiss">Відхилити</string>
     <string name="btn_restart_device">Перезапустити пристрій</string>
@@ -1459,7 +1459,7 @@
     <string name="link_to_custom_color_title">Link to Custom Color</string>
     <string name="link_to_custom_color_desc">Use the color selected in Home screen &gt; More &gt; Statusbar</string>
     <string name="buy_a_coffee">Buy a coffee</string>
-    <string name="developer_intro_desc">Crafting beautiful Android customization experiences. If Iconify brings you joy, a coffee goes a long way! ☕</string>
+    <string name="developer_intro_desc">Crafting beautiful Android customization experiences. If Reconify brings you joy, a coffee goes a long way! ☕</string>
     <string name="lead_developer">Lead Developer</string>
     <string name="pick_a_color">Pick a color</string>
     <string name="section_title_appearance">Appearance</string>

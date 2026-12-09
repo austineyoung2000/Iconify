@@ -2,8 +2,8 @@
 from pathlib import Path
 import subprocess, tempfile
 root=Path(__file__).resolve().parents[1]
-source=root/'app/src/main/java/com/drdisagree/iconify/xposed/modules/lockscreen/NubiaClockBounds.java'
-test='''package com.drdisagree.iconify.xposed.modules.lockscreen;
+source=root/'app/src/main/java/com/drdisagree/reconify/xposed/modules/lockscreen/NubiaClockBounds.java'
+test='''package com.drdisagree.reconify.xposed.modules.lockscreen;
 public class ClockBoundsTest {
  static void ok(boolean v){if(!v)throw new AssertionError();}
  public static void main(String[] a){
@@ -27,5 +27,5 @@ public class ClockBoundsTest {
 with tempfile.TemporaryDirectory() as d:
  p=Path(d)/'ClockBoundsTest.java';p.write_text(test)
  subprocess.run(['java','com.sun.tools.javac.Main','-d',d,str(source),str(p)],check=True)
- subprocess.run(['java','-cp',d,'com.drdisagree.iconify.xposed.modules.lockscreen.ClockBoundsTest'],check=True)
+ subprocess.run(['java','-cp',d,'com.drdisagree.reconify.xposed.modules.lockscreen.ClockBoundsTest'],check=True)
 print('RedMagic clock bounds passed: natural-size spacing, repeated reflow, widget limits and restoration policy')

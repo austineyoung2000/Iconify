@@ -15,10 +15,10 @@
     <string name="onboarding_subtitle_1">Her şeyi kendi zevkimize göre özelleştirelim.</string>
     <string name="onboarding_desc_1">Stok arayüzün monotonluğundan kurtulun; her teknik detayı kendi tarzınıza ve tercihlerinize uyacak şekilde kişiselleştirin.</string>
     <string name="onboarding_title_2">Cihazım Destekleniyor mu?</string>
-    <string name="onboarding_subtitle_2">Iconify, tüm Pixel ve AOSP ROM\'ları destekler.</string>
-    <string name="onboarding_desc_2">Tüm Pixel ve AOSP tabanlı ROM\'larla uyumludur, Android cihazlar için geniş destek sağlar.</string>
+
+
     <string name="onboarding_title_3">Artık Başlayalım mı?</string>
-    <string name="onboarding_subtitle_3">Iconify\'ın içsel işlemleri yapma vakti geldi.</string>
+    <string name="onboarding_subtitle_3">Reconify\'ın içsel işlemleri yapma vakti geldi.</string>
     <string name="onboarding_desc_3">Gerekli işlemlerin başlatılmasını sağlayan iç görevler başlatılıyor. Başlamaya hazır mısınız?</string>
     <string name="grant_permission">İzin Ver</string>
     <string name="need_storage_perm_title">Depolama İzni Gerekiyor</string>
@@ -42,7 +42,7 @@
     <string name="disclaimer_1_title">Süper Kullanıcı Erişimi &amp; Ortamı</string>
     <string name="disclaimer_1_description">Bu uygulama, sistem kaynaklarını değiştirmek için Magisk, KernelSU veya APatch aracılığıyla Root yetkileri gerektirir.\nLSPosed isteğe bağlı olsa da, en iyi uyumluluk ve gelişmiş özellik desteği için şiddetle tavsiye edilir.\nUygulama, Süper Kullanıcı izni isteyecektir; bu izinler olmadan sisteminizde hiçbir değişiklik yapılamaz.</string>
     <string name="disclaimer_2_title">Sistem Katmanları &amp; Modifikasyonları</string>
-    <string name="disclaimer_2_description">Iconify, dinamik Çalışma Zamanı Kaynak Katmanları (RRO) oluşturup bunları doğrudan sisteminize enjekte ederek çalışır.\nBu modifikasyonlar AOSP tabanlı ROM\'lar için tasarlanmıştır ve yoğun şekilde modifiye edilmiş OEM arayüzleriyle (HyperOS, Realme UI veya OneUI gibi) çakışabilir.\nBelirli sistem değerlerini değiştirmek, Android sürümünüze bağlı olarak arayüz donmalarına veya \"Sistem arayüzü durdu\" hatalarına neden olabilir.</string>
+
     <string name="disclaimer_3_title">Önyükleme Döngüsü (Bootloop) Riski &amp; Kurtarma</string>
     <string name="disclaimer_3_description">Sistem dosyalarını değiştirmek, cihazın açılmadığı bir önyükleme döngüsüne (bootloop) girme riskini beraberinde getirir.\nİşleme devam etmeden önce, cihazınızda özel bir kurtarma modunun (TWRP, OrangeFox gibi) yüklü olduğundan emin olun.\nAcil durumlarda tüm modülleri devre dışı bırakabilen \"Güvenli Mod\"a girmek için cihazınızın donanım tuş kombinasyonunu mutlaka öğrenin.</string>
     <string name="disclaimer_4_title">Garanti &amp; Sorumluluk Muafiyeti</string>
@@ -59,7 +59,7 @@
     <string name="searchpreference_no_result">Sonuç bulunamadı</string>
     <string name="recent_searches">Recent searches</string>
     <!-- Home -->
-    <string name="activity_title_home_page">Iconify</string>
+    <string name="activity_title_home_page">Reconify</string>
     <string name="activity_title_icon_pack">Simge Paketi</string>
     <string name="activity_desc_icon_pack">Sistem simge paketini değiştirin</string>
     <string name="activity_title_cellular_icons">Hücresel Ağ Simgeleri</string>
@@ -80,8 +80,8 @@
     <string name="activity_desc_toast_frame">Toast bildirim stilini değiştirin</string>
     <string name="activity_title_icon_shape">Simge Şekli</string>
     <string name="activity_desc_icon_shape">Sistem simge şekillerini değiştirin</string>
-    <string name="iconify_updated_title">Iconify Güncellendi!</string>
-    <string name="iconify_updated_desc">Yeni eklenen özellikleri ve seçenekleri kullanmak için telefonunuzu yeniden başlatın.</string>
+    <string name="reconify_updated_title">Reconify Güncellendi!</string>
+    <string name="reconify_updated_desc">Yeni eklenen özellikleri ve seçenekleri kullanmak için telefonunuzu yeniden başlatın.</string>
     <!-- Home Card View -->
     <string name="home_card_title">Kendi Tarzınızı Yaratın</string>
     <string name="home_card_subtitle">Hayal Gücünüzü Serbest Bırakın, Onu Sizin Yapın</string>
@@ -155,12 +155,12 @@
     <string name="activity_title_experimental">Deneysel</string>
     <string name="activity_desc_experimental">Deneysel işlevleri deneyin.</string>
     <string name="settings_disable_everything_title">Her Şeyi Devre Dışı Bırak</string>
-    <string name="settings_disable_everything_desc">Tüm Iconify arayüz katmanlarını, renklerini ve çeşitli değişikliklerini devre dışı bırakın.</string>
+    <string name="settings_disable_everything_desc">Tüm Reconify arayüz katmanlarını, renklerini ve çeşitli değişikliklerini devre dışı bırakın.</string>
     <string name="settings_section_title_about">Hakkında</string>
     <string name="settings_github_repository_title">GitHub Deposu</string>
     <string name="settings_telegram_group_title">Telegram Grubu</string>
-    <string name="settings_translate_title">Iconify\'ı Çevir</string>
-    <string name="settings_translate_desc">Iconify\'ın kendi dilinize çevrilmesine yardımcı olun.</string>
+    <string name="settings_translate_title">Reconify\'ı Çevir</string>
+    <string name="settings_translate_desc">Reconify\'ın kendi dilinize çevrilmesine yardımcı olun.</string>
     <string name="settings_credits_title">Katkıda Bulunanlar</string>
     <string name="settings_credits_desc">Bunu mümkün kılanlara teşekkürler.</string>
     <!-- Icon Pack -->
@@ -437,9 +437,9 @@
     <string name="enable_expressive_theme_title">Dışa Vurumcu Temayı Etkinleştir</string>
     <string name="enable_expressive_theme_desc">Android 15 QPR2+ sürümünde yeni ayarlar dışa vurumcu temasını etkinleştir</string>
     <!-- Xposed Menu -->
-    <string name="lsposed_warn">LSPosed modüllerinden Iconify\'ı etkinleştirmeden önce, Iconify\'a uzun basın ve \"Yeniden Optimize Et\"e tıklayın. Ardından Iconify\'ı etkinleştirin ve SystemUI\'ı yeniden başlatın. Bu, daha sorunsuz bir deneyim için gereklidir.</string>
+    <string name="lsposed_warn">LSPosed modüllerinden Reconify\'ı etkinleştirmeden önce, Reconify\'a uzun basın ve \"Yeniden Optimize Et\"e tıklayın. Ardından Reconify\'ı etkinleştirin ve SystemUI\'ı yeniden başlatın. Bu, daha sorunsuz bir deneyim için gereklidir.</string>
     <string name="lsposed_bootloop_warn">Etkinleştirdiğiniz özelliklerden biri ROM\'unuzla uyumlu değil. Lütfen devre dışı bırakın ve SystemUI\'ı yeniden başlatın.</string>
-    <string name="xposed_only_desc">Şu anda Yalnızca Xposed modundasınız. Bu, Iconify\'ın LSPosed uygulamasında etkinleştirilmesini gerektirir. Ayrıca Magisk yöneticisinde Iconify modülünün göründüğünden emin olun. Tüm özelliklere erişmek için Iconify uygulamasının verilerini temizleyin ve kurulum sürecinden geçin!</string>
+    <string name="xposed_only_desc">Şu anda Yalnızca Xposed modundasınız. Bu, Reconify\'ın LSPosed uygulamasında etkinleştirilmesini gerektirir. Ayrıca Magisk yöneticisinde Reconify modülünün göründüğünden emin olun. Tüm özelliklere erişmek için Reconify uygulamasının verilerini temizleyin ve kurulum sürecinden geçin!</string>
     <string name="xposed_module_disabled_title">Modül Etkinleştirilmedi</string>
     <string name="xposed_module_disabled_desc">Sistem hizmeti çalışmıyor</string>
     <string name="xposed_module_bootlooped_title">Bootloop (Önyükleme Döngüsü) Algılandı</string>
@@ -1136,7 +1136,7 @@
     <string name="toast_easter_egg_activated">Bunu neden hala yapıyorsun?</string>
     <string name="toast_try_again_later">SystemUI\'ı çok sık yeniden başlattınız. Lütfen daha sonra tekrar deneyin.</string>
     <string name="toast_storage_access">\"Tüm Dosyalara Erişim\" sayfası açılıyor</string>
-    <string name="toast_clear_cache">Iconify önbelleği temizlendi</string>
+    <string name="toast_clear_cache">Reconify önbelleği temizlendi</string>
     <string name="toast_skipped_installation">Kurulum atlandı. Bazı özellikler düzgün çalışmayabilir.</string>
     <string name="toast_import_settings_successfull">Ayarlar başarıyla içe aktarıldı</string>
     <string name="toast_export_settings_successfull">Ayarlar başarıyla dışa aktarıldı</string>
@@ -1147,7 +1147,7 @@
     <string name="toast_reboot_and_try_again">Cihazı yeniden başlatın ve tekrar deneyin</string>
     <!-- Push Notification -->
     <string name="new_update_title">Güncelleme Mevcut</string>
-    <string name="new_update_desc">Iconify\'ın yeni bir sürümü mevcut.</string>
+    <string name="new_update_desc">Reconify\'ın yeni bir sürümü mevcut.</string>
     <string name="update_notification_channel_name">Güncellemeler</string>
     <string name="update_notification_channel_desc">Bu kanal, en son güncellemeler hakkında bildirim gösterir.</string>
     <!-- Other Activities -->
@@ -1164,7 +1164,7 @@
     <string name="tile_pitch_black_dark">Koyu</string>
     <string name="tile_pitch_black_amoled">AMOLED</string>
     <string name="warning">Uyarı</string>
-    <string name="iconify_logo">Iconify Logosu</string>
+    <string name="reconify_logo">Reconify Logosu</string>
     <string name="hey_there">Merhaba!</string>
     <string name="icon">Simge</string>
     <string name="section_title_media_player_icons">Medya Oynatıcı Simgeleri</string>
@@ -1173,9 +1173,9 @@
     <string name="clock_style_name">Saat Stili %d</string>
     <string name="loading_dialog_wait">Lütfen Bekleyin</string>
     <string name="rebooting_desc">5 saniye içinde yeniden başlatılıyor</string>
-    <string name="iconify_clipboard_label_version">Iconify Sürümü</string>
-    <string name="iconify_clipboard_label_version_name">Sürüm Adı:</string>
-    <string name="iconify_clipboard_label_version_code">Sürüm Kodu:</string>
+    <string name="reconify_clipboard_label_version">Reconify Sürümü</string>
+    <string name="reconify_clipboard_label_version_name">Sürüm Adı:</string>
+    <string name="reconify_clipboard_label_version_code">Sürüm Kodu:</string>
     <string name="info_version_title">Sürüm</string>
     <string name="info_github_title">GitHub</string>
     <string name="info_github_desc">GitHub deposuna göz atın.</string>
@@ -1223,7 +1223,7 @@
     <string name="list_title_use_light_accent">Açık Vurgu Kullan</string>
     <string name="list_desc_use_light_accent">Açık modda açık vurgu rengi kullan</string>
     <string name="disable_animation_title">Animasyonu Kapat</string>
-    <string name="disable_animation_desc">Iconify\'ın kaydırma animasyonunu devre dışı bırak</string>
+    <string name="disable_animation_desc">Reconify\'ın kaydırma animasyonunu devre dışı bırak</string>
     <string name="custom_battery_title">Özel Pil</string>
     <string name="custom_battery_desc">Özel pil stilini etkinleştir</string>
     <string name="toast_message">Toast Mesajı</string>
@@ -1236,7 +1236,7 @@
     <string name="one_time_reboot_needed">Cihazınızı yeniden başlatın!</string>
     <string name="tap_to_select">Seçmek için önizlemeye dokunun</string>
     <string name="dont_show_again">Tekrar gösterme</string>
-    <string name="requires_lsposed_for_a14">Düzgün çalışmasını sağlamak için, Android 14 ve üzeri sürümlerde Iconify modülünün LSPosed\'da etkinleştirilmesi zorunludur.\n\nBunun ardından düzeltmeleri buradan etkinleştirin: İnce Ayarlar &gt; Xposed Menüsü &gt; Temalar &gt; Diğerleri.</string>
+    <string name="requires_lsposed_for_a14">Düzgün çalışmasını sağlamak için, Android 14 ve üzeri sürümlerde Reconify modülünün LSPosed\'da etkinleştirilmesi zorunludur.\n\nBunun ardından düzeltmeleri buradan etkinleştirin: İnce Ayarlar &gt; Xposed Menüsü &gt; Temalar &gt; Diğerleri.</string>
     <string name="file_picker_desc">Dosyayı \"Son Kullanılanlar\"dan seçmeyin</string>
     <string name="btn_dismiss">Kapat</string>
     <string name="btn_restart_device">Cihazı Yeniden Başlat</string>
@@ -1459,7 +1459,7 @@
     <string name="link_to_custom_color_title">Özel Renk Bağlantısı</string>
     <string name="link_to_custom_color_desc">Ana ekran &gt; Daha fazla &gt; Durum çubuğu kısmında seçilen rengi kullan</string>
     <string name="buy_a_coffee">Kahve ısmarlayın</string>
-    <string name="developer_intro_desc">Harika Android özelleştirme deneyimleri hazırlıyoruz. Iconify size keyif veriyorsa, bir kahvenin hatırı büyüktür! ☕</string>
+    <string name="developer_intro_desc">Harika Android özelleştirme deneyimleri hazırlıyoruz. Reconify size keyif veriyorsa, bir kahvenin hatırı büyüktür! ☕</string>
     <string name="lead_developer">Baş Geliştirici</string>
     <string name="pick_a_color">Renk seçin</string>
     <string name="section_title_appearance">Görünüm</string>

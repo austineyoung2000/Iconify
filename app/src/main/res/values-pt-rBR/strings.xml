@@ -15,10 +15,10 @@
     <string name="onboarding_subtitle_1">Vamos personalizar tudo ao nosso gosto.</string>
     <string name="onboarding_desc_1">Abandone a monotonia da interface padrão – personalize cada detalhe tecnológico para combinar com seu estilo e preferências.</string>
     <string name="onboarding_title_2">Meu dispositivo é compatível?</string>
-    <string name="onboarding_subtitle_2">Iconify suporta todas as ROMs Pixel e AOSP.</string>
-    <string name="onboarding_desc_2">Compatível com todas as ROMs baseadas em Pixel e AOSP, garantindo um amplo suporte para os dispositivos Android.</string>
+
+
     <string name="onboarding_title_3">Vamos começar agora?</string>
-    <string name="onboarding_subtitle_3">É hora do Iconify fazer algum trabalho interno.</string>
+    <string name="onboarding_subtitle_3">É hora do Reconify fazer algum trabalho interno.</string>
     <string name="onboarding_desc_3">Iniciando tarefas internas, marcando o início de trabalhos essenciais. Pronto para começar?</string>
     <string name="grant_permission">Conceder permissão</string>
     <string name="need_storage_perm_title">Conceda permissão de armazenamento</string>
@@ -42,7 +42,7 @@
     <string name="disclaimer_1_title">Acesso root &amp; Ambiente</string>
     <string name="disclaimer_1_description">Este aplicativo requer privilégios de root via Magisk, KernelSU ou APatch para modificar recursos do sistema.\nEmbora o LSPosed seja opcional, é altamente recomendado para melhor compatibilidade e suporte a recursos avançados.\nO aplicativo solicitará permissões de superusuário; sem elas, nenhuma alteração poderá ser aplicada ao seu sistema.</string>
     <string name="disclaimer_2_title">Sobreposições do Sistema &amp; Modificações</string>
-    <string name="disclaimer_2_description">O Iconify funciona gerando e injetando sobreposições de recursos de tempo de execução (RRO) dinâmicas diretamente no seu sistema.\nEssas modificações são projetadas para ROMs baseadas em AOSP e podem entrar em conflito com interfaces personalizadas de fabricantes OEM muito modificadas (como HyperOS, Realme UI ou OneUI).\nAlterar certos valores do sistema pode causar travamentos da interface ou erros de \"A interface do sistema parou\", dependendo da sua versão específica do Android.</string>
+
     <string name="disclaimer_3_title">Risco de loop de inicialização &amp; Recuperação</string>
     <string name="disclaimer_3_description">Modificar arquivos do sistema acarreta um risco inerente de causar um loop de inicialização, impedindo o dispositivo de iniciar.\nAntes de prosseguir, certifique-se de ter uma recuperação personalizada (como TWRP ou OrangeFox) instalada.\nSempre saiba a combinação de teclas de hardware do seu dispositivo para inicializar no \"Modo de Segurança\", que pode desativar todos os módulos em caso de emergência.</string>
     <string name="disclaimer_4_title">Sem garantia &amp; Responsabilidade</string>
@@ -59,7 +59,7 @@
     <string name="searchpreference_no_result">Nenhum resultado</string>
     <string name="recent_searches">Recent searches</string>
     <!-- Home -->
-    <string name="activity_title_home_page">Iconify</string>
+    <string name="activity_title_home_page">Reconify</string>
     <string name="activity_title_icon_pack">Pacote de ícones</string>
     <string name="activity_desc_icon_pack">Altere o pacote de ícones do sistema</string>
     <string name="activity_title_cellular_icons">Ícones de celular</string>
@@ -80,8 +80,8 @@
     <string name="activity_desc_toast_frame">Altere o estilo de notificação do sistema</string>
     <string name="activity_title_icon_shape">Formato do ícone</string>
     <string name="activity_desc_icon_shape">Altere o formato dos ícones do sistema</string>
-    <string name="iconify_updated_title">Iconify acabou de ser atualizado!</string>
-    <string name="iconify_updated_desc">Reinicie seu telefone para usar os recursos e opções adicionados mais recentes.</string>
+    <string name="reconify_updated_title">Reconify acabou de ser atualizado!</string>
+    <string name="reconify_updated_desc">Reinicie seu telefone para usar os recursos e opções adicionados mais recentes.</string>
     <!-- Home Card View -->
     <string name="home_card_title">Projete do seu jeito</string>
     <string name="home_card_subtitle">Liberte a sua imaginação, torne-a sua.</string>
@@ -155,12 +155,12 @@
     <string name="activity_title_experimental">Experimental</string>
     <string name="activity_desc_experimental">Experimente funcionalidades experimentais.</string>
     <string name="settings_disable_everything_title">Desativar tudo</string>
-    <string name="settings_disable_everything_desc">Desative todas as sobreposições, cores e alterações diversas do Iconify.</string>
+    <string name="settings_disable_everything_desc">Desative todas as sobreposições, cores e alterações diversas do Reconify.</string>
     <string name="settings_section_title_about">Sobre</string>
     <string name="settings_github_repository_title">Repositório GitHub</string>
     <string name="settings_telegram_group_title">Grupo do Telegram</string>
-    <string name="settings_translate_title">Traduzir Iconify</string>
-    <string name="settings_translate_desc">Ajude-nos a traduzir o Iconify para o seu idioma</string>
+    <string name="settings_translate_title">Traduzir Reconify</string>
+    <string name="settings_translate_desc">Ajude-nos a traduzir o Reconify para o seu idioma</string>
     <string name="settings_credits_title">Créditos</string>
     <string name="settings_credits_desc">Obrigado a quem tornou isso possível.</string>
     <!-- Icon Pack -->
@@ -437,9 +437,9 @@
     <string name="enable_expressive_theme_title">Ativar tema expressivo</string>
     <string name="enable_expressive_theme_desc">Ative o novo tema expressivo das Configurações no Android 15 QPR2+</string>
     <!-- Xposed Menu -->
-    <string name="lsposed_warn">Antes de ativar o Iconify no LSPosed, mantenha pressionado o Iconify e clique em Re-otimizar. Depois disso, ative o Iconify e reinicie sua Interface do sistema. Isso é necessário para uma experiência mais tranquila.</string>
+    <string name="lsposed_warn">Antes de ativar o Reconify no LSPosed, mantenha pressionado o Reconify e clique em Re-otimizar. Depois disso, ative o Reconify e reinicie sua Interface do sistema. Isso é necessário para uma experiência mais tranquila.</string>
     <string name="lsposed_bootloop_warn">Um dos recursos que você ativou não é compatível com sua ROM. Desative-o e reinicie sua Interface do sistema.</string>
-    <string name="xposed_only_desc">Você está atualmente no modo somente Xposed. Isso requer que o Iconify esteja ativado no LSPosed. Certifique-se também de que o módulo Iconify seja mostrado no Magisk. Para ter acesso a todos os recursos, limpe os dados do app Iconify e siga o processo de instalação!</string>
+    <string name="xposed_only_desc">Você está atualmente no modo somente Xposed. Isso requer que o Reconify esteja ativado no LSPosed. Certifique-se também de que o módulo Reconify seja mostrado no Magisk. Para ter acesso a todos os recursos, limpe os dados do app Reconify e siga o processo de instalação!</string>
     <string name="xposed_module_disabled_title">Módulo não ativado</string>
     <string name="xposed_module_disabled_desc">Serviço do sistema não está em execução</string>
     <string name="xposed_module_bootlooped_title">Bootloop detectado</string>
@@ -1136,7 +1136,7 @@
     <string name="toast_easter_egg_activated">Por que você ainda está fazendo isso?</string>
     <string name="toast_try_again_later">Você reiniciou a Interface do sistema com muita frequência. Por favor, tente novamente mais tarde.</string>
     <string name="toast_storage_access">Iniciando a página \"Acesso a todos os arquivos\"</string>
-    <string name="toast_clear_cache">Cache do Iconify limpo</string>
+    <string name="toast_clear_cache">Cache do Reconify limpo</string>
     <string name="toast_skipped_installation">Instalação ignorada. Alguns recursos podem não funcionar corretamente.</string>
     <string name="toast_import_settings_successfull">Configurações importadas com sucesso</string>
     <string name="toast_export_settings_successfull">Configurações exportadas com sucesso</string>
@@ -1147,7 +1147,7 @@
     <string name="toast_reboot_and_try_again">Reinicie o dispositivo e tente novamente</string>
     <!-- Push Notification -->
     <string name="new_update_title">Atualização disponível</string>
-    <string name="new_update_desc">Uma nova versão do Iconify está disponível.</string>
+    <string name="new_update_desc">Uma nova versão do Reconify está disponível.</string>
     <string name="update_notification_channel_name">Atualizações</string>
     <string name="update_notification_channel_desc">Este canal mostra notificações sobre as atualizações mais recentes.</string>
     <!-- Other Activities -->
@@ -1164,7 +1164,7 @@
     <string name="tile_pitch_black_dark">Escuro</string>
     <string name="tile_pitch_black_amoled">Amoled</string>
     <string name="warning">Aviso</string>
-    <string name="iconify_logo">Logotipo do Iconify</string>
+    <string name="reconify_logo">Logotipo do Reconify</string>
     <string name="hey_there">Ei!</string>
     <string name="icon">Ícone</string>
     <string name="section_title_media_player_icons">Ícones do reprodutor de mídia</string>
@@ -1173,9 +1173,9 @@
     <string name="clock_style_name">Estilo do relógio %d</string>
     <string name="loading_dialog_wait">Por favor, aguarde</string>
     <string name="rebooting_desc">Reiniciando em 5 segundos</string>
-    <string name="iconify_clipboard_label_version">Versão do Iconify</string>
-    <string name="iconify_clipboard_label_version_name">Nome da versão:</string>
-    <string name="iconify_clipboard_label_version_code">Código da versão:</string>
+    <string name="reconify_clipboard_label_version">Versão do Reconify</string>
+    <string name="reconify_clipboard_label_version_name">Nome da versão:</string>
+    <string name="reconify_clipboard_label_version_code">Código da versão:</string>
     <string name="info_version_title">Versão</string>
     <string name="info_github_title">GitHub</string>
     <string name="info_github_desc">Confira o repositório do GitHub.</string>
@@ -1223,7 +1223,7 @@
     <string name="list_title_use_light_accent">Usar destaque claro</string>
     <string name="list_desc_use_light_accent">Use cores de destaque claras no modo claro</string>
     <string name="disable_animation_title">Desativar animação</string>
-    <string name="disable_animation_desc">Desative a animação de rolagem do Iconify</string>
+    <string name="disable_animation_desc">Desative a animação de rolagem do Reconify</string>
     <string name="custom_battery_title">Bateria personalizada</string>
     <string name="custom_battery_desc">Ative o estilo de bateria personalizado</string>
     <string name="toast_message">Mensagem de brinde</string>
@@ -1236,7 +1236,7 @@
     <string name="one_time_reboot_needed">Reinicie seu dispositivo!</string>
     <string name="tap_to_select">Toque na visualização para selecionar</string>
     <string name="dont_show_again">Não mostrar novamente</string>
-    <string name="requires_lsposed_for_a14">Para garantir a funcionalidade adequada, ativar o módulo Iconify no LSPosed é obrigatório para o Android 14 e superior.\n\nDepois disso, ative as correções em: Ajustes &gt; Menu Xposed &gt; Temas &gt; Outros.</string>
+    <string name="requires_lsposed_for_a14">Para garantir a funcionalidade adequada, ativar o módulo Reconify no LSPosed é obrigatório para o Android 14 e superior.\n\nDepois disso, ative as correções em: Ajustes &gt; Menu Xposed &gt; Temas &gt; Outros.</string>
     <string name="file_picker_desc">Não selecione o arquivo de Recente</string>
     <string name="btn_dismiss">Ignorar</string>
     <string name="btn_restart_device">Reiniciar dispositivo</string>
@@ -1459,7 +1459,7 @@
     <string name="link_to_custom_color_title">Link para cor personalizada</string>
     <string name="link_to_custom_color_desc">Usar a cor selecionada na tela inicial &gt; Mais &gt; Barra de status</string>
     <string name="buy_a_coffee">Compre um café</string>
-    <string name="developer_intro_desc">Criando experiências de personalização incríveis para Android. Se o Iconify te faz feliz, um café vai muito bem! ☕</string>
+    <string name="developer_intro_desc">Criando experiências de personalização incríveis para Android. Se o Reconify te faz feliz, um café vai muito bem! ☕</string>
     <string name="lead_developer">Desenvolvedor Líder</string>
     <string name="pick_a_color">Escolha uma cor</string>
     <string name="section_title_appearance">Aparência</string>

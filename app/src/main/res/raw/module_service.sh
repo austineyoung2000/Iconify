@@ -16,9 +16,9 @@ sleep 3
 {{RESTART_SYSUI_AFTER_BOOT}}sleep 6
 
 handle_overlay_am() {
-  local amac="IconifyComponentAMAC.overlay"
-  local amgc="IconifyComponentAMGC.overlay"
-  local dynamic="IconifyComponentDynamic1.overlay"
+  local amac="ReconifyComponentAMAC.overlay"
+  local amgc="ReconifyComponentAMGC.overlay"
+  local dynamic="ReconifyComponentDynamic1.overlay"
 
   local has_holo_colors
   has_holo_colors=$(dumpsys overlay "$dynamic" 2>/dev/null | grep -E "holo_(blue|green)_(light|dark)")

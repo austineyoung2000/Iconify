@@ -15,10 +15,10 @@
     <string name="onboarding_subtitle_1">دعنا نخصص كل شيء حسب رغباتنا.</string>
     <string name="onboarding_desc_1">تخلص من رتابة واجهة المستخدم - قم بتخصيص كل التفاصيل التقنية لتتناسب مع أسلوبك وتفضيلاتك.</string>
     <string name="onboarding_title_2">هل جهازي مدعوم؟</string>
-    <string name="onboarding_subtitle_2">يدعم Iconify جميع رومات Pixel وAOSP.</string>
-    <string name="onboarding_desc_2">متوافق مع جميع الرومات المبنية على Pixel وAOSP، مما يضمن دعمًا واسع النطاق لأجهزة Android.</string>
+
+
     <string name="onboarding_title_3">هل نبدأ الآن؟</string>
-    <string name="onboarding_subtitle_3">لقد حان الوقت لـIconify للقيام ببعض الأعمال الداخلية.</string>
+    <string name="onboarding_subtitle_3">لقد حان الوقت لـReconify للقيام ببعض الأعمال الداخلية.</string>
     <string name="onboarding_desc_3">بدء المهام الداخلية، إيذانا ببدء العمل الأساسي. هل أنت مستعد للبدء؟</string>
     <string name="grant_permission">Grant Permission</string>
     <string name="need_storage_perm_title">يحتاج لصلاحيات التخزين</string>
@@ -42,7 +42,7 @@
     <string name="disclaimer_1_title">Root Access &amp; Environment</string>
     <string name="disclaimer_1_description">This application requires Root privileges via Magisk, KernelSU, or APatch to modify system resources.\nWhile LSPosed is optional, it is highly recommended for the best compatibility and advanced feature support.\nThe app will prompt for Superuser permissions; without them, no changes can be applied to your system.</string>
     <string name="disclaimer_2_title">System Overlays &amp; Modifications</string>
-    <string name="disclaimer_2_description">Iconify functions by generating and injecting dynamic Runtime Resource Overlays (RRO) directly into your system.\nThese modifications are designed for AOSP-based ROMs and may conflict with heavily modified OEM skins (like HyperOS, Realme UI or OneUI).\nChanging certain system values may cause UI freezes or \"System UI has stopped\" errors depending on your specific Android version.</string>
+
     <string name="disclaimer_3_title">Risk of Bootloop &amp; Recovery</string>
     <string name="disclaimer_3_description">Modifying system files carries an inherent risk of causing a bootloop where the device fails to start.\nBefore proceeding, ensure you have a custom recovery (like TWRP, OrangeFox) installed.\nAlways know the hardware key combination for your device to boot into \"Safe Mode,\" which can disable all modules in an emergency.</string>
     <string name="disclaimer_4_title">No Warranty &amp; Liability</string>
@@ -59,7 +59,7 @@
     <string name="searchpreference_no_result">لا يوجد نتائج</string>
     <string name="recent_searches">Recent searches</string>
     <!-- Home -->
-    <string name="activity_title_home_page">Iconify</string>
+    <string name="activity_title_home_page">Reconify</string>
     <string name="activity_title_icon_pack">حزمة الأيقونات</string>
     <string name="activity_desc_icon_pack">تغيير حزمة ايقونات النظام</string>
     <string name="activity_title_cellular_icons">أيقونات شبكة الجوال</string>
@@ -80,8 +80,8 @@
     <string name="activity_desc_toast_frame">تغيير نمط الإشعار التوست</string>
     <string name="activity_title_icon_shape">شكل الأيقونة</string>
     <string name="activity_desc_icon_shape">تغيير أشكال أيقونات النظام</string>
-    <string name="iconify_updated_title">تم تحديث Iconify للتو!</string>
-    <string name="iconify_updated_desc">أعد تشغيل هاتفك لاستخدام أحدث الميزات والخيارات المضافة.</string>
+    <string name="reconify_updated_title">تم تحديث Reconify للتو!</string>
+    <string name="reconify_updated_desc">أعد تشغيل هاتفك لاستخدام أحدث الميزات والخيارات المضافة.</string>
     <!-- Home Card View -->
     <string name="home_card_title">صممها على طريقتك</string>
     <string name="home_card_subtitle">أطلق العنان لخيالك، واجعله ملكًا لك</string>
@@ -155,7 +155,7 @@
     <string name="activity_title_experimental">تجريبي</string>
     <string name="activity_desc_experimental">جرب الوظائف التجريبية.</string>
     <string name="settings_disable_everything_title">تعطيل كل شيء</string>
-    <string name="settings_disable_everything_desc">قم بتعطيل جميع التراكبات والألوان والتغييرات المتنوعة المطبقة بواسطة Iconify.</string>
+    <string name="settings_disable_everything_desc">قم بتعطيل جميع التراكبات والألوان والتغييرات المتنوعة المطبقة بواسطة Reconify.</string>
     <string name="settings_section_title_about">حول</string>
     <string name="settings_github_repository_title">مستودع Github</string>
     <string name="settings_telegram_group_title">مجموعة Telegram</string>
@@ -297,7 +297,7 @@
     <!-- UI Roundness -->
     <string name="corner_radius_title">نصف قطر الجوانب</string>
     <string name="qstile_btn1_title">الإنترنت</string>
-    <string name="qstile_btn1_desc">Iconify_WIFI</string>
+    <string name="qstile_btn1_desc">Reconify_WIFI</string>
     <string name="qstile_btn2_title">وضع الطيران</string>
     <string name="qstile_btn2_desc">معطل</string>
     <string name="qstile_btn3_title">الموقع</string>
@@ -437,9 +437,9 @@
     <string name="enable_expressive_theme_title">Enable Expressive Theme</string>
     <string name="enable_expressive_theme_desc">Enable the new settings expressive theme on Android 15 QPR2+</string>
     <!-- Xposed Menu -->
-    <string name="lsposed_warn">قبل تفعيل Iconify في اضافات LSposed, اضغط لفترة طويلة على Iconify وانقر على إعادة التحسين. بعد ذلك، قم بتمكين Iconify وأعد تشغيل واجهتك. هذا ضروري لتجربة أكثر سلاسة..</string>
+    <string name="lsposed_warn">قبل تفعيل Reconify في اضافات LSposed, اضغط لفترة طويلة على Reconify وانقر على إعادة التحسين. بعد ذلك، قم بتمكين Reconify وأعد تشغيل واجهتك. هذا ضروري لتجربة أكثر سلاسة..</string>
     <string name="lsposed_bootloop_warn">One of the features you enabled is not compatible with your ROM. Please disable it and restart your SystemUI.</string>
-    <string name="xposed_only_desc">أنت حالياً في وضع Xposed فقط. وهذا يتطلب تمكين Iconify في تطبيق LSPosed. تأكد أيضا من أن إضافة Iconify تظهر في مدير Magisk. للحصول على الوصول إلى جميع الميزات، قم بمسح البيانات من تطبيق Iconify والذهاب من خلال عملية التثبيت!</string>
+    <string name="xposed_only_desc">أنت حالياً في وضع Xposed فقط. وهذا يتطلب تمكين Reconify في تطبيق LSPosed. تأكد أيضا من أن إضافة Reconify تظهر في مدير Magisk. للحصول على الوصول إلى جميع الميزات، قم بمسح البيانات من تطبيق Reconify والذهاب من خلال عملية التثبيت!</string>
     <string name="xposed_module_disabled_title">لم يتم تنشيط الإضافة</string>
     <string name="xposed_module_disabled_desc">خدمة النظام غير مشغلة</string>
     <string name="xposed_module_bootlooped_title">Bootloop Detected</string>
@@ -1136,7 +1136,7 @@
     <string name="toast_easter_egg_activated">لماذا مازلت تفعل ذلك؟</string>
     <string name="toast_try_again_later">لقد الفعل بإعادة تشغيل SystemUI بشكل متكرر. الرجاء إعادة المحاولة في لاحقاً.</string>
     <string name="toast_storage_access">إطلاق صفحة \ \"الوصول إلى كافة الملفات \"</string>
-    <string name="toast_clear_cache">تم مسح ذاكرة التخزين المؤقت لـIconify</string>
+    <string name="toast_clear_cache">تم مسح ذاكرة التخزين المؤقت لـReconify</string>
     <string name="toast_skipped_installation">تم تخطي التثبيت. قد لا تعمل بعض الميزات بشكل صحيح.</string>
     <string name="toast_import_settings_successfull">تم تخطي التثبيت. قد لا تعمل بعض الميزات بشكل صحيح</string>
     <string name="toast_export_settings_successfull">تم تصدير الإعدادات بنجاح</string>
@@ -1147,7 +1147,7 @@
     <string name="toast_reboot_and_try_again">Reboot device and try again</string>
     <!-- Push Notification -->
     <string name="new_update_title">التحديث متاح</string>
-    <string name="new_update_desc">يتوفر إصدار جديد من Iconify.</string>
+    <string name="new_update_desc">يتوفر إصدار جديد من Reconify.</string>
     <string name="update_notification_channel_name">التحديثات</string>
     <string name="update_notification_channel_desc">هذه القناة تعرض إشعارًا حول آخر التحديثات.</string>
     <!-- Other Activities -->
@@ -1164,7 +1164,7 @@
     <string name="tile_pitch_black_dark">داكن</string>
     <string name="tile_pitch_black_amoled">أموليد</string>
     <string name="warning">تحذير</string>
-    <string name="iconify_logo">شعار Iconify</string>
+    <string name="reconify_logo">شعار Reconify</string>
     <string name="hey_there">مرحباً!</string>
     <string name="icon">أيقونة</string>
     <string name="section_title_media_player_icons">أيقونات مشغل الوسائط</string>
@@ -1173,9 +1173,9 @@
     <string name="clock_style_name">نمط ساعة %d</string>
     <string name="loading_dialog_wait">الرجاء الانتظار</string>
     <string name="rebooting_desc">إعادة التشغيل في 5 ثوانِِ</string>
-    <string name="iconify_clipboard_label_version">Iconify إصدار</string>
-    <string name="iconify_clipboard_label_version_name">اسم الإصدار:</string>
-    <string name="iconify_clipboard_label_version_code">كود الإصدار:</string>
+    <string name="reconify_clipboard_label_version">Reconify إصدار</string>
+    <string name="reconify_clipboard_label_version_name">اسم الإصدار:</string>
+    <string name="reconify_clipboard_label_version_code">كود الإصدار:</string>
     <string name="info_version_title">إصدار</string>
     <string name="info_github_title">GitHub</string>
     <string name="info_github_desc">تحقق من مستودع Github.</string>
@@ -1223,7 +1223,7 @@
     <string name="list_title_use_light_accent">استخدم تمييز فاتح</string>
     <string name="list_desc_use_light_accent">استخدم لون تمييز فاتح في وضع الفاتح</string>
     <string name="disable_animation_title">إلغاء تفعيل الرسوم المتحركه</string>
-    <string name="disable_animation_desc">تعطيل تحريك الرسوم المتحركة لـ Iconify</string>
+    <string name="disable_animation_desc">تعطيل تحريك الرسوم المتحركة لـ Reconify</string>
     <string name="custom_battery_title">بطاريه مخصصه</string>
     <string name="custom_battery_desc">تفعيل شكل مخصص للبطاريه</string>
     <string name="toast_message">رسالة Toast</string>
@@ -1236,7 +1236,7 @@
     <string name="one_time_reboot_needed">إعادة تشغيل الجهاز!</string>
     <string name="tap_to_select">اضغط على معاينة للتحديد</string>
     <string name="dont_show_again">لا تظهر مرة أخرى</string>
-    <string name="requires_lsposed_for_a14">لضمان الأداء الوظيفي المناسب، يعد تمكين إضافة Iconify في LSPosed أمرًا إلزاميًا لنظام التشغيل Android 14 والإصدارات الأحدث.\n\nبعد ذلك، قم بتمكين الإصلاحات من: Tweaks &gt; قائمة Xposed &gt; السمات &gt; آخرون.</string>
+    <string name="requires_lsposed_for_a14">لضمان الأداء الوظيفي المناسب، يعد تمكين إضافة Reconify في LSPosed أمرًا إلزاميًا لنظام التشغيل Android 14 والإصدارات الأحدث.\n\nبعد ذلك، قم بتمكين الإصلاحات من: Tweaks &gt; قائمة Xposed &gt; السمات &gt; آخرون.</string>
     <string name="file_picker_desc">Do not select file from Recent</string>
     <string name="btn_dismiss">Dismiss</string>
     <string name="btn_restart_device">Restart Device</string>
@@ -1459,7 +1459,7 @@
     <string name="link_to_custom_color_title">Link to Custom Color</string>
     <string name="link_to_custom_color_desc">Use the color selected in Home screen &gt; More &gt; Statusbar</string>
     <string name="buy_a_coffee">Buy a coffee</string>
-    <string name="developer_intro_desc">Crafting beautiful Android customization experiences. If Iconify brings you joy, a coffee goes a long way! ☕</string>
+    <string name="developer_intro_desc">Crafting beautiful Android customization experiences. If Reconify brings you joy, a coffee goes a long way! ☕</string>
     <string name="lead_developer">Lead Developer</string>
     <string name="pick_a_color">Pick a color</string>
     <string name="section_title_appearance">Appearance</string>

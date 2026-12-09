@@ -15,10 +15,10 @@
     <string name="onboarding_subtitle_1">Let\'s customize everything to our likings.</string>
     <string name="onboarding_desc_1">Ditch the stock UI monotony – personalize every tech detail to match your style and preferences.</string>
     <string name="onboarding_title_2">Is My Device Supported ?</string>
-    <string name="onboarding_subtitle_2">Iconify supports all Pixel and AOSP ROMs.</string>
-    <string name="onboarding_desc_2">Compatible with all Pixel and AOSP-based ROMs, ensuring broad support for Android devices.</string>
+
+
     <string name="onboarding_title_3">Shall We Begin Now ?</string>
-    <string name="onboarding_subtitle_3">It is time for iconify to do some internal work.</string>
+    <string name="onboarding_subtitle_3">It is time for reconify to do some internal work.</string>
     <string name="onboarding_desc_3">Starting internal tasks, marking the initiation of essential work. Ready to begin?</string>
     <string name="grant_permission">Grant Permission</string>
     <string name="need_storage_perm_title">Need Storage Permission</string>
@@ -42,7 +42,7 @@
     <string name="disclaimer_1_title">Root Access &amp; Environment</string>
     <string name="disclaimer_1_description">This application requires Root privileges via Magisk, KernelSU, or APatch to modify system resources.\nWhile LSPosed is optional, it is highly recommended for the best compatibility and advanced feature support.\nThe app will prompt for Superuser permissions; without them, no changes can be applied to your system.</string>
     <string name="disclaimer_2_title">System Overlays &amp; Modifications</string>
-    <string name="disclaimer_2_description">Iconify functions by generating and injecting dynamic Runtime Resource Overlays (RRO) directly into your system.\nThese modifications are designed for AOSP-based ROMs and may conflict with heavily modified OEM skins (like HyperOS, Realme UI or OneUI).\nChanging certain system values may cause UI freezes or \"System UI has stopped\" errors depending on your specific Android version.</string>
+
     <string name="disclaimer_3_title">Risk of Bootloop &amp; Recovery</string>
     <string name="disclaimer_3_description">Modifying system files carries an inherent risk of causing a bootloop where the device fails to start.\nBefore proceeding, ensure you have a custom recovery (like TWRP, OrangeFox) installed.\nAlways know the hardware key combination for your device to boot into \"Safe Mode,\" which can disable all modules in an emergency.</string>
     <string name="disclaimer_4_title">No Warranty &amp; Liability</string>
@@ -59,7 +59,7 @@
     <string name="searchpreference_no_result">No result</string>
     <string name="recent_searches">Recent searches</string>
     <!-- Home -->
-    <string name="activity_title_home_page">Iconify</string>
+    <string name="activity_title_home_page">Reconify</string>
     <string name="activity_title_icon_pack">Icon Pack</string>
     <string name="activity_desc_icon_pack">Change system icon pack</string>
     <string name="activity_title_cellular_icons">Cellular Icons</string>
@@ -80,8 +80,8 @@
     <string name="activity_desc_toast_frame">Change toast notification style</string>
     <string name="activity_title_icon_shape">Icon Shape</string>
     <string name="activity_desc_icon_shape">Change system icon shapes</string>
-    <string name="iconify_updated_title">Iconify Just Got Updated!</string>
-    <string name="iconify_updated_desc">Reboot your phone to use the latest added features and options.</string>
+    <string name="reconify_updated_title">Reconify Just Got Updated!</string>
+    <string name="reconify_updated_desc">Reboot your phone to use the latest added features and options.</string>
     <!-- Home Card View -->
     <string name="home_card_title">Design It Your Way</string>
     <string name="home_card_subtitle">Unleash Your Imagination, Make It Yours</string>
@@ -155,12 +155,12 @@
     <string name="activity_title_experimental">Experimental</string>
     <string name="activity_desc_experimental">Try out experimental functionalities.</string>
     <string name="settings_disable_everything_title">Disable Everything</string>
-    <string name="settings_disable_everything_desc">Disable all Iconify overlays, colors, and miscellaneous changes.</string>
+    <string name="settings_disable_everything_desc">Disable all Reconify overlays, colors, and miscellaneous changes.</string>
     <string name="settings_section_title_about">About</string>
     <string name="settings_github_repository_title">Github Repository</string>
     <string name="settings_telegram_group_title">Telegram Group</string>
-    <string name="settings_translate_title">Translate Iconify</string>
-    <string name="settings_translate_desc">Help translate Iconify to your language.</string>
+    <string name="settings_translate_title">Translate Reconify</string>
+    <string name="settings_translate_desc">Help translate Reconify to your language.</string>
     <string name="settings_credits_title">Credits</string>
     <string name="settings_credits_desc">Thanking those who made this possible.</string>
     <!-- Icon Pack -->
@@ -437,9 +437,9 @@
     <string name="enable_expressive_theme_title">Enable Expressive Theme</string>
     <string name="enable_expressive_theme_desc">Enable the new settings expressive theme on Android 15 QPR2+</string>
     <!-- Xposed Menu -->
-    <string name="lsposed_warn">Before enabling Iconify from LSPosed modules, long press on Iconify and click on Re-optimize. After that enable Iconify and restart your SystemUI. This is necessary for a smoother experience.</string>
+    <string name="lsposed_warn">Before enabling Reconify from LSPosed modules, long press on Reconify and click on Re-optimize. After that enable Reconify and restart your SystemUI. This is necessary for a smoother experience.</string>
     <string name="lsposed_bootloop_warn">One of the features you enabled is not compatible with your ROM. Please disable it and restart your SystemUI.</string>
-    <string name="xposed_only_desc">You are currently in Xposed Only mode. This requires iconify to be enabled in LSPosed app. Also make sure that Iconify module is shown in Magisk manager. To get access to all features, clear data of iconify app and go through the installation process!</string>
+    <string name="xposed_only_desc">You are currently in Xposed Only mode. This requires reconify to be enabled in LSPosed app. Also make sure that Reconify module is shown in Magisk manager. To get access to all features, clear data of reconify app and go through the installation process!</string>
     <string name="xposed_module_disabled_title">Module Not Activated</string>
     <string name="xposed_module_disabled_desc">System service not running</string>
     <string name="xposed_module_bootlooped_title">Bootloop Detected</string>
@@ -1136,7 +1136,7 @@
     <string name="toast_easter_egg_activated">Why are you still doing that?</string>
     <string name="toast_try_again_later">You have restarted SystemUI too frequently. Please try again later.</string>
     <string name="toast_storage_access">Launching \"All Files Access\" page</string>
-    <string name="toast_clear_cache">Iconify cache cleared</string>
+    <string name="toast_clear_cache">Reconify cache cleared</string>
     <string name="toast_skipped_installation">Installation skipped. Some features may not function properly.</string>
     <string name="toast_import_settings_successfull">Imported settings successfully</string>
     <string name="toast_export_settings_successfull">Exported settings successfully</string>
@@ -1147,7 +1147,7 @@
     <string name="toast_reboot_and_try_again">Reboot device and try again</string>
     <!-- Push Notification -->
     <string name="new_update_title">Update Available</string>
-    <string name="new_update_desc">A new version of Iconify is available.</string>
+    <string name="new_update_desc">A new version of Reconify is available.</string>
     <string name="update_notification_channel_name">Updates</string>
     <string name="update_notification_channel_desc">This channel shows notification about the latest updates.</string>
     <!-- Other Activities -->
@@ -1164,7 +1164,7 @@
     <string name="tile_pitch_black_dark">Dark</string>
     <string name="tile_pitch_black_amoled">Amoled</string>
     <string name="warning">Warning</string>
-    <string name="iconify_logo">Iconify Logo</string>
+    <string name="reconify_logo">Reconify Logo</string>
     <string name="hey_there">Hey There!</string>
     <string name="icon">Icon</string>
     <string name="section_title_media_player_icons">Media Player Icons</string>
@@ -1173,9 +1173,9 @@
     <string name="clock_style_name">Clock Style %d</string>
     <string name="loading_dialog_wait">Please Wait</string>
     <string name="rebooting_desc">Rebooting in 5 seconds</string>
-    <string name="iconify_clipboard_label_version">Iconify Version</string>
-    <string name="iconify_clipboard_label_version_name">Version Name:</string>
-    <string name="iconify_clipboard_label_version_code">Version Code:</string>
+    <string name="reconify_clipboard_label_version">Reconify Version</string>
+    <string name="reconify_clipboard_label_version_name">Version Name:</string>
+    <string name="reconify_clipboard_label_version_code">Version Code:</string>
     <string name="info_version_title">Version</string>
     <string name="info_github_title">GitHub</string>
     <string name="info_github_desc">Check out github repository.</string>
@@ -1223,7 +1223,7 @@
     <string name="list_title_use_light_accent">Use Light Accent</string>
     <string name="list_desc_use_light_accent">Use light accent color in light mode</string>
     <string name="disable_animation_title">Disable Animation</string>
-    <string name="disable_animation_desc">Disable scrolling animation of Iconify</string>
+    <string name="disable_animation_desc">Disable scrolling animation of Reconify</string>
     <string name="custom_battery_title">Custom Battery</string>
     <string name="custom_battery_desc">Enable custom battery style</string>
     <string name="toast_message">Toast Message</string>
@@ -1236,7 +1236,7 @@
     <string name="one_time_reboot_needed">Reboot your device!</string>
     <string name="tap_to_select">Tap on preview to select</string>
     <string name="dont_show_again">Don\'t show again</string>
-    <string name="requires_lsposed_for_a14">To ensure proper functionality, enabling the Iconify module in LSPosed is mandatory for android 14 and above.\n\nAfter that, enable the fixes from: Tweaks &gt; Xposed Menu &gt; Themes &gt; Others.</string>
+    <string name="requires_lsposed_for_a14">To ensure proper functionality, enabling the Reconify module in LSPosed is mandatory for android 14 and above.\n\nAfter that, enable the fixes from: Tweaks &gt; Xposed Menu &gt; Themes &gt; Others.</string>
     <string name="file_picker_desc">Do not select file from Recent</string>
     <string name="btn_dismiss">Dismiss</string>
     <string name="btn_restart_device">Restart Device</string>
@@ -1459,7 +1459,7 @@
     <string name="link_to_custom_color_title">Link to Custom Color</string>
     <string name="link_to_custom_color_desc">Use the color selected in Home screen &gt; More &gt; Statusbar</string>
     <string name="buy_a_coffee">Buy a coffee</string>
-    <string name="developer_intro_desc">Crafting beautiful Android customization experiences. If Iconify brings you joy, a coffee goes a long way! ☕</string>
+    <string name="developer_intro_desc">Crafting beautiful Android customization experiences. If Reconify brings you joy, a coffee goes a long way! ☕</string>
     <string name="lead_developer">Lead Developer</string>
     <string name="pick_a_color">Pick a color</string>
     <string name="section_title_appearance">Appearance</string>

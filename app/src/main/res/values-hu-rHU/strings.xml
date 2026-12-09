@@ -15,10 +15,10 @@
     <string name="onboarding_subtitle_1">Alakítson mindent saját ízlése szerint.</string>
     <string name="onboarding_desc_1">Törje meg a gyári felület monotonitását - igazítson minden technikai részletet saját ízléséhez.</string>
     <string name="onboarding_title_2">Vajon az én készülékem támogatott?</string>
-    <string name="onboarding_subtitle_2">Alkalmazásunk minden Pixel és minden AOSP romot támogat.</string>
-    <string name="onboarding_desc_2">Kompatibilis minden Pixel és AOSP-bázisú rommal, széles körű támogatást biztosítva az Android készülékekhez.</string>
+
+
     <string name="onboarding_title_3">Elkezdhetjük azonnal ?</string>
-    <string name="onboarding_subtitle_3">Itt az ideje, hogy az Iconify belső munkákat végezzen.</string>
+    <string name="onboarding_subtitle_3">Itt az ideje, hogy az Reconify belső munkákat végezzen.</string>
     <string name="onboarding_desc_3">Megkezdje a belső feladatokat, megjelölje a lényeges munkák előkészítését. Készen áll a kezdésre?</string>
     <string name="grant_permission">Engedélyek megadása</string>
     <string name="need_storage_perm_title">Tárhely-hozzáférés szükséges</string>
@@ -42,7 +42,7 @@
     <string name="disclaimer_1_title">Root hozzáférés és környezet</string>
     <string name="disclaimer_1_description">Ez az alkalmazás root jogosultságokat igényel a Magisk, a KernelSU vagy az APatch segítségével a rendszererőforrások módosításához.\nBár az LSPosed opcionális, a legjobb kompatibilitás és a fejlett funkciók támogatása érdekében erősen ajánlott.\nAz alkalmazás kérni fogja a Superuser engedélyeket; ezek nélkül semmilyen módosítás nem hajtható végre a rendszeren.</string>
     <string name="disclaimer_2_title">Rendszerátfedések és módosítások</string>
-    <string name="disclaimer_2_description">Iconify függvények dinamikus futásidejű erőforrás-átfedések (RRO) létrehozásával és közvetlenül a rendszerbe történő beillesztésével.\nEzek a módosítások AOSP-alapú ROM-okhoz készültek, és ütközhetnek az erősen módosított OEM skinekkel (mint például a HyperOS, a Realme UI vagy a OneUI).\nBizonyos rendszerváltozók módosítása a felhasználói felület lefagyását vagy a „Rendszer felhasználói felülete leállt” hibákat okozhat az Android verziójától függően.</string>
+
     <string name="disclaimer_3_title">Bootloop és Recovery kockázatok</string>
     <string name="disclaimer_3_description">A rendszerfájlok módosítása magában hordozza a bootloop kockázatát, ahol az eszköz nem indul el.\nMielőtt folytatná, győződjön meg arról, hogy telepítve van egyéni recovery (például TWRP, OrangeFox).\nMindig tudja, hogy melyik hardverbillentyű-kombinációval indítsa el a készülékét „Biztonságos módban”, amivel vészhelyzet esetén letilthatja az összes modult.</string>
     <string name="disclaimer_4_title">Garancia és felelősség mentesség</string>
@@ -59,7 +59,7 @@
     <string name="searchpreference_no_result">Nincs eredmény</string>
     <string name="recent_searches">Recent searches</string>
     <!-- Home -->
-    <string name="activity_title_home_page">Ikonizáló (Iconify)</string>
+    <string name="activity_title_home_page">Ikonizáló (Reconify)</string>
     <string name="activity_title_icon_pack">Ikoncsomag</string>
     <string name="activity_desc_icon_pack">Lecserélheti a rendszerikonokat</string>
     <string name="activity_title_cellular_icons">Mobiladatt-ikonok</string>
@@ -80,8 +80,8 @@
     <string name="activity_desc_toast_frame">Az értesítések keretének módosítása</string>
     <string name="activity_title_icon_shape">Ikonalak</string>
     <string name="activity_desc_icon_shape">Változtasson az ikonok alakján</string>
-    <string name="iconify_updated_title">Az Iconify most frissült!</string>
-    <string name="iconify_updated_desc">Indítsa újra telefonját, hogy érvénybe lépjenek a legutóbb hozzáadott funkciók és lehetőségek.</string>
+    <string name="reconify_updated_title">Az Reconify most frissült!</string>
+    <string name="reconify_updated_desc">Indítsa újra telefonját, hogy érvénybe lépjenek a legutóbb hozzáadott funkciók és lehetőségek.</string>
     <!-- Home Card View -->
     <string name="home_card_title">Alakítsa Önmagához</string>
     <string name="home_card_subtitle">Engedje szabadjára fantáziáját, alakítsa át</string>
@@ -155,12 +155,12 @@
     <string name="activity_title_experimental">Kisérleti szakasz</string>
     <string name="activity_desc_experimental">Van néhány funkciónk, amit kipróbálhat.</string>
     <string name="settings_disable_everything_title">Letilt mindent</string>
-    <string name="settings_disable_everything_desc">Tiltsa le az összes Iconify fedőréteget, színt és egyéb módosítást.</string>
+    <string name="settings_disable_everything_desc">Tiltsa le az összes Reconify fedőréteget, színt és egyéb módosítást.</string>
     <string name="settings_section_title_about">Rólunk</string>
     <string name="settings_github_repository_title">Github adattár</string>
     <string name="settings_telegram_group_title">Telegram-csoport</string>
     <string name="settings_translate_title">Fordítson Ön is</string>
-    <string name="settings_translate_desc">Segíthetr a saját nyelvére lefordítani az Iconify-t.</string>
+    <string name="settings_translate_desc">Segíthetr a saját nyelvére lefordítani az Reconify-t.</string>
     <string name="settings_credits_title">Stáblista</string>
     <string name="settings_credits_desc">Köszönet azoknak, akik ezt lehetővé tették.</string>
     <!-- Icon Pack -->
@@ -437,9 +437,9 @@
     <string name="enable_expressive_theme_title">A „Kifejező téma” engedélyezése</string>
     <string name="enable_expressive_theme_desc">Engedélyezi a beállítások új \'Kifejező témáját\' Android 15 QPR2+ rendszeren</string>
     <!-- Xposed Menu -->
-    <string name="lsposed_warn">Mielőtt engedélyezné az Iconify-t az LSPosed modulban, nyomjon hosszan az Iconify-ra és klikkeljen az Újra-Optimalizálás-ra. Ezután engedélyezze az Iconify-t, majd indítsa újra a rendszerfelületet. Ez elengedhetetlen a gördülékeny működéshez.</string>
+    <string name="lsposed_warn">Mielőtt engedélyezné az Reconify-t az LSPosed modulban, nyomjon hosszan az Reconify-ra és klikkeljen az Újra-Optimalizálás-ra. Ezután engedélyezze az Reconify-t, majd indítsa újra a rendszerfelületet. Ez elengedhetetlen a gördülékeny működéshez.</string>
     <string name="lsposed_bootloop_warn">Az egyik engedélyezett szolgáltatás nem kompatibilis a ROM-mal. Kérjük, tiltsa le, és indítsa újra a rendszerfelületet.</string>
-    <string name="xposed_only_desc">Ön jelenleg \'Csak Xposed\' módban van. Ehhez az Iconify engedélyezése szükséges az LSPosed alkalmazásban. Győződjön meg arról is, hogy az Iconify modul megjelenik a Magisk managerben. Az összes funkcióhoz való hozzáféréshez törölje az Iconify alkalmazás adatait, és haladjon végig a telepítési folyamaton!</string>
+    <string name="xposed_only_desc">Ön jelenleg \'Csak Xposed\' módban van. Ehhez az Reconify engedélyezése szükséges az LSPosed alkalmazásban. Győződjön meg arról is, hogy az Reconify modul megjelenik a Magisk managerben. Az összes funkcióhoz való hozzáféréshez törölje az Reconify alkalmazás adatait, és haladjon végig a telepítési folyamaton!</string>
     <string name="xposed_module_disabled_title">A modul nincs aktiválva.</string>
     <string name="xposed_module_disabled_desc">A rendszer-szolgáltatás nem fut</string>
     <string name="xposed_module_bootlooped_title">Ez Bootloop-nak tűnik</string>
@@ -1136,7 +1136,7 @@
     <string name="toast_easter_egg_activated">Miért csinálod még mindig?</string>
     <string name="toast_try_again_later">Túl gyakra indítja újra a rendszerfelületet. Kérjük, próbálja újra később.</string>
     <string name="toast_storage_access">A „Hozzáférés az Összes fájlhoz” oldal elindítása</string>
-    <string name="toast_clear_cache">Az Iconify gyorsítótára kiürítve</string>
+    <string name="toast_clear_cache">Az Reconify gyorsítótára kiürítve</string>
     <string name="toast_skipped_installation">A telepítés felfüggesztve. Előfordulhat, hogy egyes funkciók nem működnek megfelelően.</string>
     <string name="toast_import_settings_successfull">A beállítások importálása sikeres volt</string>
     <string name="toast_export_settings_successfull">A beállítások exportálása sikeres volt</string>
@@ -1147,7 +1147,7 @@
     <string name="toast_reboot_and_try_again">Reboot device and try again</string>
     <!-- Push Notification -->
     <string name="new_update_title">Frissítés érhető el</string>
-    <string name="new_update_desc">Az Iconify egy új verziója érhető el</string>
+    <string name="new_update_desc">Az Reconify egy új verziója érhető el</string>
     <string name="update_notification_channel_name">Frissítések</string>
     <string name="update_notification_channel_desc">Ez a csatorna értesít a legújabb frissítésekről.</string>
     <!-- Other Activities -->
@@ -1164,7 +1164,7 @@
     <string name="tile_pitch_black_dark">Sötét</string>
     <string name="tile_pitch_black_amoled">Amoled</string>
     <string name="warning">Figyelmeztetés</string>
-    <string name="iconify_logo">Az Iconify logója</string>
+    <string name="reconify_logo">Az Reconify logója</string>
     <string name="hey_there">Hé mindenki!</string>
     <string name="icon">Ikon</string>
     <string name="section_title_media_player_icons">Médialejátszó-ikonok</string>
@@ -1173,9 +1173,9 @@
     <string name="clock_style_name">Órastílus %d</string>
     <string name="loading_dialog_wait">Kérjük várjon</string>
     <string name="rebooting_desc">5 másodpercen belül újraindul</string>
-    <string name="iconify_clipboard_label_version">Iconify-verzió</string>
-    <string name="iconify_clipboard_label_version_name">Verziónév:</string>
-    <string name="iconify_clipboard_label_version_code">Verziókód:</string>
+    <string name="reconify_clipboard_label_version">Reconify-verzió</string>
+    <string name="reconify_clipboard_label_version_name">Verziónév:</string>
+    <string name="reconify_clipboard_label_version_code">Verziókód:</string>
     <string name="info_version_title">Verzió</string>
     <string name="info_github_title">GitHub</string>
     <string name="info_github_desc">Nézze meg a Github adattárban.</string>
@@ -1223,7 +1223,7 @@
     <string name="list_title_use_light_accent">Világos kiemelés használata</string>
     <string name="list_desc_use_light_accent">Világos módban világos kiemelőszínt használjon</string>
     <string name="disable_animation_title">Animáció-tiltás</string>
-    <string name="disable_animation_desc">Az Iconify görgető animációjának letiltása</string>
+    <string name="disable_animation_desc">Az Reconify görgető animációjának letiltása</string>
     <string name="custom_battery_title">Egyéni akkumulátor</string>
     <string name="custom_battery_desc">Bekapcsolhat egy egyedi akkustílust</string>
     <string name="toast_message">Toast-üzenet</string>
@@ -1236,7 +1236,7 @@
     <string name="one_time_reboot_needed">Indítsa újra a készüléket!</string>
     <string name="tap_to_select">A kiválasztáshoz érintse meg az előképet</string>
     <string name="dont_show_again">Ez ne jelenjen meg újra</string>
-    <string name="requires_lsposed_for_a14">A megfelelő működés érdekében az Iconify modul engedélyezése kötelező az LSPosedben Android 14 és újabb verziók esetén.\n\nEzt követően engedélyezze a javításokat innen: Trükkök &gt; Xposed-menü &gt; Témák &gt; Egyebek</string>
+    <string name="requires_lsposed_for_a14">A megfelelő működés érdekében az Reconify modul engedélyezése kötelező az LSPosedben Android 14 és újabb verziók esetén.\n\nEzt követően engedélyezze a javításokat innen: Trükkök &gt; Xposed-menü &gt; Témák &gt; Egyebek</string>
     <string name="file_picker_desc">Ne válasszon fájlt az Előzményekből</string>
     <string name="btn_dismiss">Elvetés</string>
     <string name="btn_restart_device">A készülék újraindítása</string>
@@ -1459,7 +1459,7 @@
     <string name="link_to_custom_color_title">Link to Custom Color</string>
     <string name="link_to_custom_color_desc">Use the color selected in Home screen &gt; More &gt; Statusbar</string>
     <string name="buy_a_coffee">Buy a coffee</string>
-    <string name="developer_intro_desc">Crafting beautiful Android customization experiences. If Iconify brings you joy, a coffee goes a long way! ☕</string>
+    <string name="developer_intro_desc">Crafting beautiful Android customization experiences. If Reconify brings you joy, a coffee goes a long way! ☕</string>
     <string name="lead_developer">Lead Developer</string>
     <string name="pick_a_color">Pick a color</string>
     <string name="section_title_appearance">Appearance</string>

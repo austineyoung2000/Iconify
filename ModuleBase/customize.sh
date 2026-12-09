@@ -1,4 +1,4 @@
-BASEPKGNAME="com.drdisagree.iconify"
+BASEPKGNAME="com.drdisagree.reconify"
 PKGNAME="$BASEPKGNAME.debug"
 LSPDDBPATH="/data/adb/lspd/config/modules_config.db"
 MAGISKDBPATH="/data/adb/magisk.db"
@@ -15,8 +15,8 @@ checkAndroidVersion() {
 
 prepareAPK() {
   ui_print '- Unzipping APK...'
-	unzip $ZIPFILE 'Iconify.apk' -d $TMPDIR/ > /dev/null
-	APKPATH="$TMPDIR/Iconify.apk"
+	unzip $ZIPFILE 'Reconify.apk' -d $TMPDIR/ > /dev/null
+	APKPATH="$TMPDIR/Reconify.apk"
 }
 
 prepareSQL() {
@@ -26,14 +26,14 @@ prepareSQL() {
 }
 
 installAPK() {
-  ui_print "- Installing Iconify.apk..."
+  ui_print "- Installing Reconify..."
 
   if pm install "$APKPATH" > /dev/null 2>&1; then
     ui_print "- Installation successful."
   else
     if pm list packages | grep -q "$PKGNAME"; then
       ui_print "! Version code / signature mismatch."
-      abort "! Uninstall existing Iconify app and flash the module again."
+      abort "! Uninstall existing Reconify app and flash the module again."
     else
       ui_print "! Installation failed."
       abort "! Please unzip and install the APK manually."
@@ -44,7 +44,7 @@ installAPK() {
 launchApp() {
   sleep 1
   if pm list packages | grep -q "$PKGNAME"; then
-    ui_print "- Launching Iconify..."
+    ui_print "- Launching Reconify..."
     am start -n $PKGNAME/$BASEPKGNAME.app.MainActivity
   fi
 }

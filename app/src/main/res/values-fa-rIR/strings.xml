@@ -15,8 +15,8 @@
     <string name="onboarding_subtitle_1">بیایید همه چیز را به دلخواه خود سفارشی کنیم.</string>
     <string name="onboarding_desc_1">یکنواختی رابط کاربری پیشفرض را کنار بگذارید – تمام جزئیات فناوری را شخصی سازی کنید تا با سبک و ترجیحات شما مطابقت داشته باشند.</string>
     <string name="onboarding_title_2">دستگاه من پشتیبانی میشه؟</string>
-    <string name="onboarding_subtitle_2">آیکونیفای از تمام پیکسل ها و رام های بر پایه اندروید متن باز(AOSP) پشتیبانی میکند.</string>
-    <string name="onboarding_desc_2">سازگار با تمام رام های مبتنی بر پیکسل و AOSP، اطمینان از پشتیبانی گسترده از دستگاه های اندرویدی.</string>
+
+
     <string name="onboarding_title_3">اکنون شروع کنیم؟</string>
     <string name="onboarding_subtitle_3">اکنون زمان آن است که آیکونیفای یک سری کار های داخلی انجام دهد.</string>
     <string name="onboarding_desc_3">شروع وظایف داخلی، علامت گذاری شروع کار ضروری. آماده آغاز هستید؟</string>
@@ -42,7 +42,7 @@
     <string name="disclaimer_1_title">Root Access &amp; Environment</string>
     <string name="disclaimer_1_description">This application requires Root privileges via Magisk, KernelSU, or APatch to modify system resources.\nWhile LSPosed is optional, it is highly recommended for the best compatibility and advanced feature support.\nThe app will prompt for Superuser permissions; without them, no changes can be applied to your system.</string>
     <string name="disclaimer_2_title">System Overlays &amp; Modifications</string>
-    <string name="disclaimer_2_description">Iconify functions by generating and injecting dynamic Runtime Resource Overlays (RRO) directly into your system.\nThese modifications are designed for AOSP-based ROMs and may conflict with heavily modified OEM skins (like HyperOS, Realme UI or OneUI).\nChanging certain system values may cause UI freezes or \"System UI has stopped\" errors depending on your specific Android version.</string>
+
     <string name="disclaimer_3_title">Risk of Bootloop &amp; Recovery</string>
     <string name="disclaimer_3_description">Modifying system files carries an inherent risk of causing a bootloop where the device fails to start.\nBefore proceeding, ensure you have a custom recovery (like TWRP, OrangeFox) installed.\nAlways know the hardware key combination for your device to boot into \"Safe Mode,\" which can disable all modules in an emergency.</string>
     <string name="disclaimer_4_title">No Warranty &amp; Liability</string>
@@ -80,8 +80,8 @@
     <string name="activity_desc_toast_frame">تغییر سبک اعلان های محاوره ای</string>
     <string name="activity_title_icon_shape">حالت نماد</string>
     <string name="activity_desc_icon_shape">تغییر شکل نماد های سامانه</string>
-    <string name="iconify_updated_title">برنامه آیکونیفای آپدیت شد!</string>
-    <string name="iconify_updated_desc">برای استفاده از گزینه‌های جدید اضافه شده به برنامه ابتدا دستگاه خود را ریستارت کنید.</string>
+    <string name="reconify_updated_title">برنامه آیکونیفای آپدیت شد!</string>
+    <string name="reconify_updated_desc">برای استفاده از گزینه‌های جدید اضافه شده به برنامه ابتدا دستگاه خود را ریستارت کنید.</string>
     <!-- Home Card View -->
     <string name="home_card_title">هر طور میخوای طراحیش کن</string>
     <string name="home_card_subtitle">تخیل تان را رها کنید، آن را از آن خود کنید</string>
@@ -159,8 +159,8 @@
     <string name="settings_section_title_about">درباره</string>
     <string name="settings_github_repository_title">منبع GitHub</string>
     <string name="settings_telegram_group_title">گروه تلگرام</string>
-    <string name="settings_translate_title">ترجمه Iconify</string>
-    <string name="settings_translate_desc">به ترجمه Iconify به زبانتان کمک کنید.</string>
+    <string name="settings_translate_title">ترجمه Reconify</string>
+    <string name="settings_translate_desc">به ترجمه Reconify به زبانتان کمک کنید.</string>
     <string name="settings_credits_title">دست‌اندرکاران</string>
     <string name="settings_credits_desc">قدردانی از کسانی که این امکان را فراهم کردند.</string>
     <!-- Icon Pack -->
@@ -437,9 +437,9 @@
     <string name="enable_expressive_theme_title">فعال کردن قالب رسا</string>
     <string name="enable_expressive_theme_desc">فعال کردن تنظیمات جدید پوسته رسا در اندروید ۱۵ QPR2+</string>
     <!-- Xposed Menu -->
-    <string name="lsposed_warn">قبل از فعال کردن Iconify از ماژول های LSPosed، روی Iconify طولانی فشار دهید و روی بهینه‌سازی دوباره کلیک کنید. پس از آن Iconify را فعال کرده و رابط سیستم خود را مجددا راه‌اندازی کنید. این برای یک تجربه روان تر لازم است.</string>
+    <string name="lsposed_warn">قبل از فعال کردن Reconify از ماژول های LSPosed، روی Reconify طولانی فشار دهید و روی بهینه‌سازی دوباره کلیک کنید. پس از آن Reconify را فعال کرده و رابط سیستم خود را مجددا راه‌اندازی کنید. این برای یک تجربه روان تر لازم است.</string>
     <string name="lsposed_bootloop_warn">یکی از ویژگی‌هایی که فعال کرده‌اید با رام شما سازگار نیست. لطفاً آن را غیرفعال کنید و رابط سیستم خود را مجدداً راه‌اندازی کنید.</string>
-    <string name="xposed_only_desc">شما در حال حاضر در حالت Xposed Only هستید. برای این کار باید iconify در برنامه LSPosed فعال شود. همچنین مطمئن شوید که ماژول Iconify در Magisk manager نشان داده شده است. برای دسترسی به تمام ویژگی ها، داده های برنامه iconify را پاک کنید و مراحل نصب را طی کنید!</string>
+    <string name="xposed_only_desc">شما در حال حاضر در حالت Xposed Only هستید. برای این کار باید reconify در برنامه LSPosed فعال شود. همچنین مطمئن شوید که ماژول Reconify در Magisk manager نشان داده شده است. برای دسترسی به تمام ویژگی ها، داده های برنامه reconify را پاک کنید و مراحل نصب را طی کنید!</string>
     <string name="xposed_module_disabled_title">ماژول فعال نیست</string>
     <string name="xposed_module_disabled_desc">سرویس سیستم اجرا نمی‌شود</string>
     <string name="xposed_module_bootlooped_title">بوت‌لوپ شناسایی شد</string>
@@ -1136,7 +1136,7 @@
     <string name="toast_easter_egg_activated">چرا هنوز این کار را می کنی؟</string>
     <string name="toast_try_again_later">شما به طور مکرر رابط‌سیستم را مجدداً راه‌اندازی کرده‌اید. لطفاً بعداً دوباره امتحان کنید.</string>
     <string name="toast_storage_access">راه‌اندازی صفحه «دسترسی به همه فایل‌ها»</string>
-    <string name="toast_clear_cache">کش Iconify پاک شد</string>
+    <string name="toast_clear_cache">کش Reconify پاک شد</string>
     <string name="toast_skipped_installation">نصب انجام نشد. برخی از ویژگی ها ممکن است به درستی کار نکنند.</string>
     <string name="toast_import_settings_successfull">بازگرداندن تنظیمات با موفقیت انجام شد</string>
     <string name="toast_export_settings_successfull">صادرات تنظیمات با موفقیت انجام شد</string>
@@ -1147,7 +1147,7 @@
     <string name="toast_reboot_and_try_again">Reboot device and try again</string>
     <!-- Push Notification -->
     <string name="new_update_title">به‌روزرسانی موجود است</string>
-    <string name="new_update_desc">نسخه جدید Iconify در دسترس است.</string>
+    <string name="new_update_desc">نسخه جدید Reconify در دسترس است.</string>
     <string name="update_notification_channel_name">به‌روزرسانی‌ها</string>
     <string name="update_notification_channel_desc">این کانال اطلاع رسانی در مورد آخرین به روز رسانی ها را نشان می دهد.</string>
     <!-- Other Activities -->
@@ -1164,7 +1164,7 @@
     <string name="tile_pitch_black_dark">تاریک</string>
     <string name="tile_pitch_black_amoled">آمولد</string>
     <string name="warning">هشدار</string>
-    <string name="iconify_logo">لوگو Iconify</string>
+    <string name="reconify_logo">لوگو Reconify</string>
     <string name="hey_there">توجه!</string>
     <string name="icon">آيکون</string>
     <string name="section_title_media_player_icons">آیکون‌های مدیا پلیر</string>
@@ -1173,9 +1173,9 @@
     <string name="clock_style_name">سبک ساعت %d</string>
     <string name="loading_dialog_wait">لطفا صبر کنید</string>
     <string name="rebooting_desc">5 ثانیه دیگر دستگاه ریستارت می‌شود</string>
-    <string name="iconify_clipboard_label_version">نسخه آیکونیفای</string>
-    <string name="iconify_clipboard_label_version_name">نام نسخه:</string>
-    <string name="iconify_clipboard_label_version_code">کد نسخه:</string>
+    <string name="reconify_clipboard_label_version">نسخه آیکونیفای</string>
+    <string name="reconify_clipboard_label_version_name">نام نسخه:</string>
+    <string name="reconify_clipboard_label_version_code">کد نسخه:</string>
     <string name="info_version_title">نسخه برنامه</string>
     <string name="info_github_title">صفحه گیت‌هاب</string>
     <string name="info_github_desc">به صفحه گیت‌هاب آیکونیفای سر بزنید.</string>
@@ -1223,7 +1223,7 @@
     <string name="list_title_use_light_accent">از لهجه روشن استفاده کنید</string>
     <string name="list_desc_use_light_accent">از لهجه روشن در حالت روشن استفاده کنید</string>
     <string name="disable_animation_title">غیرفعال کردن انیمیشن</string>
-    <string name="disable_animation_desc">غیرفعال کردن انیمیشن پیمایش Iconify</string>
+    <string name="disable_animation_desc">غیرفعال کردن انیمیشن پیمایش Reconify</string>
     <string name="custom_battery_title">باتری سفارشی</string>
     <string name="custom_battery_desc">فعال کردن سبک باتری سفارشی</string>
     <string name="toast_message">پیام محاوره‌ای</string>
@@ -1236,7 +1236,7 @@
     <string name="one_time_reboot_needed">دستگاه خود را راه‌اندازی مجدد کنید!</string>
     <string name="tap_to_select">برای انتخاب بر روی پیش نمایش ضربه بزنید</string>
     <string name="dont_show_again">دیگر نمایش نده</string>
-    <string name="requires_lsposed_for_a14">برای اطمینان از عملکرد مناسب، فعال کردن ماژول Iconify در LSPosed برای اندروید 14 و بالاتر اجباری است.\n\nپس از آن، اصلاحات را فعال کنید: ترفندها &gt; منوی Xposed &gt; تم ها &gt; بقیه.</string>
+    <string name="requires_lsposed_for_a14">برای اطمینان از عملکرد مناسب، فعال کردن ماژول Reconify در LSPosed برای اندروید 14 و بالاتر اجباری است.\n\nپس از آن، اصلاحات را فعال کنید: ترفندها &gt; منوی Xposed &gt; تم ها &gt; بقیه.</string>
     <string name="file_picker_desc">فایل را از اخیرا انتخاب نکنید</string>
     <string name="btn_dismiss">رد کردن</string>
     <string name="btn_restart_device">راه‌اندازی مجدد</string>
@@ -1459,7 +1459,7 @@
     <string name="link_to_custom_color_title">Link to Custom Color</string>
     <string name="link_to_custom_color_desc">Use the color selected in Home screen &gt; More &gt; Statusbar</string>
     <string name="buy_a_coffee">Buy a coffee</string>
-    <string name="developer_intro_desc">Crafting beautiful Android customization experiences. If Iconify brings you joy, a coffee goes a long way! ☕</string>
+    <string name="developer_intro_desc">Crafting beautiful Android customization experiences. If Reconify brings you joy, a coffee goes a long way! ☕</string>
     <string name="lead_developer">Lead Developer</string>
     <string name="pick_a_color">Pick a color</string>
     <string name="section_title_appearance">Appearance</string>

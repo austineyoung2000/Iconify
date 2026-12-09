@@ -18,7 +18,7 @@
     <uses-permission
         android:name="android.permission.ACCESS_BACKGROUND_LOCATION"
         tools:ignore="BackgroundLocationPolicy" />
-    <uses-permission android:name="com.drdisagree.iconify.READ_WEATHER" />
+    <uses-permission android:name="com.drdisagree.reconify.READ_WEATHER" />
 
     <queries>
         <package android:name="com.drdisagree.colorblendr" />
@@ -28,7 +28,7 @@
     </queries>
 
     <application
-        android:name=".app.Iconify"
+        android:name=".app.Reconify"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -37,7 +37,7 @@
         android:localeConfig="@xml/locales_config"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Iconify.SplashScreen">
+        android:theme="@style/Theme.Reconify.SplashScreen">
         <activity
             android:name=".app.MainActivity"
             android:exported="true"
@@ -119,7 +119,7 @@
         <!-- Weather Content Provider -->
         <provider
             android:name=".core.utils.weather.WeatherContentProvider"
-            android:authorities="com.drdisagree.iconify.weatherprovider"
+            android:authorities="com.drdisagree.reconify.weatherprovider"
             android:exported="true"
             tools:ignore="ExportedContentProvider" />
 

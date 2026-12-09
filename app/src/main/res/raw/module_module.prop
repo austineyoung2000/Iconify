@@ -1,6 +1,6 @@
-id=Iconify
-name=Iconify
+id=Reconify
+name=Reconify
 version={{VERSION_NAME}}
 versionCode={{VERSION_CODE}}
 author=DrDisagree
-description=Systemless module for Iconify. {{APP_MOTO}}.
+description=Systemless module for Reconify. {{APP_MOTO}}.

@@ -15,10 +15,10 @@
     <string name="onboarding_subtitle_1">讓我們按照自己的喜好來自定一切吧。</string>
     <string name="onboarding_desc_1">甩開單調的原生介面吧－依照你的風格和偏好，客製化各種細節</string>
     <string name="onboarding_title_2">我的裝置支援嗎？</string>
-    <string name="onboarding_subtitle_2">Iconify 支援所有 Pixel 和以 AOSP 為基礎的 ROM。</string>
-    <string name="onboarding_desc_2">與所有 Pixel 和以 AOSP 為基礎的 ROM 相容，確保廣泛的 Android 裝置支援。</string>
+
+
     <string name="onboarding_title_3">我們可以開始了嗎？</string>
-    <string name="onboarding_subtitle_3">是時候讓 Iconify 進行一些內部工作。</string>
+    <string name="onboarding_subtitle_3">是時候讓 Reconify 進行一些內部工作。</string>
     <string name="onboarding_desc_3">需要進行一些內部工作來初始化。要開始了嗎？</string>
     <string name="grant_permission">Grant Permission</string>
     <string name="need_storage_perm_title">需要存取儲存空間的權利</string>
@@ -42,7 +42,7 @@
     <string name="disclaimer_1_title">Root Access &amp; Environment</string>
     <string name="disclaimer_1_description">This application requires Root privileges via Magisk, KernelSU, or APatch to modify system resources.\nWhile LSPosed is optional, it is highly recommended for the best compatibility and advanced feature support.\nThe app will prompt for Superuser permissions; without them, no changes can be applied to your system.</string>
     <string name="disclaimer_2_title">System Overlays &amp; Modifications</string>
-    <string name="disclaimer_2_description">Iconify functions by generating and injecting dynamic Runtime Resource Overlays (RRO) directly into your system.\nThese modifications are designed for AOSP-based ROMs and may conflict with heavily modified OEM skins (like HyperOS, Realme UI or OneUI).\nChanging certain system values may cause UI freezes or \"System UI has stopped\" errors depending on your specific Android version.</string>
+
     <string name="disclaimer_3_title">Risk of Bootloop &amp; Recovery</string>
     <string name="disclaimer_3_description">Modifying system files carries an inherent risk of causing a bootloop where the device fails to start.\nBefore proceeding, ensure you have a custom recovery (like TWRP, OrangeFox) installed.\nAlways know the hardware key combination for your device to boot into \"Safe Mode,\" which can disable all modules in an emergency.</string>
     <string name="disclaimer_4_title">No Warranty &amp; Liability</string>
@@ -59,7 +59,7 @@
     <string name="searchpreference_no_result">沒有結果</string>
     <string name="recent_searches">Recent searches</string>
     <!-- Home -->
-    <string name="activity_title_home_page">Iconify</string>
+    <string name="activity_title_home_page">Reconify</string>
     <string name="activity_title_icon_pack">圖示套件</string>
     <string name="activity_desc_icon_pack">更換系統的圖示套件</string>
     <string name="activity_title_cellular_icons">流動數據圖標</string>
@@ -80,8 +80,8 @@
     <string name="activity_desc_toast_frame">自訂 toast 通知框風格</string>
     <string name="activity_title_icon_shape">圖示形狀</string>
     <string name="activity_desc_icon_shape">自訂系統圖示形狀</string>
-    <string name="iconify_updated_title">Iconify 剛剛更新完畢！</string>
-    <string name="iconify_updated_desc">重新啟動裝置來獲得最新加入的功能和選項。</string>
+    <string name="reconify_updated_title">Reconify 剛剛更新完畢！</string>
+    <string name="reconify_updated_desc">重新啟動裝置來獲得最新加入的功能和選項。</string>
     <!-- Home Card View -->
     <string name="home_card_title">按照自己的方式設計</string>
     <string name="home_card_subtitle">解放想像力，DIY 自己的風格</string>
@@ -155,12 +155,12 @@
     <string name="activity_title_experimental">實驗性</string>
     <string name="activity_desc_experimental">嘗試實驗性功能。</string>
     <string name="settings_disable_everything_title">禁用所有功能</string>
-    <string name="settings_disable_everything_desc">禁用Iconify的所有應用覆蓋、顔色和雜項更改。</string>
+    <string name="settings_disable_everything_desc">禁用Reconify的所有應用覆蓋、顔色和雜項更改。</string>
     <string name="settings_section_title_about">關於</string>
     <string name="settings_github_repository_title">Github存儲庫</string>
     <string name="settings_telegram_group_title">Telegram群組</string>
-    <string name="settings_translate_title">翻譯Iconify</string>
-    <string name="settings_translate_desc">協助將Iconify翻譯至你的語言。</string>
+    <string name="settings_translate_title">翻譯Reconify</string>
+    <string name="settings_translate_desc">協助將Reconify翻譯至你的語言。</string>
     <string name="settings_credits_title">鳴謝</string>
     <string name="settings_credits_desc">感謝那些使這一切成爲可能的人。</string>
     <!-- Icon Pack -->
@@ -437,9 +437,9 @@
     <string name="enable_expressive_theme_title">Enable Expressive Theme</string>
     <string name="enable_expressive_theme_desc">Enable the new settings expressive theme on Android 15 QPR2+</string>
     <!-- Xposed Menu -->
-    <string name="lsposed_warn">在從 LSPosed 模組啟用 Iconify 之前，長按 Iconify 並按一下重新優化。之後，啟用 Iconify 並重新啟動 SystemUI。這對於更流暢的體驗是必要的。</string>
+    <string name="lsposed_warn">在從 LSPosed 模組啟用 Reconify 之前，長按 Reconify 並按一下重新優化。之後，啟用 Reconify 並重新啟動 SystemUI。這對於更流暢的體驗是必要的。</string>
     <string name="lsposed_bootloop_warn">One of the features you enabled is not compatible with your ROM. Please disable it and restart your SystemUI.</string>
-    <string name="xposed_only_desc">您當前處於「僅 Xposed」 模式。這需要在 LSPosed 應用中啟用 iconify。還要確保 Iconify 模組顯示在 Magisk 管理器中。要訪問所有功能，請清除iconify應用程式的數據並完成安裝過程！</string>
+    <string name="xposed_only_desc">您當前處於「僅 Xposed」 模式。這需要在 LSPosed 應用中啟用 reconify。還要確保 Reconify 模組顯示在 Magisk 管理器中。要訪問所有功能，請清除reconify應用程式的數據並完成安裝過程！</string>
     <string name="xposed_module_disabled_title">模組未激活</string>
     <string name="xposed_module_disabled_desc">系統服務未運行</string>
     <string name="xposed_module_bootlooped_title">Bootloop Detected</string>
@@ -1136,7 +1136,7 @@
     <string name="toast_easter_egg_activated">你爲什麽還在這樣做？</string>
     <string name="toast_try_again_later">你重新啓動SystemUI很多次了。請稍後再試。</string>
     <string name="toast_storage_access">啓動“所有檔案访问權限”頁面</string>
-    <string name="toast_clear_cache">Iconify 緩存已清理</string>
+    <string name="toast_clear_cache">Reconify 緩存已清理</string>
     <string name="toast_skipped_installation">安裝已略過。有些功能可能無法正常運行。</string>
     <string name="toast_import_settings_successfull">成功匯入設定</string>
     <string name="toast_export_settings_successfull">成功匯出設定</string>
@@ -1147,7 +1147,7 @@
     <string name="toast_reboot_and_try_again">Reboot device and try again</string>
     <!-- Push Notification -->
     <string name="new_update_title">更新可用</string>
-    <string name="new_update_desc">Iconify 的新版本已經推出。</string>
+    <string name="new_update_desc">Reconify 的新版本已經推出。</string>
     <string name="update_notification_channel_name">更新</string>
     <string name="update_notification_channel_desc">這個頻道顯示有關最新更改的通知。</string>
     <!-- Other Activities -->
@@ -1164,7 +1164,7 @@
     <string name="tile_pitch_black_dark">深色</string>
     <string name="tile_pitch_black_amoled">Amoled</string>
     <string name="warning">警告</string>
-    <string name="iconify_logo">Iconify 圖示</string>
+    <string name="reconify_logo">Reconify 圖示</string>
     <string name="hey_there">嘿 你好！</string>
     <string name="icon">圖示</string>
     <string name="section_title_media_player_icons">媒體播放機圖示</string>
@@ -1173,9 +1173,9 @@
     <string name="clock_style_name">Clock Style %d</string>
     <string name="loading_dialog_wait">請稍後</string>
     <string name="rebooting_desc">5秒内重新啓動</string>
-    <string name="iconify_clipboard_label_version">Iconify 版本</string>
-    <string name="iconify_clipboard_label_version_name">版本名：</string>
-    <string name="iconify_clipboard_label_version_code">版本代碼：</string>
+    <string name="reconify_clipboard_label_version">Reconify 版本</string>
+    <string name="reconify_clipboard_label_version_name">版本名：</string>
+    <string name="reconify_clipboard_label_version_code">版本代碼：</string>
     <string name="info_version_title">版本</string>
     <string name="info_github_title">GitHub</string>
     <string name="info_github_desc">查看 Github 存儲庫。</string>
@@ -1223,7 +1223,7 @@
     <string name="list_title_use_light_accent">使用淺色强調色</string>
     <string name="list_desc_use_light_accent">在淺色模式下使用淺色强調色</string>
     <string name="disable_animation_title">禁用動畫</string>
-    <string name="disable_animation_desc">禁用 Iconify 的滾動動畫</string>
+    <string name="disable_animation_desc">禁用 Reconify 的滾動動畫</string>
     <string name="custom_battery_title">定制電池</string>
     <string name="custom_battery_desc">啓用自訂電池樣式</string>
     <string name="toast_message">Toast 資訊</string>
@@ -1236,7 +1236,7 @@
     <string name="one_time_reboot_needed">重新啓動的你裝置！</string>
     <string name="tap_to_select">點按預覽進行選取</string>
     <string name="dont_show_again">不要再次顯示</string>
-    <string name="requires_lsposed_for_a14">To ensure proper functionality, enabling the Iconify module in LSPosed is mandatory for android 14 and above.\n\nAfter that, enable the fixes from: Tweaks &gt; Xposed Menu &gt; Themes &gt; Others.</string>
+    <string name="requires_lsposed_for_a14">To ensure proper functionality, enabling the Reconify module in LSPosed is mandatory for android 14 and above.\n\nAfter that, enable the fixes from: Tweaks &gt; Xposed Menu &gt; Themes &gt; Others.</string>
     <string name="file_picker_desc">Do not select file from Recent</string>
     <string name="btn_dismiss">Dismiss</string>
     <string name="btn_restart_device">Restart Device</string>
@@ -1459,7 +1459,7 @@
     <string name="link_to_custom_color_title">Link to Custom Color</string>
     <string name="link_to_custom_color_desc">Use the color selected in Home screen &gt; More &gt; Statusbar</string>
     <string name="buy_a_coffee">Buy a coffee</string>
-    <string name="developer_intro_desc">Crafting beautiful Android customization experiences. If Iconify brings you joy, a coffee goes a long way! ☕</string>
+    <string name="developer_intro_desc">Crafting beautiful Android customization experiences. If Reconify brings you joy, a coffee goes a long way! ☕</string>
     <string name="lead_developer">Lead Developer</string>
     <string name="pick_a_color">Pick a color</string>
     <string name="section_title_appearance">Appearance</string>

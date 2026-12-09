@@ -74,12 +74,12 @@ jobs:
             echo "::error::Set the ICONIFY_REDMAGIC_KEYSTORE repository secret before building Redmagic."
             exit 1
           fi
-          printf '%s' "$REDMAGIC_KEYSTORE" | base64 --decode > "$RUNNER_TEMP/iconify-redmagic.jks"
-          chmod 600 "$RUNNER_TEMP/iconify-redmagic.jks"
-          keytool -list -v -keystore "$RUNNER_TEMP/iconify-redmagic.jks" -storepass android -alias androiddebugkey |
+          printf '%s' "$REDMAGIC_KEYSTORE" | base64 --decode > "$RUNNER_TEMP/reconify-redmagic.jks"
+          chmod 600 "$RUNNER_TEMP/reconify-redmagic.jks"
+          keytool -list -v -keystore "$RUNNER_TEMP/reconify-redmagic.jks" -storepass android -alias androiddebugkey |
             grep -F 'C9:5F:11:1F:E1:6E:D4:EB:9C:13:5C:62:F2:E8:A5:5F:C5:E5:49:4A:F0:92:6D:DB:FE:6B:E8:D2:93:78:BD:3E' >/dev/null
           {
-            printf 'storeFile=%s\n' "$RUNNER_TEMP/iconify-redmagic.jks"
+            printf 'storeFile=%s\n' "$RUNNER_TEMP/reconify-redmagic.jks"
             printf 'storePassword=android\nkeyAlias=androiddebugkey\nkeyPassword=android\n'
           } > keystore.properties
 
@@ -106,7 +106,7 @@ jobs:
       - name: Upload Debug APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: "Iconify Debug v${{ env.VERSION_NAME }} Dev (#${{ github.run_number }})"
+          name: "Reconify Debug v${{ env.VERSION_NAME }} Dev (#${{ github.run_number }})"
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
@@ -147,13 +147,13 @@ jobs:
         run: |
           set -e
 
-          ZIP_NAME="Iconify A16 v${{ env.VERSION_NAME }} Dev (#${{ github.run_number }}).zip"
+          ZIP_NAME="Reconify A16 v${{ env.VERSION_NAME }} Dev (#${{ github.run_number }}).zip"
           RELEASE_DIR="releases"
           APK_DIR="app/build/outputs/apk/debug"
 
           mkdir -p "$RELEASE_DIR/temp"
 
-          cp "$APK_DIR"/*.apk "$RELEASE_DIR/temp/Iconify.apk"
+          cp "$APK_DIR"/*.apk "$RELEASE_DIR/temp/Reconify.apk"
           cp -r ModuleBase/* "$RELEASE_DIR/temp/"
 
           cd "$RELEASE_DIR/temp"
@@ -170,7 +170,7 @@ jobs:
             -F chat_id=${{ secrets.TG_CHAT_ID }} \
             -F message_thread_id=${{ secrets.TG_CHAT_THREAD_ID }} \
             -F media='[
-              {"type":"document","media":"attach://file","caption":"#Iconify: ${{ env.COMMIT_MESSAGE_HEADER }}"}
+              {"type":"document","media":"attach://file","caption":"#Reconify: ${{ env.COMMIT_MESSAGE_HEADER }}"}
             ]' \
-            -F file="@releases/Iconify A16 v${{ env.VERSION_NAME }} Dev (#${{ github.run_number }}).zip" \
+            -F file="@releases/Reconify A16 v${{ env.VERSION_NAME }} Dev (#${{ github.run_number }}).zip" \
             -F disable_notification=true || exit 1

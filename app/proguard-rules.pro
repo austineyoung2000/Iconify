@@ -25,24 +25,24 @@
 }
 
 # Activity and Fragment names
--keep class com.drdisagree.iconify.ui.activities.**
--keep class com.drdisagree.iconify.ui.fragments.**
+-keep class com.drdisagree.reconify.ui.activities.**
+-keep class com.drdisagree.reconify.ui.fragments.**
 
 # Xposed framework stubs
 -keep class de.robv.android.xposed.** { *; }
 
 # Xposed entry points (called directly by the framework)
--keep class com.drdisagree.iconify.xposed.InitHook {
+-keep class com.drdisagree.reconify.xposed.InitHook {
     public <init>();
 }
 -keep class * implements de.robv.android.xposed.IXposedHookLoadPackage
 -keep class * implements de.robv.android.xposed.IXposedHookInitPackageResources
 
 # Optimize method bodies, preserve Xposed lifecycle signatures
--keepclassmembers class * extends com.drdisagree.iconify.xposed.ModPack {
+-keepclassmembers class * extends com.drdisagree.reconify.xposed.ModPack {
     public <init>(android.content.Context);
 }
--keepclassmembers,allowoptimization,allowobfuscation class com.drdisagree.iconify.xposed.** {
+-keepclassmembers,allowoptimization,allowobfuscation class com.drdisagree.reconify.xposed.** {
     public <init>();
     public <init>(android.content.Context);
     public void initZygote(de.robv.android.xposed.IXposedHookZygoteInit$StartupParam);
@@ -60,8 +60,8 @@
 }
 
 # XPrefs: name and public API must be stable for cross-process access
--keepnames class com.drdisagree.iconify.xposed.utils.XPrefs
--keepclassmembers,allowoptimization,allowobfuscation class com.drdisagree.iconify.xposed.utils.XPrefs {
+-keepnames class com.drdisagree.reconify.xposed.utils.XPrefs
+-keepclassmembers,allowoptimization,allowobfuscation class com.drdisagree.reconify.xposed.utils.XPrefs {
     public *;
 }
 
@@ -78,27 +78,27 @@
 -keep class com.google.mlkit.vision.segmentation.subject.internal.** { *; }
 
 # Weather
--keepnames class com.drdisagree.iconify.utils.weather.**
--keep class com.drdisagree.iconify.utils.weather.** { *; }
+-keepnames class com.drdisagree.reconify.utils.weather.**
+-keep class com.drdisagree.reconify.utils.weather.** { *; }
 
 # Obfuscation
 -repackageclasses
 -allowaccessmodification
 
 # Root Service
--keep class com.drdisagree.iconify.services.providers.RootProviderProxy { *; }
--keep class com.drdisagree.iconify.services.providers.IRootProviderProxy { *; }
+-keep class com.drdisagree.reconify.services.providers.RootProviderProxy { *; }
+-keep class com.drdisagree.reconify.services.providers.IRootProviderProxy { *; }
 
 # AIDL Classes (scoped to your package to avoid matching SDK interfaces)
--keep interface com.drdisagree.iconify.**.I* { *; }
--keep class com.drdisagree.iconify.**.I*$Stub { *; }
--keep class com.drdisagree.iconify.**.I*$Stub$Proxy { *; }
+-keep interface com.drdisagree.reconify.**.I* { *; }
+-keep class com.drdisagree.reconify.**.I*$Stub { *; }
+-keep class com.drdisagree.reconify.**.I*$Stub$Proxy { *; }
 
 # Keep all drawable resources
 -keep class androidx.compose.ui.res.** { *; }
 -keepclassmembers class **.R$drawable { <fields>; }
 
 # Preference keys
--keepclassmembers enum com.drdisagree.iconify.data.keys.** {
+-keepclassmembers enum com.drdisagree.reconify.data.keys.** {
     <fields>;
 }

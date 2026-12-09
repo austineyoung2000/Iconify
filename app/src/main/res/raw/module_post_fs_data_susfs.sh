@@ -1,6 +1,6 @@
 #!/usr/bin/env sh
 MODDIR="${0%%/*}"
-modid="Iconify"
+modid="Reconify"
 SUSFS_BIN=/data/adb/ksu/bin/ksu_susfs
 
 if [ $KSU_MAGIC_MOUNT = true ]; then
